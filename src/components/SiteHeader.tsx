@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { Suspense, useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { ChevronDown, Heart, Menu, X, ArrowRight } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
 import { COUNTRIES } from "@/data/mock-data";
@@ -10,17 +10,19 @@ import { SITE_CONFIG } from "@/lib/site-config";
 import { useSavedProperties } from "./SavedPropertiesProvider";
 import { useSlidingIndicator } from "./useSlidingIndicator";
 
-export function SiteHeader() {
-  const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = useState(false);
+function DesktopNav({
+  pathname,
+  typeParam,
+}: {
+  pathname: string;
+  typeParam: string | null;
+}) {
   const [destinationsOpen, setDestinationsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const { savedIds } = useSavedProperties();
 
   useEffect(() => {
-    setMobileOpen(false);
     setDestinationsOpen(false);
-  }, [pathname]);
+  }, [pathname, typeParam]);
 
   useEffect(() => {
     function handleOutsideClick(event: MouseEvent) {
@@ -34,7 +36,6 @@ export function SiteHeader() {
     function handleEscape(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setDestinationsOpen(false);
-        setMobileOpen(false);
       }
     }
     document.addEventListener("mousedown", handleOutsideClick);
@@ -46,20 +47,24 @@ export function SiteHeader() {
   }, []);
 
   const isDestinationsActive = pathname.startsWith("/destinations");
-  const isPropertiesActive = pathname.startsWith("/properties");
+  const isOfficeActive =
+    pathname === "/properties" && typeParam === "commercial";
+  const isPropertiesActive =
+    pathname.startsWith("/properties") && !isOfficeActive;
   const isInsightsActive = pathname.startsWith("/news");
   const isAboutActive = pathname === "/about";
-  const isContactActive = pathname === "/contact";
 
   const activeNavKey = isDestinationsActive
     ? "countries"
-    : isPropertiesActive
-      ? "properties"
-      : isInsightsActive
-        ? "insights"
-        : isAboutActive
-          ? "about"
-          : null;
+    : isOfficeActive
+      ? "office"
+      : isPropertiesActive
+        ? "properties"
+        : isInsightsActive
+          ? "insights"
+          : isAboutActive
+            ? "about"
+            : null;
 
   const { containerRef, registerItem, rect, animate } =
     useSlidingIndicator(activeNavKey);
@@ -70,111 +75,148 @@ export function SiteHeader() {
     }`;
 
   return (
+    <nav
+      aria-label="Primary navigation"
+      className="hidden items-center lg:flex"
+    >
+      <div ref={containerRef} className="relative flex items-center gap-8">
+        <div ref={dropdownRef} className="relative flex h-20 items-center">
+          <button
+            ref={registerItem("countries")}
+            type="button"
+            onClick={() => setDestinationsOpen((prev) => !prev)}
+            aria-expanded={destinationsOpen}
+            aria-haspopup="menu"
+            className={`${navLinkClass(isDestinationsActive)} gap-1.5`}
+          >
+            <span>Countries</span>
+            <ChevronDown
+              className={`h-3.5 w-3.5 text-ink-muted transition-transform duration-200 dossier-ease ${
+                destinationsOpen ? "rotate-180" : ""
+              }`}
+              strokeWidth={1.75}
+            />
+          </button>
+
+          {destinationsOpen && (
+            <div
+              role="menu"
+              className="animate-dropdown-in absolute left-0 top-[calc(100%+1px)] w-[360px] rounded-[2px] border border-rule bg-surface p-2 shadow-[0_12px_32px_rgba(20,20,20,0.06)]"
+            >
+              {COUNTRIES.map((country) => (
+                <Link
+                  key={country.code}
+                  role="menuitem"
+                  href={`/destinations/${country.slug}`}
+                  className="group flex items-start justify-between gap-4 rounded-[2px] px-4 py-3.5 transition-colors duration-150 hover:bg-canvas"
+                >
+                  <div>
+                    <p className="font-serif text-lg font-normal text-ink transition-colors group-hover:text-accent">
+                      {country.name}
+                    </p>
+                    <p className="mt-0.5 text-xs text-ink-muted">
+                      {country.popularAreas.slice(0, 3).join(" · ")}
+                    </p>
+                  </div>
+                  <ArrowRight
+                    className="mt-1 h-4 w-4 shrink-0 text-ink-muted transition-all duration-200 dossier-ease group-hover:translate-x-0.5 group-hover:text-accent"
+                    strokeWidth={1.5}
+                  />
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <Link
+          ref={registerItem("properties")}
+          href="/properties"
+          onClick={() => window.scrollTo({ top: 0, left: 0, behavior: "instant" })}
+          className={navLinkClass(isPropertiesActive)}
+        >
+          <span>Properties</span>
+        </Link>
+
+        <Link
+          ref={registerItem("office")}
+          href="/properties?type=commercial&transaction=rent"
+          onClick={() => window.scrollTo({ top: 0, left: 0, behavior: "instant" })}
+          className={navLinkClass(isOfficeActive)}
+        >
+          <span>Office Space</span>
+        </Link>
+
+        <Link
+          ref={registerItem("insights")}
+          href="/news"
+          className={navLinkClass(isInsightsActive)}
+        >
+          <span>{SITE_CONFIG.editorialSectionLabel}</span>
+        </Link>
+
+        <Link
+          ref={registerItem("about")}
+          href="/about"
+          className={navLinkClass(isAboutActive)}
+        >
+          <span>About</span>
+        </Link>
+
+        {/* Single gliding hairline indicator */}
+        <span
+          aria-hidden="true"
+          style={{
+            transform: `translate3d(${rect.left}px, 0, 0)`,
+            width: `${rect.width}px`,
+            opacity: rect.visible ? 1 : 0,
+          }}
+          className={`pointer-events-none absolute bottom-0 left-0 h-[2px] bg-accent ${
+            animate
+              ? "transition-[transform,width,opacity] duration-[220ms] dossier-ease motion-reduce:transition-[opacity] motion-reduce:duration-150"
+              : ""
+          }`}
+        />
+      </div>
+    </nav>
+  );
+}
+
+function DesktopNavWithParams({ pathname }: { pathname: string }) {
+  const searchParams = useSearchParams();
+  return <DesktopNav pathname={pathname} typeParam={searchParams.get("type")} />;
+}
+
+export function SiteHeader() {
+  const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const { savedIds } = useSavedProperties();
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+      }
+    }
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
+
+  const isContactActive = pathname === "/contact";
+
+  return (
     <header className="sticky top-0 z-40 border-b border-rule bg-surface/96 backdrop-blur-sm">
       <div className="mx-auto flex h-20 max-w-[1360px] items-center justify-between px-5 sm:px-8 lg:px-12">
         <BrandLogo />
 
-        {/* Desktop navigation with smooth gliding 2px turquoise active indicator */}
-        <nav
-          aria-label="Primary navigation"
-          className="hidden items-center lg:flex"
-        >
-          <div ref={containerRef} className="relative flex items-center gap-8">
-            <div ref={dropdownRef} className="relative flex h-20 items-center">
-              <button
-                ref={registerItem("countries")}
-                type="button"
-                onClick={() => setDestinationsOpen((prev) => !prev)}
-                aria-expanded={destinationsOpen}
-                aria-haspopup="menu"
-                className={`${navLinkClass(isDestinationsActive)} gap-1.5`}
-              >
-                <span>Countries</span>
-                <ChevronDown
-                  className={`h-3.5 w-3.5 text-ink-muted transition-transform duration-200 dossier-ease ${
-                    destinationsOpen ? "rotate-180" : ""
-                  }`}
-                  strokeWidth={1.75}
-                />
-              </button>
-
-              {destinationsOpen && (
-                <div
-                  role="menu"
-                  className="animate-dropdown-in absolute left-0 top-[calc(100%+1px)] w-[360px] rounded-[2px] border border-rule bg-surface p-2 shadow-[0_12px_32px_rgba(20,20,20,0.06)]"
-                >
-                  {COUNTRIES.map((country) => (
-                    <Link
-                      key={country.code}
-                      role="menuitem"
-                      href={`/destinations/${country.slug}`}
-                      className="group flex items-start justify-between gap-4 rounded-[2px] px-4 py-3.5 transition-colors duration-150 hover:bg-canvas"
-                    >
-                      <div>
-                        <p className="font-serif text-lg font-normal text-ink transition-colors group-hover:text-accent">
-                          {country.name}
-                        </p>
-                        <p className="mt-0.5 text-xs text-ink-muted">
-                          {country.popularAreas.slice(0, 3).join(" · ")}
-                        </p>
-                      </div>
-                      <ArrowRight
-                        className="mt-1 h-4 w-4 shrink-0 text-ink-muted transition-all duration-200 dossier-ease group-hover:translate-x-0.5 group-hover:text-accent"
-                        strokeWidth={1.5}
-                      />
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <Link
-              ref={registerItem("properties")}
-              href="/properties"
-              className={navLinkClass(isPropertiesActive)}
-            >
-              <span>Properties</span>
-            </Link>
-
-            <Link
-              href="/properties?type=commercial&transaction=rent"
-              className="flex h-20 items-center text-[0.8125rem] font-medium tracking-[0.06em] text-ink-secondary transition-colors duration-200 hover:text-ink"
-            >
-              Office Space
-            </Link>
-
-            <Link
-              ref={registerItem("insights")}
-              href="/news"
-              className={navLinkClass(isInsightsActive)}
-            >
-              <span>{SITE_CONFIG.editorialSectionLabel}</span>
-            </Link>
-
-            <Link
-              ref={registerItem("about")}
-              href="/about"
-              className={navLinkClass(isAboutActive)}
-            >
-              <span>About</span>
-            </Link>
-
-            {/* Single gliding hairline indicator */}
-            <span
-              aria-hidden="true"
-              style={{
-                transform: `translate3d(${rect.left}px, 0, 0)`,
-                width: `${rect.width}px`,
-                opacity: rect.visible ? 1 : 0,
-              }}
-              className={`pointer-events-none absolute bottom-0 left-0 h-[2px] bg-accent ${
-                animate
-                  ? "transition-[transform,width,opacity] duration-[240ms] dossier-ease motion-reduce:transition-[opacity] motion-reduce:duration-150"
-                  : ""
-              }`}
-            />
-          </div>
-        </nav>
+        <Suspense fallback={<DesktopNav pathname={pathname} typeParam={null} />}>
+          <DesktopNavWithParams pathname={pathname} />
+        </Suspense>
 
         {/* Right utility actions */}
         <div className="hidden items-center gap-4 lg:flex">

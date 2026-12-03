@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 /**
  * Quiet route-change transition wrapper.
- * Skips animation on initial SSR/hydration paint so first load is instantaneous,
- * then applies a minimal 240ms opacity + 5px settle whenever navigating between pages.
+ * Snaps instantaneously to the top of every new page (zero scroll animation)
+ * and applies a clean 180ms opacity fade on client-side navigation.
  */
 export function RouteTransition({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -18,8 +21,10 @@ export function RouteTransition({ children }: { children: ReactNode }) {
     prevPathRef.current = pathname;
   }
 
-  useEffect(() => {
-    prevPathRef.current = pathname;
+  useIsomorphicLayoutEffect(() => {
+    if (hasNavigatedRef.current) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }
   }, [pathname]);
 
   return (

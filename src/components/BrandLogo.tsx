@@ -1,37 +1,78 @@
+import Image from "next/image";
 import Link from "next/link";
 import { SITE_CONFIG } from "@/lib/site-config";
 
 interface BrandLogoProps {
+  variant?: "horizontal" | "stacked" | "emblem";
   className?: string;
 }
 
 /**
- * Swappable brand logo placeholder for Premium East8.
- * Designed for light Gallery White surfaces; replace the inner mark/wordmark
- * here once the official brand SVG asset is provided.
+ * Official transparent white-theme brand lockups for Premium East8
+ * (extracted from logos/logo1.png and logos/logo2.jpg).
  */
-export function BrandLogo({ className = "" }: BrandLogoProps) {
+export function BrandLogo({
+  variant = "horizontal",
+  className = "",
+}: BrandLogoProps) {
+  if (variant === "stacked") {
+    return (
+      <Link
+        href="/"
+        aria-label={`${SITE_CONFIG.brandName} — Real Estate Since 2004`}
+        className={`group inline-block ${className}`}
+      >
+        <Image
+          src="/images/logo-full.png"
+          alt="Premium East8 — Real Estate Since 2004"
+          width={433}
+          height={382}
+          className="h-28 w-auto object-contain transition-opacity duration-200 group-hover:opacity-85 sm:h-32"
+        />
+      </Link>
+    );
+  }
+
+  if (variant === "emblem") {
+    return (
+      <Link
+        href="/"
+        aria-label={`${SITE_CONFIG.brandName} — Home`}
+        className={`group inline-block ${className}`}
+      >
+        <Image
+          src="/images/logo-emblem.png"
+          alt="Premium East8 emblem"
+          width={312}
+          height={312}
+          className="h-12 w-12 object-contain transition-opacity duration-200 group-hover:opacity-85"
+        />
+      </Link>
+    );
+  }
+
   return (
     <Link
       href="/"
       aria-label={`${SITE_CONFIG.brandName} — Home`}
       className={`group inline-flex items-center gap-3 ${className}`}
     >
-      <span
-        aria-hidden="true"
-        className="relative flex h-8 w-9 items-center justify-center rounded-[2px] border border-rule-strong bg-surface font-serif text-[0.72rem] font-medium tracking-[0.08em] text-ink transition-colors duration-300 dossier-ease group-hover:border-ink"
-      >
-        PE8
-        <span className="absolute inset-x-1.5 bottom-0.5 h-[2px] bg-accent transition-transform duration-300 dossier-ease group-hover:scale-x-110" />
-      </span>
-      <span className="flex flex-col leading-none">
-        <span className="font-serif text-[1.125rem] font-medium tracking-[0.08em] uppercase text-ink">
-          {SITE_CONFIG.brandName}
-        </span>
-        <span className="mt-1 text-[0.65rem] font-medium tracking-[0.16em] uppercase text-ink-muted">
-          Romania · Dubai · Spain
-        </span>
-      </span>
+      <Image
+        src="/images/logo-emblem.png"
+        alt=""
+        width={312}
+        height={312}
+        priority
+        className="h-10 w-10 shrink-0 object-contain transition-transform duration-300 dossier-ease group-hover:scale-[1.03]"
+      />
+      <Image
+        src="/images/logo-wordmark.png"
+        alt={SITE_CONFIG.brandName}
+        width={634}
+        height={276}
+        priority
+        className="h-[34px] w-auto object-contain transition-opacity duration-200 group-hover:opacity-85 sm:h-9"
+      />
     </Link>
   );
 }

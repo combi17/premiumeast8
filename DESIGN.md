@@ -30,7 +30,7 @@ Premium East8 adopts a calm, gallery-white brokerage aesthetic inspired by **Eng
 ### Surgical Turquoise Accent (≤5% of viewport)
 | Token | Hex | Role |
 |---|---|---|
-| `--accent` | `#0F766E` | Primary conversion CTAs (at most one per section/view), active tab/nav underlines, tiny brand-mark accent, link hover accent |
+| `--accent` | `#0F766E` | Official 4-house logo emblem, primary conversion CTAs (at most one per section/view), active tab/nav underlines, link hover accent |
 | `--accent-hover` | `#0D625B` | Hover state for primary turquoise CTA |
 | `--accent-soft` | `#F0FDFA` | Ultra-subtle focus/selection tint only when strictly needed |
 

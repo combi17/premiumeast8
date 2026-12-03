@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
@@ -5,6 +6,13 @@ export default function NotFound() {
   return (
     <main className="flex flex-1 items-center justify-center bg-surface px-5 py-24">
       <div className="max-w-md text-center">
+        <Image
+          src="/images/logo-emblem.png"
+          alt="Premium East8 emblem"
+          width={312}
+          height={312}
+          className="mx-auto mb-6 h-14 w-14 object-contain"
+        />
         <h1 className="font-serif text-4xl font-normal text-ink">
           Page not found
         </h1>

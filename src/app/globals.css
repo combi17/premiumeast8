@@ -46,7 +46,6 @@
 
 /* Browser surfaces themed to the Gallery White editorial palette */
 html {
-  scroll-behavior: smooth;
   background-color: var(--surface);
   color: var(--ink);
   caret-color: var(--accent);
@@ -114,11 +113,9 @@ a {
 @keyframes pe-route-enter {
   from {
     opacity: 0;
-    transform: translate3d(0, 5px, 0);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -175,7 +172,7 @@ a {
 }
 
 .animate-route-enter {
-  animation: pe-route-enter 240ms var(--ease-editorial) both;
+  animation: pe-route-enter 180ms var(--ease-editorial) both;
 }
 
 .animate-content-swap {

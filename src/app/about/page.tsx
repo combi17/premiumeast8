@@ -42,17 +42,24 @@ export default function AboutPage() {
       <section className="mx-auto max-w-[1360px] px-5 pb-16 pt-12 sm:px-8 sm:pt-16 lg:px-12 lg:pb-20">
         <div className="grid items-start gap-10 border-b border-rule pb-14 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-7">
+            <Image
+              src="/images/logo-emblem.png"
+              alt="Premium East8 emblem"
+              width={312}
+              height={312}
+              className="mb-6 h-11 w-11 object-contain"
+            />
             <h1 className="font-serif text-4xl font-normal leading-[1.08] tracking-[-0.02em] text-ink sm:text-5xl">
               Cross-border advisory structured exclusively for buyers and
               tenants.
             </h1>
             <div className="mt-6 max-w-[65ch] space-y-4 text-sm leading-relaxed text-ink-secondary sm:text-base">
               <p>
-                {SITE_CONFIG.brandName} operates across three complementary
-                markets—Romania, the United Arab Emirates (Dubai), and
-                Spain—connecting discerning buyers, international investors, and
-                corporate tenants with vetted residences and Grade-A office
-                floors.
+                Active in real estate since 2004, {SITE_CONFIG.brandName}{" "}
+                operates across three complementary markets—Romania, the United
+                Arab Emirates (Dubai), and Spain—connecting discerning buyers,
+                international investors, and corporate tenants with vetted
+                residences and Grade-A office floors.
               </p>
               <p>
                 Rather than aggregating high-volume public listings, our

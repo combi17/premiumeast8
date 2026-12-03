@@ -9,7 +9,7 @@ export function SiteFooter() {
       <div className="mx-auto max-w-[1360px] px-5 py-16 sm:px-8 lg:px-12 lg:py-20">
         <div className="grid gap-12 border-b border-rule pb-14 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <BrandLogo />
+            <BrandLogo variant="stacked" />
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-ink-muted">
               Curated international real estate and market intelligence
               exclusively for buyers, investors, and corporate office tenants
@@ -123,12 +123,12 @@ export function SiteFooter() {
 
         <div className="flex flex-col justify-between gap-3 pt-8 text-xs text-ink-muted sm:flex-row sm:items-center">
           <p>
-            © 2026 {SITE_CONFIG.brandName}. Buyer &amp; corporate tenant
-            advisory.
+            © 2026 {SITE_CONFIG.brandName} — Real Estate Since 2004. Buyer &amp;
+            corporate tenant advisory.
           </p>
           <p>
-            Editorial preview — illustrative listings and temporary brand mark
-            pending official assets.
+            Phase 1 preview — illustrative listings pending live catalog
+            integration.
           </p>
         </div>
       </div>
