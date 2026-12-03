@@ -1,62 +1,55 @@
 @import "tailwindcss";
 
 :root {
-  --canvas: #fafaf9;
+  /* Gallery White & White-Grey Grounds (95%+ of viewport) */
   --surface: #ffffff;
-  --surface-tint: #f3f2ee;
-  --ink: #111827;
-  --ink-muted: #475569;
-  --rule: #dfddd8;
-  --rule-strong: #c9c6be;
+  --canvas: #f9f9f8;
+  --surface-tint: #f4f4f2;
+  --surface-subtle: #ecece9;
 
+  /* Neutral Charcoal & Stone Ink */
+  --ink: #141414;
+  --ink-secondary: #3f3f3d;
+  --ink-muted: #636360;
+
+  /* Architectural Hairline Rules */
+  --rule: #e5e5e2;
+  --rule-strong: #cecdc8;
+
+  /* Surgical Deep Turquoise Accent (≤5% of viewport) */
   --accent: #0f766e;
-  --accent-hover: #115e59;
-  --accent-deep: #0b4f4a;
-  --accent-mid: #0d9488;
-  --accent-luminous: #2dd4bf;
-  --accent-tint: #ccfbf1;
-
-  --obsidian: #0b1114;
-  --obsidian-elevated: #121b20;
-  --obsidian-rule: #23333b;
-  --obsidian-ink: #f8fafc;
-  --obsidian-muted: #c2d4d2;
+  --accent-hover: #0d625b;
+  --accent-soft: #f0fdfa;
 }
 
 @theme inline {
-  --color-canvas: var(--canvas);
   --color-surface: var(--surface);
+  --color-canvas: var(--canvas);
   --color-surface-tint: var(--surface-tint);
+  --color-surface-subtle: var(--surface-subtle);
   --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
   --color-ink-muted: var(--ink-muted);
   --color-rule: var(--rule);
   --color-rule-strong: var(--rule-strong);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
-  --color-accent-deep: var(--accent-deep);
-  --color-accent-mid: var(--accent-mid);
-  --color-accent-luminous: var(--accent-luminous);
-  --color-accent-tint: var(--accent-tint);
-  --color-obsidian: var(--obsidian);
-  --color-obsidian-elevated: var(--obsidian-elevated);
-  --color-obsidian-rule: var(--obsidian-rule);
-  --color-obsidian-ink: var(--obsidian-ink);
-  --color-obsidian-muted: var(--obsidian-muted);
+  --color-accent-soft: var(--accent-soft);
 
   --font-serif: var(--font-bodoni-moda), Georgia, "Times New Roman", serif;
   --font-sans: var(--font-manrope), system-ui, -apple-system, sans-serif;
 }
 
-/* Browser surfaces themed to the Private Wealth Dossier palette */
+/* Browser surfaces themed to the Gallery White editorial palette */
 html {
   scroll-behavior: smooth;
-  background-color: var(--canvas);
+  background-color: var(--surface);
   color: var(--ink);
   caret-color: var(--accent);
 }
 
 body {
-  background-color: var(--canvas);
+  background-color: var(--surface);
   color: var(--ink);
   font-family: var(--font-sans);
   text-rendering: optimizeLegibility;
@@ -75,14 +68,14 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent-mid);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-/* Subtle architectural scrollbar */
+/* Subtle stone scrollbar */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
 }
 
 ::-webkit-scrollbar-track {
@@ -90,21 +83,21 @@ a {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #c4c9c8;
+  background: #d0cfca;
   border: 2px solid var(--canvas);
   border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--accent);
+  background: #9e9d97;
 }
 
-/* Strict tabular figures for prices, yields, sqm, and ledger numbers */
+/* Strict tabular numerals for prices, yields, areas, and dates */
 .tabular-dossier {
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* Signature exponential ease-out for corridor plate transitions */
+/* Signature exponential ease-out */
 .dossier-ease {
   transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }

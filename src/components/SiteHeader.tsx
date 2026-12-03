@@ -1,67 +1,198 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { ChevronDown, Heart, Menu, X, ArrowRight } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
+import { COUNTRIES } from "@/data/mock-data";
 import { SITE_CONFIG } from "@/lib/site-config";
-
-const NAV_LINKS = [
-  { label: "Destinations", href: "#core-markets" },
-  { label: "Portfolio", href: "#featured-portfolio" },
-  { label: SITE_CONFIG.editorialSectionLabel, href: "#market-insights" },
-  { label: "Track Record", href: "#trust-check" },
-];
+import { useSavedProperties } from "./SavedPropertiesProvider";
 
 export function SiteHeader() {
+  const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [destinationsOpen, setDestinationsOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const { savedIds } = useSavedProperties();
+
+  useEffect(() => {
+    setMobileOpen(false);
+    setDestinationsOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    function handleOutsideClick(event: MouseEvent) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setDestinationsOpen(false);
+      }
+    }
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setDestinationsOpen(false);
+        setMobileOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
+
+  const isDestinationsActive = pathname.startsWith("/destinations");
+  const isPropertiesActive = pathname.startsWith("/properties");
+  const isInsightsActive = pathname.startsWith("/news");
+  const isAboutActive = pathname === "/about";
+  const isContactActive = pathname === "/contact";
+
+  const navLinkClass = (active: boolean) =>
+    `relative flex h-20 items-center text-[0.8125rem] font-medium tracking-[0.06em] transition-colors duration-200 ${
+      active ? "text-ink" : "text-ink-secondary hover:text-ink"
+    }`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-obsidian-rule bg-obsidian/95 text-obsidian-ink backdrop-blur-sm">
-      <div className="mx-auto flex h-20 max-w-[1400px] items-center justify-between px-5 sm:px-8 lg:px-12">
-        <BrandLogo variant="light" />
+    <header className="sticky top-0 z-40 border-b border-rule bg-surface/96 backdrop-blur-sm">
+      <div className="mx-auto flex h-20 max-w-[1360px] items-center justify-between px-5 sm:px-8 lg:px-12">
+        <BrandLogo />
 
+        {/* Desktop navigation — crisp white gallery bar with surgical turquoise active underline */}
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center gap-9 lg:flex"
+          className="hidden items-center gap-8 lg:flex"
         >
-          {NAV_LINKS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="text-[0.8125rem] font-medium tracking-[0.12em] uppercase text-obsidian-muted transition-colors duration-200 hover:text-white"
+          {/* Destinations dropdown modeled after Engel & Völkers' white dropdown */}
+          <div ref={dropdownRef} className="relative flex h-20 items-center">
+            <button
+              type="button"
+              onClick={() => setDestinationsOpen((prev) => !prev)}
+              aria-expanded={destinationsOpen}
+              aria-haspopup="menu"
+              className={`${navLinkClass(isDestinationsActive)} gap-1.5`}
             >
-              {item.label}
-            </Link>
-          ))}
+              <span>Countries</span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 text-ink-muted transition-transform duration-200 ${
+                  destinationsOpen ? "rotate-180" : ""
+                }`}
+                strokeWidth={1.75}
+              />
+              {isDestinationsActive && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 bottom-0 h-[2px] bg-accent"
+                />
+              )}
+            </button>
+
+            {destinationsOpen && (
+              <div
+                role="menu"
+                className="absolute left-0 top-[calc(100%+1px)] w-[360px] rounded-[2px] border border-rule bg-surface p-2 shadow-[0_12px_32px_rgba(20,20,20,0.06)]"
+              >
+                {COUNTRIES.map((country) => (
+                  <Link
+                    key={country.code}
+                    role="menuitem"
+                    href={`/destinations/${country.slug}`}
+                    className="group flex items-start justify-between gap-4 rounded-[2px] px-4 py-3.5 transition-colors hover:bg-canvas"
+                  >
+                    <div>
+                      <p className="font-serif text-lg font-normal text-ink transition-colors group-hover:text-accent">
+                        {country.name}
+                      </p>
+                      <p className="mt-0.5 text-xs text-ink-muted">
+                        {country.popularAreas.slice(0, 3).join(" · ")}
+                      </p>
+                    </div>
+                    <ArrowRight
+                      className="mt-1 h-4 w-4 shrink-0 text-ink-muted transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-accent"
+                      strokeWidth={1.5}
+                    />
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <Link href="/properties" className={navLinkClass(isPropertiesActive)}>
+            <span>Properties</span>
+            {isPropertiesActive && (
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-[2px] bg-accent"
+              />
+            )}
+          </Link>
+
+          <Link
+            href="/properties?type=commercial&transaction=rent"
+            className="flex h-20 items-center text-[0.8125rem] font-medium tracking-[0.06em] text-ink-secondary transition-colors duration-200 hover:text-ink"
+          >
+            Office Space
+          </Link>
+
+          <Link href="/news" className={navLinkClass(isInsightsActive)}>
+            <span>{SITE_CONFIG.editorialSectionLabel}</span>
+            {isInsightsActive && (
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-[2px] bg-accent"
+              />
+            )}
+          </Link>
+
+          <Link href="/about" className={navLinkClass(isAboutActive)}>
+            <span>About</span>
+            {isAboutActive && (
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-[2px] bg-accent"
+              />
+            )}
+          </Link>
         </nav>
 
-        <div className="hidden items-center gap-6 lg:flex">
-          <button
-            type="button"
-            onClick={() => {
-              window.dispatchEvent(new CustomEvent("pe:filter-office"));
-            }}
-            className="text-[0.75rem] font-medium tracking-[0.14em] uppercase text-accent-luminous transition-colors duration-200 hover:text-white"
-          >
-            Office Leasing
-          </button>
+        {/* Right utility actions — quiet hairline outline, zero heavy fills */}
+        <div className="hidden items-center gap-4 lg:flex">
           <Link
-            href="#private-office"
-            className="inline-flex items-center gap-2 rounded-[2px] bg-accent px-5 py-2.5 text-[0.75rem] font-semibold tracking-[0.12em] uppercase text-white transition-colors duration-200 hover:bg-accent-hover"
+            href="/properties?saved=1"
+            aria-label={`Saved properties (${savedIds.length})`}
+            className="inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-2 text-xs font-medium text-ink-secondary transition-colors hover:bg-canvas hover:text-ink"
           >
-            Private Consultation
-            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <Heart
+              className={`h-4 w-4 ${
+                savedIds.length > 0 ? "fill-accent text-accent" : "text-ink-muted"
+              }`}
+              strokeWidth={1.6}
+            />
+            <span className="tabular-dossier">{savedIds.length}</span>
+          </Link>
+
+          <Link
+            href="/contact"
+            className={`inline-flex items-center justify-center rounded-[2px] border px-4 py-2 text-xs font-semibold tracking-[0.1em] uppercase transition-colors duration-200 ${
+              isContactActive
+                ? "border-accent bg-surface text-accent"
+                : "border-rule-strong bg-surface text-ink hover:border-ink"
+            }`}
+          >
+            Contact
           </Link>
         </div>
 
+        {/* Mobile menu trigger */}
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-expanded={mobileOpen}
           aria-controls="mobile-nav-panel"
-          aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-obsidian-rule text-obsidian-ink transition-colors hover:border-accent-luminous lg:hidden"
+          aria-label={mobileOpen ? "Close menu" : "Open menu"}
+          className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-rule-strong bg-surface text-ink transition-colors hover:border-ink lg:hidden"
         >
           {mobileOpen ? (
             <X className="h-5 w-5" strokeWidth={1.5} />
@@ -71,46 +202,73 @@ export function SiteHeader() {
         </button>
       </div>
 
+      {/* Clean pure-white mobile drawer */}
       {mobileOpen && (
         <div
           id="mobile-nav-panel"
-          className="border-t border-obsidian-rule bg-obsidian px-5 py-6 sm:px-8 lg:hidden"
+          className="border-t border-rule bg-surface px-5 py-6 sm:px-8 lg:hidden"
         >
-          <nav aria-label="Mobile navigation" className="flex flex-col gap-4">
-            {NAV_LINKS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className="border-b border-obsidian-rule/70 pb-3 text-sm font-medium tracking-[0.12em] uppercase text-obsidian-ink"
-              >
-                {item.label}
-              </Link>
-            ))}
-            <div className="pt-2">
-              <p className="mb-3 text-xs font-medium tracking-[0.14em] uppercase text-obsidian-muted">
-                Regional Desks
-              </p>
-              <div className="grid grid-cols-3 gap-2">
-                {SITE_CONFIG.corridors.map((corridor) => (
-                  <Link
-                    key={corridor.code}
-                    href={`#market-${corridor.code}`}
-                    onClick={() => setMobileOpen(false)}
-                    className="rounded-[2px] border border-obsidian-rule px-3 py-2 text-center text-xs font-medium text-obsidian-ink hover:border-accent-luminous"
-                  >
-                    {corridor.label}
-                  </Link>
-                ))}
-              </div>
+          <nav aria-label="Mobile navigation" className="flex flex-col">
+            <p className="pb-2 text-xs font-medium tracking-[0.12em] uppercase text-ink-muted">
+              Select a Country
+            </p>
+            <div className="mb-4 grid grid-cols-1 divide-y divide-rule border-y border-rule">
+              {COUNTRIES.map((country) => (
+                <Link
+                  key={country.code}
+                  href={`/destinations/${country.slug}`}
+                  className="flex items-center justify-between py-3 text-sm font-medium text-ink"
+                >
+                  <span>{country.name}</span>
+                  <ArrowRight
+                    className="h-4 w-4 text-ink-muted"
+                    strokeWidth={1.5}
+                  />
+                </Link>
+              ))}
             </div>
+
+            <div className="flex flex-col divide-y divide-rule">
+              <Link
+                href="/properties"
+                className="py-3 text-sm font-medium text-ink"
+              >
+                All Properties
+              </Link>
+              <Link
+                href="/properties?type=commercial&transaction=rent"
+                className="py-3 text-sm font-medium text-ink"
+              >
+                Corporate Office Space
+              </Link>
+              <Link
+                href="/news"
+                className="py-3 text-sm font-medium text-ink"
+              >
+                {SITE_CONFIG.editorialSectionLabel}
+              </Link>
+              <Link
+                href="/about"
+                className="py-3 text-sm font-medium text-ink"
+              >
+                About
+              </Link>
+              <Link
+                href="/properties?saved=1"
+                className="flex items-center justify-between py-3 text-sm font-medium text-ink"
+              >
+                <span>Saved Properties</span>
+                <span className="tabular-dossier text-xs text-ink-muted">
+                  {savedIds.length}
+                </span>
+              </Link>
+            </div>
+
             <Link
-              href="#private-office"
-              onClick={() => setMobileOpen(false)}
-              className="mt-2 inline-flex items-center justify-center gap-2 rounded-[2px] bg-accent px-5 py-3 text-xs font-semibold tracking-[0.14em] uppercase text-white"
+              href="/contact"
+              className="mt-5 inline-flex items-center justify-center rounded-[2px] bg-accent px-5 py-3 text-xs font-semibold tracking-[0.12em] uppercase text-white transition-colors hover:bg-accent-hover"
             >
               Private Consultation
-              <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} />
             </Link>
           </nav>
         </div>

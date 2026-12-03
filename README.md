@@ -1,19 +1,29 @@
 # Premium East
 
-International luxury real estate and market intelligence web application showcasing curated residences, high-yield investment assets, and Grade-A corporate office leases across **Romania**, **UAE (Dubai)**, and **Spain**.
+International luxury real estate and market intelligence platform serving **buyers, investors, and corporate office tenants** across **Romania**, **UAE (Dubai)**, and **Spain**.
 
-## Overview
+## Architecture & Pages
 
-- **Multi-Corridor Showcase**: Interactive destination switcher highlighting key markets in Romania, Dubai, and Spain.
-- **Curated Portfolio**: Filterable property listings by country, transaction type (acquisition or lease), and asset class (villas, penthouses, residences, office spaces, and prime land).
-- **Market Insights**: Editorial briefings and cross-border investment research reader.
-- **Private Advisory**: Tailored consultation intake for individual buyers, investors, and corporate clients.
+Built with Next.js App Router using a gallery-white editorial design system (`DESIGN.md`) and a country-first browsing structure inspired by Engel & Völkers:
+
+- **`/` — Country Gateway**: Short, uncluttered white entry page prompting visitors to select **Romania**, **UAE (Dubai)**, or **Spain**, paired with a curated **Insights** spread.
+- **`/destinations/[country]` — Country Desks** (`/destinations/romania`, `/destinations/uae`, `/destinations/spain`): Tabbed regional search (`Buy | Rent | Office Space`), quick-action pathways, market fundamentals, clickable enclave drill-downs with listing counts, featured properties, regional insights, and local desk details.
+- **`/properties` — Portfolio Catalog**: Sticky horizontal filter bar, slide-over **Filters** drawer (price, area, rooms, bathrooms, amenities), enclave drill-down links, sorting, Grid/List toggle, and client-side saved favorites.
+- **`/properties/[slug]` — Property Detail**: `1+2` asymmetric photo bento grid with full-screen keyboard-accessible lightbox, key specifications, amenities checklist, sticky regional advisor card with inline viewing request form (in-person or live virtual video tour), and similar country listings.
+- **`/news` & `/news/[slug]` — Insights**: Category-filtered editorial hub (`All`, `Romania`, `Dubai & UAE`, `Spain`, `Investment Guides`) with an asymmetric 7/5 feature spread and clean long-form article reader.
+- **`/about` & `/contact`**: Buyer/tenant-only advisory overview, regional office directory (Bucharest, DIFC Dubai, Marbella & Madrid), and interactive private consultation intake form.
+
+## Documentation
+
+- [`PRD.md`](./PRD.md) — Product requirements, multi-page route specification, and Phase 1A / Phase 2 scope.
+- [`PRODUCT.md`](./PRODUCT.md) — Core user segments, positioning, brand commitments, and product principles.
+- [`DESIGN.md`](./DESIGN.md) — Gallery White + Surgical Turquoise visual design system, tokens, typography, and component rules.
 
 ## Tech Stack
 
-- [Next.js](https://nextjs.org/) (App Router)
-- [React](https://react.dev/) & TypeScript
-- [Tailwind CSS](https://tailwindcss.com/)
+- [Next.js 16](https://nextjs.org/) (App Router, `cacheComponents: true`)
+- [React 19](https://react.dev/) & TypeScript
+- [Tailwind CSS v4](https://tailwindcss.com/)
 - [Lucide React](https://lucide.dev/)
 
 ## Getting Started

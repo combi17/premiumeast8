@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Bodoni_Moda, Manrope } from "next/font/google";
 import { SITE_CONFIG } from "@/lib/site-config";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SavedPropertiesProvider } from "@/components/SavedPropertiesProvider";
 import "./globals.css";
 
 const bodoniModa = Bodoni_Moda({
@@ -19,9 +22,12 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: `${SITE_CONFIG.brandName} — International Luxury Real Estate & Market Intelligence`,
+  title: {
+    default: `${SITE_CONFIG.brandName} — International Luxury Real Estate & Market Intelligence`,
+    template: `%s | ${SITE_CONFIG.brandName}`,
+  },
   description:
-    "Curated off-market residences, high-yield investments, and Grade-A corporate office leases across Romania, UAE (Dubai), and Spain.",
+    "Curated residences, high-yield investments, and Grade-A corporate office leases across Romania, UAE (Dubai), and Spain.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -30,8 +36,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${bodoniModa.variable} ${manrope.variable} h-full`}
     >
-      <body className="min-h-full flex flex-col bg-canvas text-ink font-sans">
-        {children}
+      <body className="min-h-full flex flex-col bg-surface text-ink font-sans">
+        <SavedPropertiesProvider>
+          <SiteHeader />
+          <div className="flex flex-1 flex-col">{children}</div>
+          <SiteFooter />
+        </SavedPropertiesProvider>
       </body>
     </html>
   );

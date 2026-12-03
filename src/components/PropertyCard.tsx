@@ -1,0 +1,201 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { Heart } from "lucide-react";
+import {
+  COUNTRIES,
+  PROPERTY_TYPE_LABELS,
+  formatPriceAed,
+  formatPriceEur,
+  type Property,
+} from "@/data/mock-data";
+import { useSavedProperties } from "./SavedPropertiesProvider";
+
+interface PropertyCardProps {
+  property: Property;
+  view?: "grid" | "list";
+}
+
+export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
+  const { isSaved, toggleSaved } = useSavedProperties();
+  const saved = isSaved(property.id);
+  const countryName =
+    COUNTRIES.find((c) => c.code === property.country)?.shortLabel ??
+    property.country;
+
+  const badgeText =
+    property.propertyType === "commercial"
+      ? "Office Lease"
+      : property.status === "exclusive"
+        ? "Exclusive"
+        : property.status === "reserved"
+          ? "Reserved"
+          : null;
+
+  if (view === "list") {
+    return (
+      <article className="group grid grid-cols-1 overflow-hidden rounded-[2px] border border-rule bg-surface transition-colors duration-200 hover:border-rule-strong md:grid-cols-12">
+        <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-subtle md:col-span-5 md:aspect-auto md:min-h-[240px]">
+          <Link
+            href={`/properties/${property.slug}`}
+            className="block h-full w-full"
+          >
+            <Image
+              src={property.images[0]}
+              alt={`${property.title} in ${property.neighborhood}, ${property.city}`}
+              fill
+              sizes="(max-width: 768px) 100vw, 42vw"
+              className="object-cover transition-transform duration-700 dossier-ease group-hover:scale-[1.02]"
+            />
+          </Link>
+
+          {badgeText && (
+            <span className="pointer-events-none absolute left-3 top-3 rounded-[2px] border border-rule/80 bg-surface/95 px-2.5 py-1 text-[0.68rem] font-medium tracking-[0.1em] uppercase text-ink">
+              {badgeText}
+            </span>
+          )}
+
+          <button
+            type="button"
+            onClick={() => toggleSaved(property.id)}
+            aria-label={saved ? "Remove from saved" : "Save property"}
+            aria-pressed={saved}
+            className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-rule/80 bg-surface/95 text-ink-muted transition-colors hover:border-rule-strong hover:text-ink"
+          >
+            <Heart
+              className={`h-4 w-4 ${
+                saved ? "fill-accent text-accent" : "text-ink-muted"
+              }`}
+              strokeWidth={1.6}
+            />
+          </button>
+        </div>
+
+        <div className="flex flex-col justify-between p-6 md:col-span-7">
+          <div>
+            <p className="text-xs text-ink-muted">
+              {property.neighborhood}, {property.city}, {countryName} ·{" "}
+              {PROPERTY_TYPE_LABELS[property.propertyType]}
+            </p>
+            <h3 className="mt-1.5 font-serif text-2xl font-normal leading-snug text-ink transition-colors group-hover:text-accent">
+              <Link href={`/properties/${property.slug}`}>{property.title}</Link>
+            </h3>
+            <p className="mt-3 text-sm leading-relaxed text-ink-muted line-clamp-2">
+              {property.description}
+            </p>
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-t border-rule pt-4">
+            <div>
+              <p className="text-[0.68rem] uppercase tracking-[0.1em] text-ink-muted">
+                {property.transactionType === "rent" ? "Monthly Lease" : "Price"}
+              </p>
+              <p className="tabular-dossier mt-0.5 font-serif text-2xl font-normal text-ink">
+                {formatPriceEur(property.priceEur, property.transactionType)}
+              </p>
+              {property.priceAed && (
+                <p className="tabular-dossier text-xs text-ink-muted">
+                  ≈ {formatPriceAed(property.priceAed, property.transactionType)}
+                </p>
+              )}
+            </div>
+
+            <div className="flex flex-col items-end gap-2">
+              <p className="tabular-dossier text-xs text-ink-muted">
+                {property.rooms}{" "}
+                {property.propertyType === "commercial" ? "Suites" : "Rooms"} ·{" "}
+                {property.bathrooms} Baths · {property.usableArea} m²
+                {property.plotArea ? ` · ${property.plotArea} m² Plot` : ""}
+              </p>
+              <Link
+                href={`/properties/${property.slug}`}
+                className="text-xs font-semibold tracking-[0.1em] uppercase text-ink underline-offset-4 transition-colors hover:text-accent hover:underline"
+              >
+                View Details
+              </Link>
+            </div>
+          </div>
+        </div>
+      </article>
+    );
+  }
+
+  return (
+    <article className="group flex flex-col overflow-hidden rounded-[2px] border border-rule bg-surface transition-colors duration-200 hover:border-rule-strong">
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-subtle">
+        <Link
+          href={`/properties/${property.slug}`}
+          className="block h-full w-full"
+        >
+          <Image
+            src={property.images[0]}
+            alt={`${property.title} in ${property.neighborhood}, ${property.city}`}
+            fill
+            sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className="object-cover transition-transform duration-700 dossier-ease group-hover:scale-[1.02]"
+          />
+        </Link>
+
+        {badgeText && (
+          <span className="pointer-events-none absolute left-3 top-3 rounded-[2px] border border-rule/80 bg-surface/95 px-2.5 py-1 text-[0.68rem] font-medium tracking-[0.1em] uppercase text-ink">
+            {badgeText}
+          </span>
+        )}
+
+        <button
+          type="button"
+          onClick={() => toggleSaved(property.id)}
+          aria-label={saved ? "Remove from saved" : "Save property"}
+          aria-pressed={saved}
+          className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-rule/80 bg-surface/95 text-ink-muted transition-colors hover:border-rule-strong hover:text-ink"
+        >
+          <Heart
+            className={`h-4 w-4 ${
+              saved ? "fill-accent text-accent" : "text-ink-muted"
+            }`}
+            strokeWidth={1.6}
+          />
+        </button>
+      </div>
+
+      <div className="flex flex-1 flex-col justify-between p-5">
+        <div>
+          <p className="truncate text-xs text-ink-muted">
+            {property.neighborhood}, {property.city} · {countryName}
+          </p>
+          <h3 className="mt-1.5 font-serif text-xl font-normal leading-snug text-ink transition-colors group-hover:text-accent">
+            <Link
+              href={`/properties/${property.slug}`}
+              className="line-clamp-1"
+            >
+              {property.title}
+            </Link>
+          </h3>
+        </div>
+
+        <div className="mt-4 border-t border-rule pt-3.5">
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="tabular-dossier font-serif text-xl font-normal text-ink">
+              {formatPriceEur(property.priceEur, property.transactionType)}
+            </p>
+            <span className="text-[0.7rem] uppercase tracking-[0.1em] text-ink-muted">
+              {PROPERTY_TYPE_LABELS[property.propertyType]}
+            </span>
+          </div>
+          {property.priceAed && (
+            <p className="tabular-dossier mt-0.5 text-xs text-ink-muted">
+              ≈ {formatPriceAed(property.priceAed, property.transactionType)}
+            </p>
+          )}
+          <p className="tabular-dossier mt-2.5 text-xs text-ink-muted">
+            {property.rooms}{" "}
+            {property.propertyType === "commercial" ? "Suites" : "Rooms"} ·{" "}
+            {property.bathrooms} Baths · {property.usableArea} m²
+            {property.plotArea ? ` · ${property.plotArea} m² Plot` : ""}
+          </p>
+        </div>
+      </div>
+    </article>
+  );
+}

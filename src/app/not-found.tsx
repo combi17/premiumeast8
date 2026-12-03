@@ -1,0 +1,33 @@
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+
+export default function NotFound() {
+  return (
+    <main className="flex flex-1 items-center justify-center bg-surface px-5 py-24">
+      <div className="max-w-md text-center">
+        <h1 className="font-serif text-4xl font-normal text-ink">
+          Page not found
+        </h1>
+        <p className="mt-3 text-sm leading-relaxed text-ink-muted">
+          The destination, property dossier, or briefing you requested is no
+          longer available at this address.
+        </p>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 rounded-[2px] bg-accent px-5 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-white transition-colors hover:bg-accent-hover"
+          >
+            Select a Country
+            <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+          </Link>
+          <Link
+            href="/properties"
+            className="rounded-[2px] border border-rule-strong bg-surface px-5 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:border-ink"
+          >
+            Browse Properties
+          </Link>
+        </div>
+      </div>
+    </main>
+  );
+}

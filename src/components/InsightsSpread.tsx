@@ -1,0 +1,159 @@
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, Clock } from "lucide-react";
+import { formatDate, type BlogPost } from "@/data/mock-data";
+
+interface InsightsSpreadProps {
+  leadPost: BlogPost;
+  companionPosts: BlogPost[];
+  heading?: string;
+  description?: string;
+  viewAllHref?: string;
+  viewAllLabel?: string;
+  surface?: "white" | "canvas";
+}
+
+/**
+ * Signature asymmetric 7/5 hairline-ruled editorial spread.
+ * Pure light ground, generous negative space, neutral typography, and crisp architectural photography.
+ */
+export function InsightsSpread({
+  leadPost,
+  companionPosts,
+  heading = "Insights & Market Intelligence",
+  description = "Research notes on rental yields, cross-border residency and tax frameworks, and prime office leasing across Romania, Dubai, and Spain.",
+  viewAllHref = "/news",
+  viewAllLabel = "All Insights",
+  surface = "canvas",
+}: InsightsSpreadProps) {
+  const bgClass = surface === "white" ? "bg-surface" : "bg-canvas";
+
+  return (
+    <section className={`border-t border-rule ${bgClass} py-16 sm:py-20 lg:py-24`}>
+      <div className="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12">
+        <div className="flex flex-col justify-between gap-6 border-b border-rule pb-8 lg:flex-row lg:items-end">
+          <div>
+            <h2 className="font-serif text-3xl font-normal leading-[1.12] tracking-[-0.02em] text-ink sm:text-4xl">
+              {heading}
+            </h2>
+            {description && (
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-[0.95rem]">
+                {description}
+              </p>
+            )}
+          </div>
+          {viewAllHref && (
+            <Link
+              href={viewAllHref}
+              className="inline-flex w-fit shrink-0 items-center gap-2 rounded-[2px] border border-rule-strong bg-surface px-4 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:border-ink"
+            >
+              {viewAllLabel}
+              <ArrowRight className="h-3.5 w-3.5 text-accent" strokeWidth={1.75} />
+            </Link>
+          )}
+        </div>
+
+        <div className="mt-10 grid items-start gap-10 lg:mt-12 lg:grid-cols-12 lg:gap-12">
+          {/* Primary featured briefing (7 cols) */}
+          <article className="group flex flex-col lg:col-span-7">
+            <Link
+              href={`/news/${leadPost.slug}`}
+              className="relative aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-rule bg-surface-subtle"
+            >
+              <Image
+                src={leadPost.coverImage}
+                alt={leadPost.coverAlt}
+                fill
+                sizes="(max-width: 1024px) 100vw, 58vw"
+                className="object-cover transition-transform duration-700 dossier-ease group-hover:scale-[1.02]"
+              />
+            </Link>
+
+            <h3 className="mt-6 font-serif text-2xl font-normal leading-snug text-ink transition-colors group-hover:text-accent sm:text-3xl">
+              <Link href={`/news/${leadPost.slug}`}>{leadPost.title}</Link>
+            </h3>
+
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-rule pb-4 text-xs text-ink-muted">
+              <span className="font-medium text-ink-secondary">
+                {leadPost.category}
+              </span>
+              <span className="tabular-dossier inline-flex items-center gap-1.5">
+                <Clock className="h-3.5 w-3.5" strokeWidth={1.6} />
+                {leadPost.readingTimeMinutes} min read
+              </span>
+              <span className="tabular-dossier">
+                {formatDate(leadPost.publishedAt)}
+              </span>
+            </div>
+
+            <div className="mt-4 max-w-[65ch] space-y-3.5 text-sm leading-relaxed text-ink-secondary sm:text-[0.96rem]">
+              {leadPost.content.slice(0, 2).map((paragraph, pIdx) => (
+                <p key={pIdx}>{paragraph}</p>
+              ))}
+            </div>
+
+            <div className="mt-6">
+              <Link
+                href={`/news/${leadPost.slug}`}
+                className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:text-accent"
+              >
+                Read briefing
+                <ArrowRight
+                  className="h-3.5 w-3.5 text-accent transition-transform duration-300 dossier-ease group-hover:translate-x-1"
+                  strokeWidth={1.75}
+                />
+              </Link>
+            </div>
+          </article>
+
+          {/* Companion briefings separated by hairline rules (5 cols) */}
+          <div className="flex flex-col divide-y divide-rule border-t border-rule lg:col-span-5 lg:border-t-0 lg:border-l lg:pl-12">
+            {companionPosts.map((post, idx) => (
+              <article
+                key={post.id}
+                className={
+                  idx === 0 ? "py-8 lg:pt-0 lg:pb-9" : "py-8 lg:pt-9 lg:pb-0"
+                }
+              >
+                <Link
+                  href={`/news/${post.slug}`}
+                  className="group flex flex-col gap-5 sm:flex-row sm:items-start lg:flex-col"
+                >
+                  <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-[2px] border border-rule bg-surface-subtle sm:w-48 lg:w-full">
+                    <Image
+                      src={post.coverImage}
+                      alt={post.coverAlt}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 40vw"
+                      className="object-cover transition-transform duration-700 dossier-ease group-hover:scale-[1.02]"
+                    />
+                  </div>
+                  <div className="w-full">
+                    <h3 className="font-serif text-xl font-normal leading-snug text-ink transition-colors group-hover:text-accent sm:text-2xl">
+                      {post.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                      {post.excerpt}
+                    </p>
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-ink-muted">
+                      <span className="font-medium text-ink-secondary">
+                        {post.category} · {post.readingTimeMinutes} min
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 font-semibold tracking-[0.1em] uppercase text-ink transition-colors group-hover:text-accent">
+                        Read
+                        <ArrowRight
+                          className="h-3.5 w-3.5 text-accent transition-transform duration-300 dossier-ease group-hover:translate-x-1"
+                          strokeWidth={1.75}
+                        />
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              </article>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,236 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, Clock } from "lucide-react";
+import { BLOG_POSTS, formatDate, type BlogPost } from "@/data/mock-data";
+
+const CATEGORIES = [
+  "All",
+  "Romania",
+  "Dubai & UAE",
+  "Spain",
+  "Investment Guides",
+] as const;
+
+type CategoryFilter = (typeof CATEGORIES)[number];
+
+export function NewsHubClient() {
+  const [activeCategory, setActiveCategory] = useState<CategoryFilter>("All");
+
+  const filteredPosts: BlogPost[] =
+    activeCategory === "All"
+      ? BLOG_POSTS
+      : BLOG_POSTS.filter((post) => post.category === activeCategory);
+
+  const leadPost = filteredPosts[0];
+  const companionPosts = filteredPosts.slice(1, 3);
+  const archivePosts = filteredPosts.slice(3);
+
+  return (
+    <main className="flex-1 bg-surface">
+      <section className="mx-auto max-w-[1360px] px-5 pb-20 pt-12 sm:px-8 sm:pt-16 lg:px-12">
+        {/* Clean editorial header + category tabs with turquoise active underline */}
+        <div className="border-b border-rule pb-8">
+          <h1 className="font-serif text-4xl font-normal leading-[1.08] tracking-[-0.02em] text-ink sm:text-5xl">
+            Insights &amp; Market Intelligence
+          </h1>
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-base">
+            Research briefings on rental yields, residency and tax frameworks,
+            and Grade-A corporate leasing across Romania, UAE (Dubai), and
+            Spain.
+          </p>
+
+          <div
+            role="tablist"
+            aria-label="Filter Insights by market"
+            className="mt-8 flex flex-wrap items-center gap-6"
+          >
+            {CATEGORIES.map((category) => {
+              const active = activeCategory === category;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveCategory(category)}
+                  className={`relative pb-2.5 text-xs font-semibold tracking-[0.12em] uppercase transition-colors ${
+                    active ? "text-ink" : "text-ink-muted hover:text-ink"
+                  }`}
+                >
+                  {category}
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-[2px] bg-accent"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Top Asymmetric 7/5 Editorial Spread */}
+        {leadPost && (
+          <div className="mt-12 grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
+            <article className="group flex flex-col lg:col-span-7">
+              <Link
+                href={`/news/${leadPost.slug}`}
+                className="relative aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-rule bg-surface-subtle"
+              >
+                <Image
+                  src={leadPost.coverImage}
+                  alt={leadPost.coverAlt}
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 58vw"
+                  className="object-cover transition-transform duration-700 dossier-ease group-hover:scale-[1.02]"
+                />
+              </Link>
+
+              <h2 className="mt-6 font-serif text-2xl font-normal leading-snug text-ink transition-colors group-hover:text-accent sm:text-3xl">
+                <Link href={`/news/${leadPost.slug}`}>{leadPost.title}</Link>
+              </h2>
+
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-rule pb-4 text-xs text-ink-muted">
+                <span className="font-medium text-ink-secondary">
+                  {leadPost.category}
+                </span>
+                <span className="tabular-dossier inline-flex items-center gap-1.5">
+                  <Clock className="h-3.5 w-3.5" strokeWidth={1.6} />
+                  {leadPost.readingTimeMinutes} min read
+                </span>
+                <span className="tabular-dossier">
+                  {formatDate(leadPost.publishedAt)}
+                </span>
+              </div>
+
+              <div className="mt-4 max-w-[65ch] space-y-3.5 text-sm leading-relaxed text-ink-secondary sm:text-[0.96rem]">
+                {leadPost.content.slice(0, 2).map((paragraph, pIdx) => (
+                  <p key={pIdx}>{paragraph}</p>
+                ))}
+              </div>
+
+              <div className="mt-6">
+                <Link
+                  href={`/news/${leadPost.slug}`}
+                  className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:text-accent"
+                >
+                  Read full briefing
+                  <ArrowRight
+                    className="h-3.5 w-3.5 text-accent transition-transform duration-300 dossier-ease group-hover:translate-x-1"
+                    strokeWidth={1.75}
+                  />
+                </Link>
+              </div>
+            </article>
+
+            {companionPosts.length > 0 && (
+              <div className="flex flex-col divide-y divide-rule border-t border-rule lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-12">
+                {companionPosts.map((post, idx) => (
+                  <article
+                    key={post.id}
+                    className={
+                      idx === 0
+                        ? "py-8 lg:pb-9 lg:pt-0"
+                        : "py-8 lg:pb-0 lg:pt-9"
+                    }
+                  >
+                    <Link
+                      href={`/news/${post.slug}`}
+                      className="group flex flex-col gap-5 sm:flex-row sm:items-start lg:flex-col"
+                    >
+                      <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-[2px] border border-rule bg-surface-subtle sm:w-48 lg:w-full">
+                        <Image
+                          src={post.coverImage}
+                          alt={post.coverAlt}
+                          fill
+                          sizes="(max-width: 1024px) 100vw, 40vw"
+                          className="object-cover transition-transform duration-700 dossier-ease group-hover:scale-[1.02]"
+                        />
+                      </div>
+                      <div className="w-full">
+                        <h2 className="font-serif text-xl font-normal leading-snug text-ink transition-colors group-hover:text-accent sm:text-2xl">
+                          {post.title}
+                        </h2>
+                        <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                          {post.excerpt}
+                        </p>
+                        <div className="mt-4 flex items-center justify-between text-xs text-ink-muted">
+                          <span className="font-medium text-ink-secondary">
+                            {post.category} · {post.readingTimeMinutes} min
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 font-semibold tracking-[0.1em] uppercase text-ink transition-colors group-hover:text-accent">
+                            Read
+                            <ArrowRight
+                              className="h-3.5 w-3.5 text-accent"
+                              strokeWidth={1.75}
+                            />
+                          </span>
+                        </div>
+                      </div>
+                    </Link>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Remaining briefings in clean 3-column grid */}
+        {archivePosts.length > 0 && (
+          <div className="mt-16 border-t border-rule pt-14">
+            <h2 className="font-serif text-2xl font-normal text-ink">
+              More Briefings
+            </h2>
+            <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+              {archivePosts.map((post) => (
+                <article
+                  key={post.id}
+                  className="group flex flex-col border-b border-rule pb-8"
+                >
+                  <Link
+                    href={`/news/${post.slug}`}
+                    className="relative aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-rule bg-surface-subtle"
+                  >
+                    <Image
+                      src={post.coverImage}
+                      alt={post.coverAlt}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover transition-transform duration-700 dossier-ease group-hover:scale-[1.02]"
+                    />
+                  </Link>
+                  <h3 className="mt-5 font-serif text-xl font-normal leading-snug text-ink transition-colors group-hover:text-accent">
+                    <Link href={`/news/${post.slug}`}>{post.title}</Link>
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                    {post.excerpt}
+                  </p>
+                  <div className="mt-4 flex items-center justify-between text-xs text-ink-muted">
+                    <span>
+                      {post.category} · {post.readingTimeMinutes} min
+                    </span>
+                    <Link
+                      href={`/news/${post.slug}`}
+                      className="inline-flex items-center gap-1 font-semibold tracking-[0.1em] uppercase text-ink transition-colors group-hover:text-accent"
+                    >
+                      Read
+                      <ArrowRight
+                        className="h-3.5 w-3.5 text-accent"
+                        strokeWidth={1.75}
+                      />
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+    </main>
+  );
+}
