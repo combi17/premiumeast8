@@ -1,0 +1,38 @@
+import type { Metadata } from "next";
+import { Bodoni_Moda, Manrope } from "next/font/google";
+import { SITE_CONFIG } from "@/lib/site-config";
+import "./globals.css";
+
+const bodoniModa = Bodoni_Moda({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-bodoni-moda",
+  display: "swap",
+});
+
+const manrope = Manrope({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-manrope",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: `${SITE_CONFIG.brandName} — International Luxury Real Estate & Market Intelligence`,
+  description:
+    "Curated off-market residences, high-yield investments, and Grade-A corporate office leases across Romania, UAE (Dubai), and Spain.",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html
+      lang="en"
+      className={`${bodoniModa.variable} ${manrope.variable} h-full`}
+    >
+      <body className="min-h-full flex flex-col bg-canvas text-ink font-sans">
+        {children}
+      </body>
+    </html>
+  );
+}

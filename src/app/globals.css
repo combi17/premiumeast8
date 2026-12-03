@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+:root {
+  --canvas: #fafaf9;
+  --surface: #ffffff;
+  --surface-tint: #f3f2ee;
+  --ink: #111827;
+  --ink-muted: #475569;
+  --rule: #dfddd8;
+  --rule-strong: #c9c6be;
+
+  --accent: #0f766e;
+  --accent-hover: #115e59;
+  --accent-deep: #0b4f4a;
+  --accent-mid: #0d9488;
+  --accent-luminous: #2dd4bf;
+  --accent-tint: #ccfbf1;
+
+  --obsidian: #0b1114;
+  --obsidian-elevated: #121b20;
+  --obsidian-rule: #23333b;
+  --obsidian-ink: #f8fafc;
+  --obsidian-muted: #c2d4d2;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-tint: var(--surface-tint);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-deep: var(--accent-deep);
+  --color-accent-mid: var(--accent-mid);
+  --color-accent-luminous: var(--accent-luminous);
+  --color-accent-tint: var(--accent-tint);
+  --color-obsidian: var(--obsidian);
+  --color-obsidian-elevated: var(--obsidian-elevated);
+  --color-obsidian-rule: var(--obsidian-rule);
+  --color-obsidian-ink: var(--obsidian-ink);
+  --color-obsidian-muted: var(--obsidian-muted);
+
+  --font-serif: var(--font-bodoni-moda), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-manrope), system-ui, -apple-system, sans-serif;
+}
+
+/* Browser surfaces themed to the Private Wealth Dossier palette */
+html {
+  scroll-behavior: smooth;
+  background-color: var(--canvas);
+  color: var(--ink);
+  caret-color: var(--accent);
+}
+
+body {
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: #ffffff;
+}
+
+a {
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-mid);
+  outline-offset: 2px;
+}
+
+/* Subtle architectural scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c4c9c8;
+  border: 2px solid var(--canvas);
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+/* Strict tabular figures for prices, yields, sqm, and ledger numbers */
+.tabular-dossier {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Signature exponential ease-out for corridor plate transitions */
+.dossier-ease {
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
