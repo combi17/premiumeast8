@@ -20,6 +20,10 @@
   --accent: #0f766e;
   --accent-hover: #0d625b;
   --accent-soft: #f0fdfa;
+
+  /* Motion Curves & Durations */
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
 }
 
 @theme inline {
@@ -99,19 +103,111 @@ a {
 
 /* Signature exponential ease-out */
 .dossier-ease {
-  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-timing-function: var(--ease-editorial);
 }
 
+/* =========================================================================
+   MINIMAL ARCHITECTURAL MOTION PRIMITIVES
+   GPU-composited opacity & subtle micro-translation; zero bounce.
+========================================================================= */
+
+@keyframes pe-route-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 5px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pe-content-swap {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 3px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pe-dropdown-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pe-image-crossfade {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pe-heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes pe-fade-only {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-route-enter {
+  animation: pe-route-enter 240ms var(--ease-editorial) both;
+}
+
+.animate-content-swap {
+  animation: pe-content-swap 200ms var(--ease-editorial) both;
+}
+
+.animate-dropdown-in {
+  animation: pe-dropdown-in 180ms var(--ease-editorial) both;
+}
+
+.animate-image-crossfade {
+  animation: pe-image-crossfade 220ms var(--ease-editorial) both;
+}
+
+.animate-heart-pop {
+  animation: pe-heart-pop 200ms var(--ease-editorial);
+}
+
+/* Intentional reduced-motion path: remove spatial travel, retain brief opacity & color feedback */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  .animate-route-enter,
+  .animate-content-swap,
+  .animate-dropdown-in,
+  .animate-image-crossfade {
+    animation: pe-fade-only 120ms ease-out both;
+  }
+
+  .animate-heart-pop {
+    animation: none;
   }
 }

@@ -1,8 +1,8 @@
-# Design System — Premium East
+# Design System — Premium East8
 
 ## Visual World: Gallery White Architectural Editorial
 
-Premium East adopts a calm, gallery-white brokerage aesthetic inspired by **Engel & Völkers** and modeled directly on the restrained asymmetric cadence of the **Insights** editorial spread.
+Premium East8 adopts a calm, gallery-white brokerage aesthetic inspired by **Engel & Völkers** and modeled directly on the restrained asymmetric cadence of the **Insights** editorial spread.
 
 **Core Visual Law:** Every page surface is pure white or a subtle shade of white-grey. There are **no black themes, no dark sections, no dark headers or footers, no dark cards, and no colored cards**. Architectural photography, generous negative space, crisp `1px` hairlines, and typographic contrast carry all visual authority.
 
@@ -55,7 +55,11 @@ Premium East adopts a calm, gallery-white brokerage aesthetic inspired by **Enge
 - **Corner Radius:** Crisp architectural `2px` (`rounded-[2px]`) across buttons, inputs, photo frames, and cards.
 - **Borders:** `1px solid var(--rule)` defines separation across grid rows, asymmetric editorial columns, spec tables, and cards.
 - **Shadows:** Zero heavy drop shadows; cards rely on hairline borders and spacing. Subtle soft elevation (`0 8px 24px rgba(20, 20, 20, 0.06)`) is reserved strictly for overlays (sticky filter dropdowns, slide-over filter drawer, and lightbox modal).
-- **Motion:** Single architectural easing curve `cubic-bezier(0.16, 1, 0.3, 1)` (`.dossier-ease`) for subtle image scale on hover (`scale-[1.02]`), active tab underline transitions, and drawer entry. All content is visible by default.
+- **Motion:** Single architectural deceleration curve `cubic-bezier(0.16, 1, 0.3, 1)` (`--ease-editorial`) for arrivals and `cubic-bezier(0.4, 0, 1, 1)` (`--ease-exit`) for faster exits. Zero bounce or scroll-reveal clutter:
+  - **Gliding Hairline Tabs (`220ms`):** GPU-translated `2px` turquoise indicator glides smoothly across desktop navigation links, country search tabs (`Buy | Rent | Office Space`), and Insights category tabs.
+  - **Route & Content Swaps (`200–240ms`):** Quiet opacity + `3–5px` vertical settle on client route transitions, filtered catalog updates, Insights category changes, and form confirmations. Initial SSR paint is instant.
+  - **Overlays & Disclosures (`180–260ms` enter / `150–180ms` exit):** Smooth enter and exit transitions on the header Countries dropdown, slide-over Filters drawer, and property gallery lightbox (with `220ms` image crossfade).
+  - **Reduced Motion:** `prefers-reduced-motion: reduce` removes spatial travel while preserving subtle `120ms` opacity/color feedback so state changes stay legible.
 
 ---
 

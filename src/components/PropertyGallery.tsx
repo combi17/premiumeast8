@@ -19,11 +19,24 @@ export function PropertyGallery({
   statusLabel,
 }: PropertyGalleryProps) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [lightboxVisible, setLightboxVisible] = useState<boolean>(false);
+
+  function openLightbox(index: number) {
+    setLightboxIndex(index);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => setLightboxVisible(true));
+    });
+  }
+
+  function closeLightbox() {
+    setLightboxVisible(false);
+    setTimeout(() => setLightboxIndex(null), 160);
+  }
 
   useEffect(() => {
     if (lightboxIndex === null) return;
     function handleKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setLightboxIndex(null);
+      if (e.key === "Escape") closeLightbox();
       if (e.key === "ArrowRight") {
         setLightboxIndex((prev) =>
           prev === null ? null : (prev + 1) % images.length
@@ -48,7 +61,7 @@ export function PropertyGallery({
         {/* Primary large plate (8 cols) */}
         <button
           type="button"
-          onClick={() => setLightboxIndex(0)}
+          onClick={() => openLightbox(0)}
           className="group relative aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-rule bg-surface-subtle text-left md:col-span-8 md:aspect-auto md:min-h-[440px]"
         >
           <Image
@@ -75,7 +88,7 @@ export function PropertyGallery({
               <button
                 key={`${src}-${actualIndex}`}
                 type="button"
-                onClick={() => setLightboxIndex(actualIndex)}
+                onClick={() => openLightbox(actualIndex)}
                 className="group relative aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-rule bg-surface-subtle text-left md:aspect-auto md:min-h-[214px]"
               >
                 <Image
@@ -99,13 +112,17 @@ export function PropertyGallery({
         </div>
       </div>
 
-      {/* Lightbox Modal (Clean Gallery White frame) */}
+      {/* Lightbox Modal (Clean Gallery White frame with smooth fade enter/exit) */}
       {lightboxIndex !== null && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label={`${title} photo gallery`}
-          className="fixed inset-0 z-50 flex flex-col bg-surface"
+          className={`fixed inset-0 z-50 flex flex-col bg-surface transition-opacity ${
+            lightboxVisible
+              ? "opacity-100 duration-200 dossier-ease"
+              : "opacity-0 duration-150 ease-in"
+          }`}
         >
           <div className="flex items-center justify-between border-b border-rule px-5 py-4 sm:px-8">
             <p className="tabular-dossier text-xs font-medium text-ink-muted">
@@ -113,7 +130,7 @@ export function PropertyGallery({
             </p>
             <button
               type="button"
-              onClick={() => setLightboxIndex(null)}
+              onClick={closeLightbox}
               aria-label="Close photo gallery"
               className="inline-flex h-9 w-9 items-center justify-center rounded-[2px] border border-rule-strong bg-surface text-ink transition-colors hover:border-ink"
             >
@@ -135,7 +152,10 @@ export function PropertyGallery({
               <ChevronLeft className="h-5 w-5" strokeWidth={1.6} />
             </button>
 
-            <div className="relative h-full max-h-[72vh] w-full max-w-5xl overflow-hidden rounded-[2px] border border-rule bg-surface">
+            <div
+              key={lightboxIndex}
+              className="animate-image-crossfade relative h-full max-h-[72vh] w-full max-w-5xl overflow-hidden rounded-[2px] border border-rule bg-surface"
+            >
               <Image
                 src={images[lightboxIndex]}
                 alt={`${title} — photo ${lightboxIndex + 1}`}

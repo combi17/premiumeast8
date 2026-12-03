@@ -108,7 +108,7 @@ export function ContactFormClient() {
           {/* Right: Clean Pure-White Hairline Consultation Form (7 cols) */}
           <div className="rounded-[2px] border border-rule bg-canvas p-6 sm:p-10 lg:col-span-7">
             {submitted ? (
-              <div role="status" aria-live="polite" className="py-10">
+              <div role="status" aria-live="polite" className="animate-content-swap py-10">
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-accent/30 bg-accent-soft text-accent">
                   <Check className="h-5 w-5" strokeWidth={1.75} />
                 </span>

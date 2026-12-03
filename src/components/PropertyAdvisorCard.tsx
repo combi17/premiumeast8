@@ -105,7 +105,7 @@ export function PropertyAdvisorCard({ property }: { property: Property }) {
       </div>
 
       {submitted ? (
-        <div role="status" aria-live="polite" className="py-6">
+        <div role="status" aria-live="polite" className="animate-content-swap py-6">
           <span className="inline-flex h-9 w-9 items-center justify-center rounded-[2px] border border-accent/30 bg-accent-soft text-accent">
             <Check className="h-4 w-4" strokeWidth={1.75} />
           </span>

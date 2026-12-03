@@ -1,4 +1,4 @@
-# Premium East
+# Premium East8
 
 International luxury real estate and market intelligence platform serving **buyers, investors, and corporate office tenants** across **Romania**, **UAE (Dubai)**, and **Spain**.
 

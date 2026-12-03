@@ -67,7 +67,20 @@ export function PropertyCatalogClient() {
   // View & UI state
   const [sortBy, setSortBy] = useState<SortOption>("newest");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
+  const [drawerMounted, setDrawerMounted] = useState<boolean>(false);
+  const [drawerVisible, setDrawerVisible] = useState<boolean>(false);
+
+  function openDrawer() {
+    setDrawerMounted(true);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => setDrawerVisible(true));
+    });
+  }
+
+  function closeDrawer() {
+    setDrawerVisible(false);
+    setTimeout(() => setDrawerMounted(false), 190);
+  }
 
   // Sync state when navigating via header/footer links with different query params
   useEffect(() => {
@@ -93,13 +106,13 @@ export function PropertyCatalogClient() {
   }, [searchParams]);
 
   useEffect(() => {
-    if (!drawerOpen) return;
+    if (!drawerMounted) return;
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setDrawerOpen(false);
+      if (e.key === "Escape") closeDrawer();
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [drawerOpen]);
+  }, [drawerMounted]);
 
   // Base scope for enclave drill-down links (matches country + transaction + type)
   const scopeProperties = useMemo(() => {
@@ -300,7 +313,7 @@ export function PropertyCatalogClient() {
             {/* Slide-over Filters drawer trigger (clean white outlined button) */}
             <button
               type="button"
-              onClick={() => setDrawerOpen(true)}
+              onClick={openDrawer}
               className="inline-flex h-10 items-center gap-2 rounded-[2px] border border-rule-strong bg-surface px-3.5 text-sm font-medium text-ink transition-colors hover:border-ink"
             >
               <SlidersHorizontal className="h-4 w-4 text-ink-secondary" strokeWidth={1.6} />
@@ -462,63 +475,76 @@ export function PropertyCatalogClient() {
         {/* =================================================================
             3. PROPERTY RESULTS GRID / LIST OR EMPTY STATE
         ================================================================== */}
-        {filteredProperties.length === 0 ? (
-          <div className="mt-10 rounded-[2px] border border-rule bg-canvas p-10 text-center sm:p-14">
-            <h2 className="font-serif text-2xl font-normal text-ink">
-              {savedOnly
-                ? "No saved properties yet"
-                : "No public listings match these exact criteria"}
-            </h2>
-            <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-ink-muted">
-              {savedOnly
-                ? "Select the heart icon on any residence or corporate office suite to shortlist it for comparison."
-                : "Adjust your filters or speak directly with our regional desks—additional off-market residences and office floors are available on private request."}
-            </p>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={resetAllFilters}
-                className="rounded-[2px] border border-rule-strong bg-surface px-5 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:border-ink"
-              >
-                Show All Properties
-              </button>
-              <Link
-                href="/contact"
-                className="rounded-[2px] bg-accent px-5 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-white transition-colors hover:bg-accent-hover"
-              >
-                Request Private Sourcing
-              </Link>
+        <div
+          key={`${country}-${transaction}-${propertyType}-${selectedArea}-${savedOnly}-${sortBy}-${viewMode}`}
+          className="animate-content-swap"
+        >
+          {filteredProperties.length === 0 ? (
+            <div className="mt-10 rounded-[2px] border border-rule bg-canvas p-10 text-center sm:p-14">
+              <h2 className="font-serif text-2xl font-normal text-ink">
+                {savedOnly
+                  ? "No saved properties yet"
+                  : "No public listings match these exact criteria"}
+              </h2>
+              <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-ink-muted">
+                {savedOnly
+                  ? "Select the heart icon on any residence or corporate office suite to shortlist it for comparison."
+                  : "Adjust your filters or speak directly with our regional desks—additional off-market residences and office floors are available on private request."}
+              </p>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={resetAllFilters}
+                  className="rounded-[2px] border border-rule-strong bg-surface px-5 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:border-ink"
+                >
+                  Show All Properties
+                </button>
+                <Link
+                  href="/contact"
+                  className="rounded-[2px] bg-accent px-5 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-white transition-colors hover:bg-accent-hover"
+                >
+                  Request Private Sourcing
+                </Link>
+              </div>
             </div>
-          </div>
-        ) : viewMode === "list" ? (
-          <div className="mt-8 flex flex-col gap-6">
-            {filteredProperties.map((property) => (
-              <PropertyCard key={property.id} property={property} view="list" />
-            ))}
-          </div>
-        ) : (
-          <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-            {filteredProperties.map((property) => (
-              <PropertyCard key={property.id} property={property} view="grid" />
-            ))}
-          </div>
-        )}
+          ) : viewMode === "list" ? (
+            <div className="mt-8 flex flex-col gap-6">
+              {filteredProperties.map((property) => (
+                <PropertyCard key={property.id} property={property} view="list" />
+              ))}
+            </div>
+          ) : (
+            <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+              {filteredProperties.map((property) => (
+                <PropertyCard key={property.id} property={property} view="grid" />
+              ))}
+            </div>
+          )}
+        </div>
       </section>
 
       {/* =================================================================
           4. SLIDE-OVER FILTERS DRAWER (ENGEL & VÖLKERS STYLE, GALLERY WHITE)
       ================================================================== */}
-      {drawerOpen && (
+      {drawerMounted && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="filters-drawer-title"
-          className="fixed inset-0 z-50 flex justify-end bg-ink/25 backdrop-blur-[1px]"
+          className={`fixed inset-0 z-50 flex justify-end backdrop-blur-[1px] transition-colors duration-200 ${
+            drawerVisible ? "bg-ink/25" : "bg-ink/0"
+          }`}
           onClick={(e) => {
-            if (e.target === e.currentTarget) setDrawerOpen(false);
+            if (e.target === e.currentTarget) closeDrawer();
           }}
         >
-          <div className="flex h-full w-full max-w-md flex-col border-l border-rule bg-surface shadow-[0_16px_48px_rgba(20,20,20,0.12)]">
+          <div
+            className={`flex h-full w-full max-w-md flex-col border-l border-rule bg-surface shadow-[0_16px_48px_rgba(20,20,20,0.12)] transition-transform motion-reduce:transition-opacity ${
+              drawerVisible
+                ? "translate-x-0 opacity-100 duration-[260ms] dossier-ease"
+                : "translate-x-full opacity-0 duration-[180ms] ease-in motion-reduce:translate-x-0"
+            }`}
+          >
             <div className="flex items-center justify-between border-b border-rule px-6 py-5">
               <h2
                 id="filters-drawer-title"
@@ -528,7 +554,7 @@ export function PropertyCatalogClient() {
               </h2>
               <button
                 type="button"
-                onClick={() => setDrawerOpen(false)}
+                onClick={closeDrawer}
                 aria-label="Close filters"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-[2px] border border-rule text-ink-secondary transition-colors hover:border-ink hover:text-ink"
               >
@@ -736,7 +762,7 @@ export function PropertyCatalogClient() {
               </button>
               <button
                 type="button"
-                onClick={() => setDrawerOpen(false)}
+                onClick={closeDrawer}
                 className="inline-flex items-center justify-center rounded-[2px] bg-accent px-5 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-white transition-colors hover:bg-accent-hover"
               >
                 Show {filteredProperties.length}{" "}

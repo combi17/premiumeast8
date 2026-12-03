@@ -1,9 +1,9 @@
 export const SITE_CONFIG = {
-  brandName: "Premium East",
+  brandName: "Premium East8",
   brandTagline: "International Luxury Real Estate & Market Intelligence",
   editorialSectionLabel: "Insights",
   editorialSectionHref: "/news",
-  contactEmail: "advisory@premiumeast.example",
+  contactEmail: "advisory@premiumeast8.example",
   contactPhone: "+40 21 555 0140",
   corridors: [
     {

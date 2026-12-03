@@ -4,6 +4,7 @@ import { SITE_CONFIG } from "@/lib/site-config";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SavedPropertiesProvider } from "@/components/SavedPropertiesProvider";
+import { RouteTransition } from "@/components/RouteTransition";
 import "./globals.css";
 
 const bodoniModa = Bodoni_Moda({
@@ -39,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col bg-surface text-ink font-sans">
         <SavedPropertiesProvider>
           <SiteHeader />
-          <div className="flex flex-1 flex-col">{children}</div>
+          <RouteTransition>{children}</RouteTransition>
           <SiteFooter />
         </SavedPropertiesProvider>
       </body>

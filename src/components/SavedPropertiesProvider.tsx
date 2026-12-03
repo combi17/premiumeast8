@@ -21,7 +21,7 @@ const SavedPropertiesContext = createContext<SavedPropertiesContextValue>({
   toggleSaved: () => {},
 });
 
-const STORAGE_KEY = "premium-east-saved-properties";
+const STORAGE_KEY = "premium-east8-saved-properties";
 
 export function SavedPropertiesProvider({ children }: { children: ReactNode }) {
   const [savedIds, setSavedIds] = useState<string[]>([]);
