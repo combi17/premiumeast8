@@ -20,7 +20,7 @@ const photos = [
   ["/images/news-spain-coast.jpg", "Spanish coast"],
 ] as const;
 const categories: BlogPost["category"][] = ["Romania", "Dubai & UAE", "Spain", "Investment Guides"];
-const control = "min-w-0 w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2.5 text-sm font-normal text-ink focus:border-accent";
+const control = "min-w-0 w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2.5 text-base font-normal text-ink focus:border-accent sm:text-sm";
 const grid = "grid gap-4 sm:grid-cols-2";
 const sectionClass = "space-y-4 border-t border-rule pt-5";
 const labelClass = "font-serif text-xl text-ink";

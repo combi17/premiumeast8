@@ -33,8 +33,8 @@ type Panel =
 
 const outlineButton = "inline-flex min-h-10 items-center justify-center gap-2 rounded-[2px] border border-rule-strong bg-surface px-3.5 py-2 text-sm font-semibold text-ink transition-colors hover:border-ink";
 const primaryButton = "inline-flex min-h-10 items-center justify-center gap-2 rounded-[2px] bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-hover";
-const iconButton = "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[2px] text-ink-secondary transition-colors hover:bg-surface-tint hover:text-ink";
-const inputClass = "w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent";
+const iconButton = "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[2px] text-ink-secondary transition-colors hover:bg-surface-tint hover:text-ink sm:h-9 sm:w-9";
+const inputClass = "w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2.5 text-base text-ink placeholder:text-ink-muted focus:border-accent sm:text-sm";
 
 function Modal({ title, children, onClose, wide, headingAs = "h2" }: {
   title: string;
@@ -61,15 +61,15 @@ function Modal({ title, children, onClose, wide, headingAs = "h2" }: {
       }}
       className={"fixed inset-0 m-auto max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] overflow-auto rounded-[2px] border border-rule bg-surface text-ink shadow-[0_8px_24px_rgba(20,20,20,0.10)] backdrop:bg-ink/15 " + (wide ? "max-w-3xl" : "max-w-md")}
     >
+      <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-rule bg-surface px-6 py-4 sm:px-8 sm:py-5">
+        <Heading id="admin-dialog-title" className="font-serif text-2xl leading-tight sm:text-3xl">{title}</Heading>
+        {onClose && (
+          <button type="button" className={iconButton} onClick={onClose} aria-label="Close dialog">
+            <X size={19} aria-hidden="true" />
+          </button>
+        )}
+      </div>
       <div className="p-6 sm:p-8">
-        <div className="mb-6 flex items-start justify-between gap-4">
-          <Heading id="admin-dialog-title" className="font-serif text-3xl leading-tight sm:text-4xl">{title}</Heading>
-          {onClose && (
-            <button type="button" className={iconButton} onClick={onClose} aria-label="Close dialog">
-              <X size={19} aria-hidden="true" />
-            </button>
-          )}
-        </div>
         {children}
       </div>
     </dialog>
@@ -339,7 +339,7 @@ export function AdminDashboard() {
           ref={containerRef}
           role="tablist"
           aria-label="Dashboard sections"
-          className="relative mt-7 flex flex-wrap gap-x-4 border-b border-rule sm:gap-x-7"
+          className="no-scrollbar relative mt-7 flex flex-nowrap gap-x-4 overflow-x-auto whitespace-nowrap border-b border-rule sm:gap-x-7"
         >
           {tabs.map(({ id, label, icon: Icon }) => {
             const active = id === activeTab;
@@ -351,7 +351,7 @@ export function AdminDashboard() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => { setActiveTab(id); setSearch(""); setMessage(""); }}
-                className={"inline-flex min-h-11 items-center gap-2 pb-2.5 pt-2 text-sm font-semibold transition-colors duration-200 " + (active ? "text-ink" : "text-ink-muted hover:text-ink")}
+                className={"inline-flex min-h-11 shrink-0 items-center gap-2 pb-2.5 pt-2 text-sm font-semibold transition-colors duration-200 " + (active ? "text-ink" : "text-ink-muted hover:text-ink")}
               >
                 <Icon size={16} aria-hidden="true" /> {label}
               </button>
@@ -364,7 +364,7 @@ export function AdminDashboard() {
               width: `${rect.width}px`,
               opacity: rect.visible ? 1 : 0,
             }}
-            className={`pointer-events-none absolute bottom-[-1px] left-0 h-[2px] bg-accent ${
+            className={`pointer-events-none absolute bottom-0 left-0 h-[2px] bg-accent ${
               animate
                 ? "transition-[transform,width,opacity] duration-[220ms] dossier-ease motion-reduce:transition-[opacity] motion-reduce:duration-150"
                 : ""
@@ -383,12 +383,12 @@ export function AdminDashboard() {
                   <h2 id="content-list-heading" className="font-serif text-3xl">{isProperty ? "Properties" : "Insights articles"}</h2>
                   <p className="mt-1 text-sm text-ink-muted">{filteredRows.length} {query && "of " + rows.length + " "}{isProperty ? "properties" : "articles"}</p>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="relative flex-1 sm:flex-none">
+                <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+                  <div className="relative w-full sm:w-auto">
                     <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" />
-                    <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} aria-label={"Search " + (isProperty ? "properties" : "articles")} placeholder={isProperty ? "Search properties" : "Search articles"} className={inputClass + " min-w-44 pl-9"} />
+                    <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} aria-label={"Search " + (isProperty ? "properties" : "articles")} placeholder={isProperty ? "Search properties" : "Search articles"} className={inputClass + " sm:min-w-52 pl-9"} />
                   </div>
-                  <button type="button" onClick={() => showPanel({ kind: type })} className={primaryButton}><Plus size={17} aria-hidden="true" /> {isProperty ? "Add property" : "Add article"}</button>
+                  <button type="button" onClick={() => showPanel({ kind: type })} className={primaryButton + " w-full sm:w-auto"}><Plus size={17} aria-hidden="true" /> {isProperty ? "Add property" : "Add article"}</button>
                 </div>
               </div>
               <ContentList

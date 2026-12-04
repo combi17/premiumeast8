@@ -30,7 +30,7 @@ export function PropertyUtilityActions({ property }: { property: Property }) {
       <button
         type="button"
         onClick={handleShare}
-        className="inline-flex items-center gap-1.5 rounded-[2px] border border-rule bg-surface px-3 py-1.5 text-xs font-medium text-ink-secondary transition-colors hover:border-rule-strong hover:text-ink"
+        className="inline-flex min-h-10 items-center gap-1.5 rounded-[2px] border border-rule bg-surface px-3.5 py-2 text-xs font-medium text-ink-secondary transition-colors hover:border-rule-strong hover:text-ink"
       >
         <Share2 className="h-3.5 w-3.5" strokeWidth={1.6} />
         Share
@@ -40,7 +40,7 @@ export function PropertyUtilityActions({ property }: { property: Property }) {
         type="button"
         onClick={() => toggleSaved(property.id)}
         aria-pressed={saved}
-        className="inline-flex items-center gap-1.5 rounded-[2px] border border-rule bg-surface px-3 py-1.5 text-xs font-medium text-ink-secondary transition-colors hover:border-rule-strong hover:text-ink"
+        className="inline-flex min-h-10 items-center gap-1.5 rounded-[2px] border border-rule bg-surface px-3.5 py-2 text-xs font-medium text-ink-secondary transition-colors hover:border-rule-strong hover:text-ink"
       >
         <Heart
           className={`h-3.5 w-3.5 ${
@@ -185,7 +185,7 @@ export function PropertyAdvisorCard({ property }: { property: Property }) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Your name"
-              className="mt-1 w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+              className="mt-1 w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
             />
           </div>
 
@@ -200,7 +200,7 @@ export function PropertyAdvisorCard({ property }: { property: Property }) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="name@company.com"
-              className="mt-1 w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+              className="mt-1 w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
             />
           </div>
 
@@ -214,7 +214,7 @@ export function PropertyAdvisorCard({ property }: { property: Property }) {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Preferred dates, floor plans, or yield breakdown..."
-              className="mt-1 w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+              className="mt-1 w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
             />
           </div>
 

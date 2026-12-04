@@ -48,7 +48,7 @@ export function useSlidingIndicator(activeKey: string | null) {
 
     const containerBounds = container.getBoundingClientRect();
     const itemBounds = activeEl.getBoundingClientRect();
-    const nextLeft = itemBounds.left - containerBounds.left;
+    const nextLeft = itemBounds.left - containerBounds.left + container.scrollLeft;
     const nextWidth = itemBounds.width;
 
     setRect({ left: nextLeft, width: nextWidth, visible: true });

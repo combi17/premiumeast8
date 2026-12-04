@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Images, X } from "lucide-react";
 
@@ -20,6 +20,7 @@ export function PropertyGallery({
 }: PropertyGalleryProps) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [lightboxVisible, setLightboxVisible] = useState<boolean>(false);
+  const touchStartX = useRef<number | null>(null);
 
   function openLightbox(index: number) {
     setLightboxIndex(index);
@@ -35,6 +36,8 @@ export function PropertyGallery({
 
   useEffect(() => {
     if (lightboxIndex === null) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     function handleKey(e: KeyboardEvent) {
       if (e.key === "Escape") closeLightbox();
       if (e.key === "ArrowRight") {
@@ -49,7 +52,10 @@ export function PropertyGallery({
       }
     }
     document.addEventListener("keydown", handleKey);
-    return () => document.removeEventListener("keydown", handleKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", handleKey);
+    };
   }, [lightboxIndex, images.length]);
 
   const primary = images[0];
@@ -134,13 +140,31 @@ export function PropertyGallery({
               type="button"
               onClick={closeLightbox}
               aria-label="Close photo gallery"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-[2px] border border-rule-strong bg-surface text-ink transition-colors hover:border-ink"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-rule-strong bg-surface text-ink transition-colors hover:border-ink"
             >
               <X className="h-4 w-4" strokeWidth={1.6} />
             </button>
           </div>
 
-          <div className="relative flex flex-1 items-center justify-center bg-canvas px-4 py-6 sm:px-14">
+          <div
+            onTouchStart={(e) => {
+              touchStartX.current = e.changedTouches[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(e) => {
+              if (touchStartX.current === null || images.length < 2) return;
+              const deltaX = (e.changedTouches[0]?.clientX ?? 0) - touchStartX.current;
+              touchStartX.current = null;
+              if (Math.abs(deltaX) < 40) return;
+              setLightboxIndex((prev) =>
+                prev === null
+                  ? null
+                  : deltaX < 0
+                    ? (prev + 1) % images.length
+                    : (prev - 1 + images.length) % images.length
+              );
+            }}
+            className="relative flex flex-1 items-center justify-center bg-canvas px-4 py-6 sm:px-14"
+          >
             <button
               type="button"
               onClick={() =>
@@ -179,14 +203,14 @@ export function PropertyGallery({
             </button>
           </div>
 
-          <div className="flex items-center justify-center gap-3 border-t border-rule bg-surface px-5 py-4">
+          <div className="no-scrollbar flex items-center justify-start gap-3 overflow-x-auto border-t border-rule bg-surface px-5 py-4 sm:justify-center">
             {images.map((src, idx) => (
               <button
                 key={`thumb-${idx}`}
                 type="button"
                 onClick={() => setLightboxIndex(idx)}
                 aria-label={`View photo ${idx + 1}`}
-                className={`relative h-14 w-20 overflow-hidden rounded-[2px] border transition-colors ${
+                className={`relative h-14 w-20 shrink-0 overflow-hidden rounded-[2px] border transition-colors ${
                   idx === lightboxIndex
                     ? "border-accent ring-1 ring-accent"
                     : "border-rule opacity-70 hover:opacity-100"

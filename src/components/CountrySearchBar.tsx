@@ -77,7 +77,7 @@ export function CountrySearchBar({
               role="tab"
               aria-selected={active}
               onClick={() => handleTabChange(item.id)}
-              className={`pb-2.5 text-xs font-semibold tracking-[0.12em] uppercase transition-colors duration-200 ${
+              className={`inline-flex min-h-11 items-center pb-2.5 pt-2 text-xs font-semibold tracking-[0.12em] uppercase transition-colors duration-200 ${
                 active ? "text-ink" : "text-ink-muted hover:text-ink"
               }`}
             >
@@ -115,7 +115,7 @@ export function CountrySearchBar({
             id="country-area"
             value={area}
             onChange={(e) => setArea(e.target.value)}
-            className="w-full bg-transparent px-3 py-2.5 text-sm text-ink focus:outline-none"
+            className="w-full bg-transparent px-3 py-2.5 text-base text-ink focus:outline-none sm:text-sm"
           >
             <option value="all">
               {tab === "office"
@@ -141,7 +141,7 @@ export function CountrySearchBar({
               onChange={(e) =>
                 setPropertyType(e.target.value as PropertyType | "all")
               }
-              className="w-full bg-transparent px-3 py-2.5 text-sm text-ink focus:outline-none"
+              className="w-full bg-transparent px-3 py-2.5 text-base text-ink focus:outline-none sm:text-sm"
             >
               <option value="all">All property types</option>
               <option value="villa">Villa</option>

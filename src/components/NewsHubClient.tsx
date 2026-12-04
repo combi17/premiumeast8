@@ -52,7 +52,7 @@ export function NewsHubClient() {
             ref={containerRef}
             role="tablist"
             aria-label="Filter Insights by market"
-            className="relative mt-8 flex flex-wrap items-center gap-x-6 gap-y-2"
+            className="no-scrollbar relative mt-7 flex flex-nowrap items-center gap-x-6 overflow-x-auto whitespace-nowrap"
           >
             {CATEGORIES.map((category) => {
               const active = activeCategory === category;
@@ -64,7 +64,7 @@ export function NewsHubClient() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveCategory(category)}
-                  className={`pb-3.5 text-xs font-semibold tracking-[0.12em] uppercase transition-colors duration-200 ${
+                  className={`inline-flex min-h-11 shrink-0 items-center pb-2.5 pt-2 text-xs font-semibold tracking-[0.12em] uppercase transition-colors duration-200 ${
                     active ? "text-ink" : "text-ink-muted hover:text-ink"
                   }`}
                 >
@@ -80,7 +80,7 @@ export function NewsHubClient() {
                 width: `${rect.width}px`,
                 opacity: rect.visible ? 1 : 0,
               }}
-              className={`pointer-events-none absolute bottom-[-1px] left-0 h-[2px] bg-accent ${
+              className={`pointer-events-none absolute bottom-0 left-0 h-[2px] bg-accent ${
                 animate
                   ? "transition-[transform,width,opacity] duration-[220ms] dossier-ease motion-reduce:transition-[opacity] motion-reduce:duration-150"
                   : ""

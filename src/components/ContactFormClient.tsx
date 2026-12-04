@@ -193,7 +193,7 @@ export function ContactFormClient() {
                       onChange={(e) =>
                         setCountry(e.target.value as CountryCode)
                       }
-                      className="mt-2 w-full rounded-[2px] border border-rule-strong bg-surface px-3.5 py-2.5 text-sm text-ink focus:border-accent focus:outline-none"
+                      className="mt-2 w-full rounded-[2px] border border-rule-strong bg-surface px-3.5 py-2.5 text-base text-ink focus:border-accent focus:outline-none sm:text-sm"
                     >
                       <option value="romania">Romania</option>
                       <option value="uae">UAE — Dubai</option>
@@ -214,7 +214,7 @@ export function ContactFormClient() {
                       onChange={(e) =>
                         setFormat(e.target.value as "virtual" | "in-person")
                       }
-                      className="mt-2 w-full rounded-[2px] border border-rule-strong bg-surface px-3.5 py-2.5 text-sm text-ink focus:border-accent focus:outline-none"
+                      className="mt-2 w-full rounded-[2px] border border-rule-strong bg-surface px-3.5 py-2.5 text-base text-ink focus:border-accent focus:outline-none sm:text-sm"
                     >
                       <option value="virtual">
                         Live Virtual Video Walkthrough
@@ -241,7 +241,7 @@ export function ContactFormClient() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Alexandru Popescu"
-                      className="mt-2 w-full rounded-[2px] border border-rule-strong bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                      className="mt-2 w-full rounded-[2px] border border-rule-strong bg-surface px-3.5 py-2.5 text-base text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
                     />
                   </div>
 
@@ -259,7 +259,7 @@ export function ContactFormClient() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@company.com"
-                      className="mt-2 w-full rounded-[2px] border border-rule-strong bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                      className="mt-2 w-full rounded-[2px] border border-rule-strong bg-surface px-3.5 py-2.5 text-base text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
                     />
                   </div>
                 </div>
@@ -277,7 +277,7 @@ export function ContactFormClient() {
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Preferred enclaves, target EUR/AED budget, office size in m², or timeline..."
-                    className="mt-2 w-full rounded-[2px] border border-rule-strong bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                    className="mt-2 w-full rounded-[2px] border border-rule-strong bg-surface px-3.5 py-2.5 text-base text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
                   />
                 </div>
 

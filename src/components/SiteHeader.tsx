@@ -196,6 +196,9 @@ export function SiteHeader() {
   }, [pathname]);
 
   useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     function handleEscape(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setMobileOpen(false);
@@ -203,9 +206,10 @@ export function SiteHeader() {
     }
     document.addEventListener("keydown", handleEscape);
     return () => {
+      document.body.style.overflow = prevOverflow;
       document.removeEventListener("keydown", handleEscape);
     };
-  }, []);
+  }, [mobileOpen]);
 
   const isContactActive = pathname === "/contact";
 
@@ -267,7 +271,7 @@ export function SiteHeader() {
       {mobileOpen && (
         <div
           id="mobile-nav-panel"
-          className="animate-dropdown-in border-t border-rule bg-surface px-5 py-6 sm:px-8 lg:hidden"
+          className="animate-dropdown-in max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-rule bg-surface px-5 py-6 sm:px-8 lg:hidden"
         >
           <nav aria-label="Mobile navigation" className="flex flex-col">
             <p className="pb-2 text-xs font-medium tracking-[0.12em] uppercase text-ink-muted">

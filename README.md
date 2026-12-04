@@ -12,6 +12,7 @@ Built with Next.js App Router using a gallery-white editorial design system (`DE
 - **`/properties/[slug]` — Property Detail**: `1+2` asymmetric photo bento grid with full-screen keyboard-accessible lightbox, key specifications, amenities checklist, sticky regional advisor card with inline viewing request form (in-person or live virtual video tour), and similar country listings.
 - **`/news` & `/news/[slug]` — Insights**: Category-filtered editorial hub (`All`, `Romania`, `Dubai & UAE`, `Spain`, `Investment Guides`) with an asymmetric 7/5 feature spread and clean long-form article reader.
 - **`/about` & `/contact`**: Buyer/tenant-only advisory overview, regional office directory (Bucharest, DIFC Dubai, Marbella & Madrid), and interactive private consultation intake form.
+- **`/admin` — Demo Content Dashboard** *(direct URL only, `noindex`)*: Unlinked admin workspace supporting demo add/edit/delete for properties and Insights articles via browser JSON persistence (`localStorage`), live preview routes (`/properties/preview`, `/news/preview`), one-click reset to defaults, and a **Statistics** tab with live market totals plus placeholders for future search analytics.
 
 ## Documentation
 

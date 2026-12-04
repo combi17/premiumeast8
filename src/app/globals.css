@@ -100,6 +100,14 @@ a {
   font-variant-numeric: tabular-nums lining-nums;
 }
 
+/* Hide scrollbars on horizontal single-row mobile tablists */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Signature exponential ease-out */
 .dossier-ease {
   transition-timing-function: var(--ease-editorial);

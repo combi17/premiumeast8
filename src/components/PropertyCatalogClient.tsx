@@ -93,11 +93,16 @@ export function PropertyCatalogClient() {
 
   useEffect(() => {
     if (!drawerMounted) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") closeDrawer();
     }
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", onKey);
+    };
   }, [drawerMounted]);
 
   // Base scope for enclave drill-down links (matches country + transaction + type)
@@ -221,9 +226,25 @@ export function PropertyCatalogClient() {
       {/* =================================================================
           1. STICKY PURE-WHITE FILTER TOOLBAR (ENGEL & VÖLKERS PATTERN)
       ================================================================== */}
-      <div className="sticky top-20 z-30 border-b border-rule bg-surface">
+      <div className="z-30 border-b border-rule bg-surface lg:sticky lg:top-20">
         <div className="mx-auto max-w-[1360px] px-5 py-3.5 sm:px-8 lg:px-12">
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="grid grid-cols-2 items-center gap-2.5 lg:flex lg:flex-wrap">
+            {/* Location / keyword search input */}
+            <div className="relative col-span-2 lg:order-3 lg:min-w-[200px] lg:flex-1">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
+                strokeWidth={1.6}
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => updateFilters({ q: e.target.value }, true)}
+                placeholder="City, enclave, or reference ID"
+                aria-label="Search by city, enclave, or reference"
+                className="h-11 w-full rounded-[2px] border border-rule-strong bg-surface pl-9 pr-3 text-base text-ink placeholder:text-ink-muted transition-colors hover:border-ink focus:border-accent focus:outline-none sm:text-sm lg:h-10"
+              />
+            </div>
+
             {/* Country select */}
             <select
               aria-label="Filter by country"
@@ -231,7 +252,7 @@ export function PropertyCatalogClient() {
               onChange={(e) =>
                 handleCountryChange(e.target.value)
               }
-              className="h-10 rounded-[2px] border border-rule-strong bg-surface px-3 text-sm text-ink transition-colors hover:border-ink focus:border-accent focus:outline-none"
+              className="h-11 w-full rounded-[2px] border border-rule-strong bg-surface px-3 text-base text-ink transition-colors hover:border-ink focus:border-accent focus:outline-none sm:text-sm lg:order-1 lg:h-10 lg:w-auto"
             >
               <option value="all">All Countries</option>
               <option value="romania">Romania</option>
@@ -246,35 +267,19 @@ export function PropertyCatalogClient() {
               onChange={(e) =>
                 updateFilters({ transaction: e.target.value === "all" ? "" : e.target.value })
               }
-              className="h-10 rounded-[2px] border border-rule-strong bg-surface px-3 text-sm text-ink transition-colors hover:border-ink focus:border-accent focus:outline-none"
+              className="h-11 w-full rounded-[2px] border border-rule-strong bg-surface px-3 text-base text-ink transition-colors hover:border-ink focus:border-accent focus:outline-none sm:text-sm lg:order-2 lg:h-10 lg:w-auto"
             >
               <option value="all">Buy &amp; Rent</option>
               <option value="sale">Buy</option>
               <option value="rent">Rent</option>
             </select>
 
-            {/* Location / keyword search input */}
-            <div className="relative min-w-[200px] flex-1">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
-                strokeWidth={1.6}
-              />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => updateFilters({ q: e.target.value }, true)}
-                placeholder="City, enclave, or reference ID"
-                aria-label="Search by city, enclave, or reference"
-                className="h-10 w-full rounded-[2px] border border-rule-strong bg-surface pl-9 pr-3 text-sm text-ink placeholder:text-ink-muted transition-colors hover:border-ink focus:border-accent focus:outline-none"
-              />
-            </div>
-
             {/* Property type select */}
             <select
               aria-label="Filter by property type"
               value={propertyType}
               onChange={(e) => handlePropertyTypeChange(e.target.value)}
-              className="h-10 rounded-[2px] border border-rule-strong bg-surface px-3 text-sm text-ink transition-colors hover:border-ink focus:border-accent focus:outline-none"
+              className="col-span-2 h-11 w-full rounded-[2px] border border-rule-strong bg-surface px-3 text-base text-ink transition-colors hover:border-ink focus:border-accent focus:outline-none sm:text-sm lg:order-4 lg:h-10 lg:w-auto"
             >
               <option value="all">All property types</option>
               <option value="villa">Villa</option>
@@ -288,7 +293,7 @@ export function PropertyCatalogClient() {
             <button
               type="button"
               onClick={openDrawer}
-              className="inline-flex h-10 items-center gap-2 rounded-[2px] border border-rule-strong bg-surface px-3.5 text-sm font-medium text-ink transition-colors hover:border-ink"
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[2px] border border-rule-strong bg-surface px-3.5 text-sm font-medium text-ink transition-colors hover:border-ink lg:order-5 lg:h-10 lg:w-auto"
             >
               <SlidersHorizontal className="h-4 w-4 text-ink-secondary" strokeWidth={1.6} />
               <span>Filters</span>
@@ -304,7 +309,7 @@ export function PropertyCatalogClient() {
               type="button"
               onClick={() => updateFilters({ saved: savedOnly ? "" : "1" })}
               aria-pressed={savedOnly}
-              className={`inline-flex h-10 items-center gap-2 rounded-[2px] border px-3.5 text-sm font-medium transition-colors ${
+              className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-[2px] border px-3.5 text-sm font-medium transition-colors lg:order-6 lg:h-10 lg:w-auto ${
                 savedOnly
                   ? "border-accent bg-accent-soft text-accent"
                   : "border-rule-strong bg-surface text-ink hover:border-ink"
@@ -401,7 +406,7 @@ export function PropertyCatalogClient() {
               id="sort-select"
               value={sortBy}
               onChange={(e) => updateFilters({ sort: e.target.value === "newest" ? "" : e.target.value })}
-              className="bg-transparent text-sm font-medium text-ink focus:outline-none"
+              className="bg-transparent text-base font-medium text-ink focus:outline-none sm:text-sm"
             >
               <option value="newest">Newest first</option>
               <option value="price-asc">Price ascending</option>
@@ -528,7 +533,7 @@ export function PropertyCatalogClient() {
                 type="button"
                 onClick={closeDrawer}
                 aria-label="Close filters"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-[2px] border border-rule text-ink-secondary transition-colors hover:border-ink hover:text-ink"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-rule text-ink-secondary transition-colors hover:border-ink hover:text-ink"
               >
                 <X className="h-4 w-4" strokeWidth={1.6} />
               </button>
@@ -620,7 +625,7 @@ export function PropertyCatalogClient() {
                       value={minPrice}
                       onChange={(e) => updateFilters({ minPrice: e.target.value }, true)}
                       placeholder="No min"
-                      className="tabular-dossier mt-1.5 w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                      className="tabular-dossier mt-1.5 w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
                     />
                   </div>
                   <div>
@@ -638,7 +643,7 @@ export function PropertyCatalogClient() {
                       value={maxPrice}
                       onChange={(e) => updateFilters({ maxPrice: e.target.value }, true)}
                       placeholder="No max"
-                      className="tabular-dossier mt-1.5 w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                      className="tabular-dossier mt-1.5 w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
                     />
                   </div>
                 </div>
@@ -660,7 +665,7 @@ export function PropertyCatalogClient() {
                   value={minArea}
                   onChange={(e) => updateFilters({ minArea: e.target.value }, true)}
                   placeholder="e.g. 300"
-                  className="tabular-dossier mt-2 w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                  className="tabular-dossier mt-2 w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
                 />
               </div>
 
