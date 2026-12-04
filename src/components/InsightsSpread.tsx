@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ArrowRight, Clock } from "lucide-react";
 import { formatDate, type BlogPost } from "@/data/mock-data";
 
+import { getArticleHref } from "@/lib/content-links";
+
 interface InsightsSpreadProps {
   leadPost: BlogPost;
   companionPosts: BlogPost[];
@@ -57,7 +59,7 @@ export function InsightsSpread({
           {/* Primary featured briefing (7 cols) */}
           <article className="group flex flex-col lg:col-span-7">
             <Link
-              href={`/news/${leadPost.slug}`}
+              href={getArticleHref(leadPost.slug)}
               className="relative aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-rule bg-surface-subtle"
             >
               <Image
@@ -70,7 +72,7 @@ export function InsightsSpread({
             </Link>
 
             <h3 className="mt-6 font-serif text-2xl font-normal leading-snug text-ink transition-colors group-hover:text-accent sm:text-3xl">
-              <Link href={`/news/${leadPost.slug}`}>{leadPost.title}</Link>
+              <Link href={getArticleHref(leadPost.slug)}>{leadPost.title}</Link>
             </h3>
 
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-rule pb-4 text-xs text-ink-muted">
@@ -94,7 +96,7 @@ export function InsightsSpread({
 
             <div className="mt-6">
               <Link
-                href={`/news/${leadPost.slug}`}
+                href={getArticleHref(leadPost.slug)}
                 className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:text-accent"
               >
                 Read briefing
@@ -116,7 +118,7 @@ export function InsightsSpread({
                 }
               >
                 <Link
-                  href={`/news/${post.slug}`}
+                  href={getArticleHref(post.slug)}
                   className="group flex flex-col gap-5 sm:flex-row sm:items-start lg:flex-col"
                 >
                   <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-[2px] border border-rule bg-surface-subtle sm:w-48 lg:w-full">

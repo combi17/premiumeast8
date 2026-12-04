@@ -1,35 +1,39 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Heart, MessageCircle, Phone, Share2, Video } from "lucide-react";
 import type { Property } from "@/data/mock-data";
 import { useSavedProperties } from "./SavedPropertiesProvider";
 
 export function PropertyUtilityActions({ property }: { property: Property }) {
   const { isSaved, toggleSaved } = useSavedProperties();
-  const [copied, setCopied] = useState(false);
+  const [shareStatus, setShareStatus] = useState<"copied" | "failed" | null>(null);
   const saved = isSaved(property.id);
+
+  useEffect(() => {
+    if (shareStatus !== "copied") return;
+    const timeout = window.setTimeout(() => setShareStatus(null), 2200);
+    return () => window.clearTimeout(timeout);
+  }, [shareStatus]);
 
   async function handleShare() {
     try {
       await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
+      setShareStatus("copied");
     } catch {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
+      setShareStatus("failed");
     }
   }
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center gap-3">
       <button
         type="button"
         onClick={handleShare}
         className="inline-flex items-center gap-1.5 rounded-[2px] border border-rule bg-surface px-3 py-1.5 text-xs font-medium text-ink-secondary transition-colors hover:border-rule-strong hover:text-ink"
       >
         <Share2 className="h-3.5 w-3.5" strokeWidth={1.6} />
-        {copied ? "Link copied" : "Share"}
+        Share
       </button>
 
       <button
@@ -46,6 +50,10 @@ export function PropertyUtilityActions({ property }: { property: Property }) {
         />
         {saved ? "Saved" : "Save"}
       </button>
+      <span role="status" className="text-xs text-ink-secondary">
+        {shareStatus === "copied" && "Link copied"}
+        {shareStatus === "failed" && "Couldn’t copy the link. Copy it from your address bar."}
+      </span>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { SITE_CONFIG } from "@/lib/site-config";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SavedPropertiesProvider } from "@/components/SavedPropertiesProvider";
+import { DemoContentProvider } from "@/components/DemoContentProvider";
 import { RouteTransition } from "@/components/RouteTransition";
 import "./globals.css";
 
@@ -38,11 +39,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${bodoniModa.variable} ${manrope.variable} h-full`}
     >
       <body className="min-h-full flex flex-col bg-surface text-ink font-sans">
-        <SavedPropertiesProvider>
-          <SiteHeader />
-          <RouteTransition>{children}</RouteTransition>
-          <SiteFooter />
-        </SavedPropertiesProvider>
+        <DemoContentProvider>
+          <SavedPropertiesProvider>
+            <RouteTransition header={<SiteHeader />} footer={<SiteFooter />}>
+              {children}
+            </RouteTransition>
+          </SavedPropertiesProvider>
+        </DemoContentProvider>
       </body>
     </html>
   );

@@ -4,10 +4,12 @@ import {
   createContext,
   useContext,
   useEffect,
+  useMemo,
   useState,
   useCallback,
   type ReactNode,
 } from "react";
+import { useDemoContent } from "./DemoContentProvider";
 
 interface SavedPropertiesContextValue {
   savedIds: string[];
@@ -24,7 +26,12 @@ const SavedPropertiesContext = createContext<SavedPropertiesContextValue>({
 const STORAGE_KEY = "premium-east8-saved-properties";
 
 export function SavedPropertiesProvider({ children }: { children: ReactNode }) {
-  const [savedIds, setSavedIds] = useState<string[]>([]);
+  const [storedIds, setSavedIds] = useState<string[]>([]);
+  const { properties } = useDemoContent();
+  const savedIds = useMemo(() => {
+    const visibleIds = new Set(properties.map(({ id }) => id));
+    return storedIds.filter((id) => visibleIds.has(id));
+  }, [properties, storedIds]);
 
   useEffect(() => {
     try {

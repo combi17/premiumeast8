@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { getPropertyHref } from "@/lib/content-links";
 import { Heart } from "lucide-react";
 import {
   COUNTRIES,
@@ -38,7 +39,7 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
       <article className="group grid grid-cols-1 overflow-hidden rounded-[2px] border border-rule bg-surface transition-colors duration-200 hover:border-rule-strong md:grid-cols-12">
         <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-subtle md:col-span-5 md:aspect-auto md:min-h-[240px]">
           <Link
-            href={`/properties/${property.slug}`}
+            href={getPropertyHref(property.slug)}
             className="block h-full w-full"
           >
             <Image
@@ -81,7 +82,7 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
               {PROPERTY_TYPE_LABELS[property.propertyType]}
             </p>
             <h3 className="mt-1.5 font-serif text-2xl font-normal leading-snug text-ink transition-colors group-hover:text-accent">
-              <Link href={`/properties/${property.slug}`}>{property.title}</Link>
+              <Link href={getPropertyHref(property.slug)}>{property.title}</Link>
             </h3>
             <p className="mt-3 text-sm leading-relaxed text-ink-muted line-clamp-2">
               {property.description}
@@ -111,7 +112,7 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
                 {property.plotArea ? ` · ${property.plotArea} m² Plot` : ""}
               </p>
               <Link
-                href={`/properties/${property.slug}`}
+                href={getPropertyHref(property.slug)}
                 className="text-xs font-semibold tracking-[0.1em] uppercase text-ink underline-offset-4 transition-colors hover:text-accent hover:underline"
               >
                 View Details
@@ -127,7 +128,7 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
     <article className="group flex flex-col overflow-hidden rounded-[2px] border border-rule bg-surface transition-colors duration-200 hover:border-rule-strong">
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-subtle">
         <Link
-          href={`/properties/${property.slug}`}
+          href={getPropertyHref(property.slug)}
           className="block h-full w-full"
         >
           <Image
@@ -170,7 +171,7 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
           </p>
           <h3 className="mt-1.5 font-serif text-xl font-normal leading-snug text-ink transition-colors group-hover:text-accent">
             <Link
-              href={`/properties/${property.slug}`}
+              href={getPropertyHref(property.slug)}
               className="line-clamp-1"
             >
               {property.title}

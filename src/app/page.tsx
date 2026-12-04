@@ -1,15 +1,15 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import {
-  BLOG_POSTS,
-  COUNTRIES,
-  PROPERTIES,
-  getPropertiesByCountry,
-} from "@/data/mock-data";
+import { COUNTRIES } from "@/data/mock-data";
+import { useDemoContent } from "@/components/DemoContentProvider";
 import { InsightsSpread } from "@/components/InsightsSpread";
 
 export default function HomePage() {
+  const { properties, articles } = useDemoContent();
+
   return (
     <main className="flex-1 bg-surface">
       {/* =================================================================
@@ -41,7 +41,7 @@ export default function HomePage() {
                 href="/properties"
                 className="inline-flex items-center gap-2 rounded-[2px] border border-rule-strong bg-surface px-4 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:border-ink"
               >
-                Browse All Properties ({PROPERTIES.length})
+                Browse All Properties ({properties.length})
               </Link>
               <Link
                 href="/properties?type=commercial&transaction=rent"
@@ -56,7 +56,7 @@ export default function HomePage() {
           {/* 3 Architectural Country Selection Portals */}
           <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3 lg:mt-12">
             {COUNTRIES.map((country) => {
-              const listingCount = getPropertiesByCountry(country.code).length;
+              const listingCount = properties.filter((property) => property.country === country.code).length;
               return (
                 <article
                   key={country.code}
@@ -120,11 +120,13 @@ export default function HomePage() {
       {/* =================================================================
           2. INSIGHTS EDITORIAL SPREAD (ASYMMETRIC 7/5 SIGNATURE)
       ================================================================== */}
-      <InsightsSpread
-        leadPost={BLOG_POSTS[0]}
-        companionPosts={[BLOG_POSTS[1], BLOG_POSTS[2]]}
-        surface="canvas"
-      />
+      {articles[0] && (
+        <InsightsSpread
+          leadPost={articles[0]}
+          companionPosts={articles.slice(1, 3)}
+          surface="canvas"
+        />
+      )}
     </main>
   );
 }

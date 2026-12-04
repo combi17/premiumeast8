@@ -1153,19 +1153,16 @@ export function getCountryBySlug(slug: string): CountryInfo | undefined {
   return COUNTRIES.find((c) => c.slug === slug);
 }
 
-export function getPropertiesByCountry(country: CountryCode): Property[] {
-  return PROPERTIES.filter((p) => p.country === country);
-}
-
 export function getPropertyBySlug(slug: string): Property | undefined {
   return PROPERTIES.find((p) => p.slug === slug);
 }
 
 export function getSimilarProperties(
+  properties: Property[],
   property: Property,
   limit = 3
 ): Property[] {
-  return PROPERTIES.filter(
+  return properties.filter(
     (p) => p.country === property.country && p.id !== property.id
   ).slice(0, limit);
 }
@@ -1174,11 +1171,15 @@ export function getBlogPostBySlug(slug: string): BlogPost | undefined {
   return BLOG_POSTS.find((p) => p.slug === slug);
 }
 
-export function getRelatedBlogPosts(post: BlogPost, limit = 2): BlogPost[] {
-  const sameCategory = BLOG_POSTS.filter(
+export function getRelatedBlogPosts(
+  articles: BlogPost[],
+  post: BlogPost,
+  limit = 2,
+): BlogPost[] {
+  const sameCategory = articles.filter(
     (p) => p.id !== post.id && p.category === post.category
   );
-  const others = BLOG_POSTS.filter(
+  const others = articles.filter(
     (p) => p.id !== post.id && p.category !== post.category
   );
   return [...sameCategory, ...others].slice(0, limit);
@@ -1236,9 +1237,11 @@ export function formatPricePerSqm(
 }
 
 export function formatDate(isoDate: string): string {
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return isoDate;
   return new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
     month: "short",
     year: "numeric",
-  }).format(new Date(isoDate));
+  }).format(date);
 }

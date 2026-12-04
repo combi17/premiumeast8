@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useState, useMemo, useEffect, useOptimistic, startTransition } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   Heart,
@@ -13,60 +13,69 @@ import {
 } from "lucide-react";
 import {
   COUNTRIES,
-  PROPERTIES,
   PROPERTY_TYPE_LABELS,
   getEnclaveCounts,
-  type CountryCode,
   type PropertyType,
   type TransactionType,
 } from "@/data/mock-data";
+import { useDemoContent } from "./DemoContentProvider";
 import { PropertyCard } from "./PropertyCard";
 import { useSavedProperties } from "./SavedPropertiesProvider";
 
 type SortOption = "newest" | "price-asc" | "price-desc" | "area-desc";
+const filterKeys = [
+  "country", "transaction", "type", "area", "q", "saved",
+  "minPrice", "maxPrice", "minArea", "minRooms", "minBathrooms", "exclusive",
+] as const;
+type CatalogParam = (typeof filterKeys)[number] | "sort" | "view";
 
 export function PropertyCatalogClient() {
   const searchParams = useSearchParams();
-  const router = useRouter();
+  const [filterParams, setFilterParams] = useOptimistic(searchParams.toString());
+  const params = new URLSearchParams(filterParams);
+  const { properties } = useDemoContent();
   const { savedIds } = useSavedProperties();
 
-  const [country, setCountry] = useState<CountryCode | "all">(() => {
-    const c = searchParams.get("country");
-    return c === "romania" || c === "uae" || c === "spain" ? c : "all";
-  });
-  const [transaction, setTransaction] = useState<TransactionType | "all">(() => {
-    const t = searchParams.get("transaction");
-    return t === "sale" || t === "rent" ? t : "all";
-  });
-  const [propertyType, setPropertyType] = useState<PropertyType | "all">(() => {
-    const pt = searchParams.get("type");
-    return pt === "villa" ||
-      pt === "penthouse" ||
-      pt === "apartment" ||
-      pt === "commercial" ||
-      pt === "land"
-      ? pt
+  const countryParam = params.get("country");
+  const country = COUNTRIES.find((item) => item.code === countryParam)?.code ?? "all";
+  const transactionParam = params.get("transaction");
+  const transaction =
+    transactionParam === "sale" || transactionParam === "rent" ? transactionParam : "all";
+  const typeParam = params.get("type");
+  const propertyType =
+    typeParam && Object.hasOwn(PROPERTY_TYPE_LABELS, typeParam)
+      ? (typeParam as PropertyType)
       : "all";
-  });
-  const [selectedArea, setSelectedArea] = useState<string>(
-    () => searchParams.get("area") ?? ""
-  );
-  const [query, setQuery] = useState<string>("");
-  const [savedOnly, setSavedOnly] = useState<boolean>(
-    () => searchParams.get("saved") === "1"
-  );
+  const selectedArea = params.get("area") ?? "";
+  const query = params.get("q") ?? "";
+  const savedOnly = params.get("saved") === "1";
+  const minPrice = params.get("minPrice") ?? "";
+  const maxPrice = params.get("maxPrice") ?? "";
+  const minArea = params.get("minArea") ?? "";
+  const minRooms = Math.max(0, Number(params.get("minRooms")) || 0);
+  const minBathrooms = Math.max(0, Number(params.get("minBathrooms")) || 0);
+  const exclusiveOnly = params.get("exclusive") === "1";
+  const sortParam = params.get("sort");
+  const sortBy: SortOption =
+    sortParam === "price-asc" || sortParam === "price-desc" || sortParam === "area-desc"
+      ? sortParam
+      : "newest";
+  const viewMode = params.get("view") === "list" ? "list" : "grid";
 
-  // Advanced drawer filters
-  const [minPrice, setMinPrice] = useState<string>("");
-  const [maxPrice, setMaxPrice] = useState<string>("");
-  const [minArea, setMinArea] = useState<string>("");
-  const [minRooms, setMinRooms] = useState<number>(0);
-  const [minBathrooms, setMinBathrooms] = useState<number>(0);
-  const [exclusiveOnly, setExclusiveOnly] = useState<boolean>(false);
+  function updateFilters(changes: Partial<Record<CatalogParam, string>>, replace = false) {
+    const url = new URL(window.location.href);
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
+    if (url.href === window.location.href) return;
+    startTransition(() => {
+      setFilterParams(url.searchParams.toString());
+      if (replace) window.history.replaceState(null, "", url);
+      else window.history.pushState(null, "", url);
+    });
+  }
 
-  // View & UI state
-  const [sortBy, setSortBy] = useState<SortOption>("newest");
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [drawerMounted, setDrawerMounted] = useState<boolean>(false);
   const [drawerVisible, setDrawerVisible] = useState<boolean>(false);
 
@@ -82,29 +91,6 @@ export function PropertyCatalogClient() {
     setTimeout(() => setDrawerMounted(false), 190);
   }
 
-  // Sync state when navigating via header/footer links with different query params
-  useEffect(() => {
-    const c = searchParams.get("country");
-    setCountry(c === "romania" || c === "uae" || c === "spain" ? c : "all");
-
-    const t = searchParams.get("transaction");
-    setTransaction(t === "sale" || t === "rent" ? t : "all");
-
-    const pt = searchParams.get("type");
-    setPropertyType(
-      pt === "villa" ||
-        pt === "penthouse" ||
-        pt === "apartment" ||
-        pt === "commercial" ||
-        pt === "land"
-        ? pt
-        : "all"
-    );
-
-    setSelectedArea(searchParams.get("area") ?? "");
-    setSavedOnly(searchParams.get("saved") === "1");
-  }, [searchParams]);
-
   useEffect(() => {
     if (!drawerMounted) return;
     function onKey(e: KeyboardEvent) {
@@ -116,7 +102,7 @@ export function PropertyCatalogClient() {
 
   // Base scope for enclave drill-down links (matches country + transaction + type)
   const scopeProperties = useMemo(() => {
-    return PROPERTIES.filter((item) => {
+    return properties.filter((item) => {
       if (country !== "all" && item.country !== country) return false;
       if (transaction !== "all" && item.transactionType !== transaction)
         return false;
@@ -125,7 +111,7 @@ export function PropertyCatalogClient() {
       if (savedOnly && !savedIds.includes(item.id)) return false;
       return true;
     });
-  }, [country, transaction, propertyType, savedOnly, savedIds]);
+  }, [properties, country, transaction, propertyType, savedOnly, savedIds]);
 
   const enclaveCounts = useMemo(
     () => getEnclaveCounts(scopeProperties),
@@ -145,11 +131,11 @@ export function PropertyCatalogClient() {
         const haystack = `${item.title} ${item.city} ${item.neighborhood} ${item.referenceCode}`.toLowerCase();
         if (!haystack.includes(q)) return false;
       }
-      if (minP !== null && !Number.isNaN(minP) && item.priceEur < minP)
+      if (minP !== null && Number.isFinite(minP) && item.priceEur < minP)
         return false;
-      if (maxP !== null && !Number.isNaN(maxP) && item.priceEur > maxP)
+      if (maxP !== null && Number.isFinite(maxP) && item.priceEur > maxP)
         return false;
-      if (minA !== null && !Number.isNaN(minA) && item.usableArea < minA)
+      if (minA !== null && Number.isFinite(minA) && item.usableArea < minA)
         return false;
       if (minRooms > 0 && item.rooms < minRooms) return false;
       if (minBathrooms > 0 && item.bathrooms < minBathrooms) return false;
@@ -202,24 +188,15 @@ export function PropertyCatalogClient() {
     advancedFilterCount > 0;
 
   function resetAllFilters() {
-    setCountry("all");
-    setTransaction("all");
-    setPropertyType("all");
-    setSelectedArea("");
-    setQuery("");
-    setSavedOnly(false);
-    setMinPrice("");
-    setMaxPrice("");
-    setMinArea("");
-    setMinRooms(0);
-    setMinBathrooms(0);
-    setExclusiveOnly(false);
-    router.replace("/properties", { scroll: false });
+    updateFilters(Object.fromEntries(filterKeys.map((key) => [key, ""])));
   }
 
-  function handleCountryChange(next: CountryCode | "all") {
-    setCountry(next);
-    setSelectedArea("");
+  function handleCountryChange(next: string) {
+    updateFilters({ country: next === "all" ? "" : next, area: "" });
+  }
+
+  function handlePropertyTypeChange(next: string) {
+    updateFilters({ type: next === "all" ? "" : next, ...(next === "commercial" ? { transaction: "rent" } : {}) });
   }
 
   const activeCountryName =
@@ -252,7 +229,7 @@ export function PropertyCatalogClient() {
               aria-label="Filter by country"
               value={country}
               onChange={(e) =>
-                handleCountryChange(e.target.value as CountryCode | "all")
+                handleCountryChange(e.target.value)
               }
               className="h-10 rounded-[2px] border border-rule-strong bg-surface px-3 text-sm text-ink transition-colors hover:border-ink focus:border-accent focus:outline-none"
             >
@@ -267,7 +244,7 @@ export function PropertyCatalogClient() {
               aria-label="Filter by mandate"
               value={transaction}
               onChange={(e) =>
-                setTransaction(e.target.value as TransactionType | "all")
+                updateFilters({ transaction: e.target.value === "all" ? "" : e.target.value })
               }
               className="h-10 rounded-[2px] border border-rule-strong bg-surface px-3 text-sm text-ink transition-colors hover:border-ink focus:border-accent focus:outline-none"
             >
@@ -285,7 +262,7 @@ export function PropertyCatalogClient() {
               <input
                 type="search"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => updateFilters({ q: e.target.value }, true)}
                 placeholder="City, enclave, or reference ID"
                 aria-label="Search by city, enclave, or reference"
                 className="h-10 w-full rounded-[2px] border border-rule-strong bg-surface pl-9 pr-3 text-sm text-ink placeholder:text-ink-muted transition-colors hover:border-ink focus:border-accent focus:outline-none"
@@ -296,11 +273,7 @@ export function PropertyCatalogClient() {
             <select
               aria-label="Filter by property type"
               value={propertyType}
-              onChange={(e) => {
-                const next = e.target.value as PropertyType | "all";
-                setPropertyType(next);
-                if (next === "commercial") setTransaction("rent");
-              }}
+              onChange={(e) => handlePropertyTypeChange(e.target.value)}
               className="h-10 rounded-[2px] border border-rule-strong bg-surface px-3 text-sm text-ink transition-colors hover:border-ink focus:border-accent focus:outline-none"
             >
               <option value="all">All property types</option>
@@ -308,6 +281,7 @@ export function PropertyCatalogClient() {
               <option value="penthouse">Penthouse</option>
               <option value="apartment">Residence</option>
               <option value="commercial">Office Space</option>
+              <option value="land">{PROPERTY_TYPE_LABELS.land}</option>
             </select>
 
             {/* Slide-over Filters drawer trigger (clean white outlined button) */}
@@ -328,7 +302,7 @@ export function PropertyCatalogClient() {
             {/* Saved toggle */}
             <button
               type="button"
-              onClick={() => setSavedOnly((prev) => !prev)}
+              onClick={() => updateFilters({ saved: savedOnly ? "" : "1" })}
               aria-pressed={savedOnly}
               className={`inline-flex h-10 items-center gap-2 rounded-[2px] border px-3.5 text-sm font-medium transition-colors ${
                 savedOnly
@@ -379,7 +353,7 @@ export function PropertyCatalogClient() {
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
               <button
                 type="button"
-                onClick={() => setSelectedArea("")}
+                onClick={() => updateFilters({ area: "" })}
                 className="inline-flex items-center gap-1.5 rounded-[2px] border border-rule-strong bg-canvas px-2.5 py-1 text-ink transition-colors hover:border-ink"
               >
                 <span>Enclave: {selectedArea}</span>
@@ -401,9 +375,7 @@ export function PropertyCatalogClient() {
                     key={enclave.name}
                     type="button"
                     onClick={() =>
-                      setSelectedArea((prev) =>
-                        prev === enclave.name ? "" : enclave.name
-                      )
+                      updateFilters({ area: selectedArea === enclave.name ? "" : enclave.name })
                     }
                     className={`tabular-dossier underline underline-offset-4 transition-colors ${
                       active
@@ -428,7 +400,7 @@ export function PropertyCatalogClient() {
             <select
               id="sort-select"
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as SortOption)}
+              onChange={(e) => updateFilters({ sort: e.target.value === "newest" ? "" : e.target.value })}
               className="bg-transparent text-sm font-medium text-ink focus:outline-none"
             >
               <option value="newest">Newest first</option>
@@ -445,7 +417,7 @@ export function PropertyCatalogClient() {
           >
             <button
               type="button"
-              onClick={() => setViewMode("grid")}
+              onClick={() => updateFilters({ view: "" })}
               aria-pressed={viewMode === "grid"}
               className={`inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-xs font-medium transition-colors ${
                 viewMode === "grid"
@@ -458,7 +430,7 @@ export function PropertyCatalogClient() {
             </button>
             <button
               type="button"
-              onClick={() => setViewMode("list")}
+              onClick={() => updateFilters({ view: "list" })}
               aria-pressed={viewMode === "list"}
               className={`inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-xs font-medium transition-colors ${
                 viewMode === "list"
@@ -579,7 +551,7 @@ export function PropertyCatalogClient() {
                     <button
                       key={opt.id}
                       type="button"
-                      onClick={() => setTransaction(opt.id)}
+                      onClick={() => updateFilters({ transaction: opt.id === "all" ? "" : opt.id })}
                       className={`rounded-[2px] border py-2 text-xs font-medium transition-colors ${
                         transaction === opt.id
                           ? "border-accent bg-accent-soft text-accent"
@@ -604,6 +576,7 @@ export function PropertyCatalogClient() {
                       { id: "villa", label: PROPERTY_TYPE_LABELS.villa },
                       { id: "penthouse", label: PROPERTY_TYPE_LABELS.penthouse },
                       { id: "apartment", label: PROPERTY_TYPE_LABELS.apartment },
+                      { id: "land", label: PROPERTY_TYPE_LABELS.land },
                       {
                         id: "commercial",
                         label: PROPERTY_TYPE_LABELS.commercial,
@@ -613,7 +586,7 @@ export function PropertyCatalogClient() {
                     <button
                       key={opt.id}
                       type="button"
-                      onClick={() => setPropertyType(opt.id)}
+                      onClick={() => handlePropertyTypeChange(opt.id)}
                       className={`rounded-[2px] border px-3 py-2 text-left text-xs font-medium transition-colors ${
                         propertyType === opt.id
                           ? "border-accent bg-accent-soft text-accent"
@@ -645,7 +618,7 @@ export function PropertyCatalogClient() {
                       min={0}
                       step={50000}
                       value={minPrice}
-                      onChange={(e) => setMinPrice(e.target.value)}
+                      onChange={(e) => updateFilters({ minPrice: e.target.value }, true)}
                       placeholder="No min"
                       className="tabular-dossier mt-1.5 w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
                     />
@@ -663,7 +636,7 @@ export function PropertyCatalogClient() {
                       min={0}
                       step={50000}
                       value={maxPrice}
-                      onChange={(e) => setMaxPrice(e.target.value)}
+                      onChange={(e) => updateFilters({ maxPrice: e.target.value }, true)}
                       placeholder="No max"
                       className="tabular-dossier mt-1.5 w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
                     />
@@ -685,7 +658,7 @@ export function PropertyCatalogClient() {
                   min={0}
                   step={50}
                   value={minArea}
-                  onChange={(e) => setMinArea(e.target.value)}
+                  onChange={(e) => updateFilters({ minArea: e.target.value }, true)}
                   placeholder="e.g. 300"
                   className="tabular-dossier mt-2 w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
                 />
@@ -701,7 +674,7 @@ export function PropertyCatalogClient() {
                     <button
                       key={n}
                       type="button"
-                      onClick={() => setMinRooms(n)}
+                      onClick={() => updateFilters({ minRooms: n ? String(n) : "" })}
                       className={`tabular-dossier rounded-[2px] border py-2 text-xs font-medium transition-colors ${
                         minRooms === n
                           ? "border-accent bg-accent-soft text-accent"
@@ -724,7 +697,7 @@ export function PropertyCatalogClient() {
                     <button
                       key={n}
                       type="button"
-                      onClick={() => setMinBathrooms(n)}
+                      onClick={() => updateFilters({ minBathrooms: n ? String(n) : "" })}
                       className={`tabular-dossier rounded-[2px] border py-2 text-xs font-medium transition-colors ${
                         minBathrooms === n
                           ? "border-accent bg-accent-soft text-accent"
@@ -742,7 +715,7 @@ export function PropertyCatalogClient() {
                 <input
                   type="checkbox"
                   checked={exclusiveOnly}
-                  onChange={(e) => setExclusiveOnly(e.target.checked)}
+                  onChange={(e) => updateFilters({ exclusive: e.target.checked ? "1" : "" })}
                   className="h-4 w-4 rounded-[2px] border-rule-strong accent-accent"
                 />
                 <span className="text-sm text-ink">

@@ -4,7 +4,9 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Clock } from "lucide-react";
-import { BLOG_POSTS, formatDate, type BlogPost } from "@/data/mock-data";
+import { formatDate } from "@/data/mock-data";
+import { useDemoContent } from "./DemoContentProvider";
+import { getArticleHref } from "@/lib/content-links";
 import { useSlidingIndicator } from "./useSlidingIndicator";
 
 const CATEGORIES = [
@@ -18,14 +20,15 @@ const CATEGORIES = [
 type CategoryFilter = (typeof CATEGORIES)[number];
 
 export function NewsHubClient() {
+  const { articles } = useDemoContent();
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>("All");
   const { containerRef, registerItem, rect, animate } =
     useSlidingIndicator(activeCategory);
 
-  const filteredPosts: BlogPost[] =
+  const filteredPosts =
     activeCategory === "All"
-      ? BLOG_POSTS
-      : BLOG_POSTS.filter((post) => post.category === activeCategory);
+      ? articles
+      : articles.filter((post) => post.category === activeCategory);
 
   const leadPost = filteredPosts[0];
   const companionPosts = filteredPosts.slice(1, 3);
@@ -88,12 +91,17 @@ export function NewsHubClient() {
 
         {/* Keyed content swap on tab switch */}
         <div key={activeCategory} className="animate-content-swap">
+          {!leadPost && (
+            <p className="mt-12 border border-rule bg-canvas px-6 py-12 text-center text-sm text-ink-muted">
+              No Insights briefings are currently published in this category.
+            </p>
+          )}
           {/* Top Asymmetric 7/5 Editorial Spread */}
           {leadPost && (
             <div className="mt-12 grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
               <article className="group flex flex-col lg:col-span-7">
                 <Link
-                  href={`/news/${leadPost.slug}`}
+                  href={getArticleHref(leadPost.slug)}
                   className="relative aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-rule bg-surface-subtle"
                 >
                   <Image
@@ -107,7 +115,7 @@ export function NewsHubClient() {
                 </Link>
 
                 <h2 className="mt-6 font-serif text-2xl font-normal leading-snug text-ink transition-colors group-hover:text-accent sm:text-3xl">
-                  <Link href={`/news/${leadPost.slug}`}>{leadPost.title}</Link>
+                  <Link href={getArticleHref(leadPost.slug)}>{leadPost.title}</Link>
                 </h2>
 
                 <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-rule pb-4 text-xs text-ink-muted">
@@ -131,7 +139,7 @@ export function NewsHubClient() {
 
                 <div className="mt-6">
                   <Link
-                    href={`/news/${leadPost.slug}`}
+                    href={getArticleHref(leadPost.slug)}
                     className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:text-accent"
                   >
                     Read full briefing
@@ -155,7 +163,7 @@ export function NewsHubClient() {
                       }
                     >
                       <Link
-                        href={`/news/${post.slug}`}
+                        href={getArticleHref(post.slug)}
                         className="group flex flex-col gap-5 sm:flex-row sm:items-start lg:flex-col"
                       >
                         <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-[2px] border border-rule bg-surface-subtle sm:w-48 lg:w-full">
@@ -208,7 +216,7 @@ export function NewsHubClient() {
                     className="group flex flex-col border-b border-rule pb-8"
                   >
                     <Link
-                      href={`/news/${post.slug}`}
+                      href={getArticleHref(post.slug)}
                       className="relative aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-rule bg-surface-subtle"
                     >
                       <Image
@@ -220,7 +228,7 @@ export function NewsHubClient() {
                       />
                     </Link>
                     <h3 className="mt-5 font-serif text-xl font-normal leading-snug text-ink transition-colors group-hover:text-accent">
-                      <Link href={`/news/${post.slug}`}>{post.title}</Link>
+                      <Link href={getArticleHref(post.slug)}>{post.title}</Link>
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                       {post.excerpt}
@@ -230,7 +238,7 @@ export function NewsHubClient() {
                         {post.category} · {post.readingTimeMinutes} min
                       </span>
                       <Link
-                        href={`/news/${post.slug}`}
+                        href={getArticleHref(post.slug)}
                         className="inline-flex items-center gap-1 font-semibold tracking-[0.1em] uppercase text-ink transition-colors group-hover:text-accent"
                       >
                         Read

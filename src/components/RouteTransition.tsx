@@ -11,7 +11,11 @@ const useIsomorphicLayoutEffect =
  * Snaps instantaneously to the top of every new page (zero scroll animation)
  * and applies a clean 180ms opacity fade on client-side navigation.
  */
-export function RouteTransition({ children }: { children: ReactNode }) {
+export function RouteTransition({ children, header, footer }: {
+  children: ReactNode;
+  header: ReactNode;
+  footer: ReactNode;
+}) {
   const pathname = usePathname();
   const hasNavigatedRef = useRef(false);
   const prevPathRef = useRef(pathname);
@@ -27,14 +31,20 @@ export function RouteTransition({ children }: { children: ReactNode }) {
     }
   }, [pathname]);
 
+  const showPublicNavigation = !pathname.startsWith("/admin");
+
   return (
-    <div
-      key={pathname}
-      className={`flex flex-1 flex-col ${
-        hasNavigatedRef.current ? "animate-route-enter" : ""
-      }`}
-    >
-      {children}
-    </div>
+    <>
+      {showPublicNavigation && header}
+      <div
+        key={pathname}
+        className={`flex flex-1 flex-col ${
+          hasNavigatedRef.current ? "animate-route-enter" : ""
+        }`}
+      >
+        {children}
+      </div>
+      {showPublicNavigation && footer}
+    </>
   );
 }

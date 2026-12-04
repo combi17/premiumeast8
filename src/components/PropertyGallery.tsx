@@ -62,7 +62,7 @@ export function PropertyGallery({
         <button
           type="button"
           onClick={() => openLightbox(0)}
-          className="group relative aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-rule bg-surface-subtle text-left md:col-span-8 md:aspect-auto md:min-h-[440px]"
+          className={`group relative aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-rule bg-surface-subtle text-left md:aspect-auto md:min-h-[440px] ${secondary.length ? "md:col-span-8" : "md:col-span-12"}`}
         >
           <Image
             src={primary}
@@ -80,36 +80,38 @@ export function PropertyGallery({
         </button>
 
         {/* Two stacked secondary plates (4 cols) */}
-        <div className="grid grid-cols-2 gap-3 md:col-span-4 md:grid-cols-1">
-          {secondary.map((src, idx) => {
-            const actualIndex = idx + 1;
-            const isLast = idx === secondary.length - 1;
-            return (
-              <button
-                key={`${src}-${actualIndex}`}
-                type="button"
-                onClick={() => openLightbox(actualIndex)}
-                className="group relative aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-rule bg-surface-subtle text-left md:aspect-auto md:min-h-[214px]"
-              >
-                <Image
-                  src={src}
-                  alt={`${title} — interior and perspective ${actualIndex + 1}`}
-                  fill
-                  sizes="(max-width: 768px) 50vw, 33vw"
-                  className="object-cover transition-transform duration-700 dossier-ease group-hover:scale-[1.02]"
-                />
-                {isLast && (
-                  <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-[2px] border border-rule bg-surface/95 px-3 py-1.5 text-xs font-medium text-ink">
-                    <Images className="h-3.5 w-3.5 text-ink-secondary" strokeWidth={1.6} />
-                    <span className="tabular-dossier">
-                      All photos ({images.length})
+        {secondary.length > 0 && (
+          <div className="grid grid-cols-2 gap-3 md:col-span-4 md:grid-cols-1">
+            {secondary.map((src, idx) => {
+              const actualIndex = idx + 1;
+              const isLast = idx === secondary.length - 1;
+              return (
+                <button
+                  key={`${src}-${actualIndex}`}
+                  type="button"
+                  onClick={() => openLightbox(actualIndex)}
+                  className="group relative aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-rule bg-surface-subtle text-left md:aspect-auto md:min-h-[214px]"
+                >
+                  <Image
+                    src={src}
+                    alt={`${title} — interior and perspective ${actualIndex + 1}`}
+                    fill
+                    sizes="(max-width: 768px) 50vw, 33vw"
+                    className="object-cover transition-transform duration-700 dossier-ease group-hover:scale-[1.02]"
+                  />
+                  {isLast && (
+                    <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-[2px] border border-rule bg-surface/95 px-3 py-1.5 text-xs font-medium text-ink">
+                      <Images className="h-3.5 w-3.5 text-ink-secondary" strokeWidth={1.6} />
+                      <span className="tabular-dossier">
+                        All photos ({images.length})
+                      </span>
                     </span>
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Lightbox Modal (Clean Gallery White frame with smooth fade enter/exit) */}
