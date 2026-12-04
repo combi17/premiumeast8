@@ -27,6 +27,13 @@ Built with Next.js App Router using a gallery-white editorial design system (`DE
 - [Tailwind CSS v4](https://tailwindcss.com/)
 - [Lucide React](https://lucide.dev/)
 
+## Phase 2 Roadmap (Railway)
+
+Planned production migration from browser-stored demo data to Railway (`staging` + `production`):
+- **Database:** Railway Managed PostgreSQL + Drizzle ORM (properties, Insights articles, solo advisor profile, inquiries, and server-side admin sessions).
+- **Media:** Railway S3-compatible bucket with server-side WebP optimization and EXIF stripping via `/admin`.
+- **Workflows:** Server-side admin authentication, Draft/Published publishing flow, **Inquiries** management tab + email alerts, and Google Search Console analytics once the custom domain is live.
+
 ## Getting Started
 
 ```bash
