@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, MapPin, Phone, Mail } from "lucide-react";
-import { COUNTRIES } from "@/data/mock-data";
+import { ArrowRight } from "lucide-react";
+import { COUNTRIES } from "@/data/content";
 import { SITE_CONFIG } from "@/lib/site-config";
 
 export const metadata: Metadata = {
@@ -62,10 +62,9 @@ export default function AboutPage() {
                 residences and Grade-A office floors.
               </p>
               <p>
-                Rather than aggregating high-volume public listings, our
-                regional desks curate finite architectural inventory and pair
-                every shortlist with clear market fundamentals, EUR/AED pricing
-                transparency, and end-to-end local legal coordination.
+                Elena Miu builds each shortlist around your requirements and
+                explains local market conditions, EUR/AED pricing, and the
+                steps involved in a cross-border purchase or lease.
               </p>
             </div>
           </div>
@@ -125,11 +124,10 @@ export default function AboutPage() {
           <div className="flex flex-col justify-between gap-4 border-b border-rule pb-8 sm:flex-row sm:items-end">
             <div>
               <h2 className="font-serif text-3xl font-normal text-ink">
-                Three regional desks
+                One advisor across three markets
               </h2>
               <p className="mt-2 max-w-xl text-sm text-ink-muted">
-                Local specialists handling on-the-ground due diligence,
-                in-person inspections, and live architectural video tours.
+                Elena Miu advises buyers, investors, and corporate tenants across Romania, the UAE, and Spain.
               </p>
             </div>
             <Link
@@ -160,18 +158,6 @@ export default function AboutPage() {
                 </div>
 
                 <div className="mt-6 space-y-2 border-t border-rule pt-4 text-xs text-ink-muted">
-                  <p className="flex items-start gap-2">
-                    <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
-                    <span>{country.officeLocation}</span>
-                  </p>
-                  <p className="flex items-center gap-2">
-                    <Phone className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
-                    <span>{country.leadAdvisor.phone}</span>
-                  </p>
-                  <p className="flex items-center gap-2">
-                    <Mail className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} />
-                    <span>{country.leadAdvisor.email}</span>
-                  </p>
                   <div className="pt-2">
                     <Link
                       href={`/destinations/${country.slug}`}

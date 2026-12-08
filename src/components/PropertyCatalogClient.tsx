@@ -15,10 +15,10 @@ import {
   COUNTRIES,
   PROPERTY_TYPE_LABELS,
   getEnclaveCounts,
+  type Property,
   type PropertyType,
   type TransactionType,
-} from "@/data/mock-data";
-import { useDemoContent } from "./DemoContentProvider";
+} from "@/data/content";
 import { PropertyCard } from "./PropertyCard";
 import { useSavedProperties } from "./SavedPropertiesProvider";
 
@@ -29,12 +29,15 @@ const filterKeys = [
 ] as const;
 type CatalogParam = (typeof filterKeys)[number] | "sort" | "view";
 
-export function PropertyCatalogClient() {
+export function PropertyCatalogClient({ properties }: { properties: Property[] }) {
   const searchParams = useSearchParams();
   const [filterParams, setFilterParams] = useOptimistic(searchParams.toString());
   const params = new URLSearchParams(filterParams);
-  const { properties } = useDemoContent();
-  const { savedIds } = useSavedProperties();
+  const { savedIds: storedIds } = useSavedProperties();
+  const savedIds = useMemo(() => {
+    const visibleIds = new Set(properties.map(({ id }) => id));
+    return storedIds.filter((id) => visibleIds.has(id));
+  }, [properties, storedIds]);
 
   const countryParam = params.get("country");
   const country = COUNTRIES.find((item) => item.code === countryParam)?.code ?? "all";

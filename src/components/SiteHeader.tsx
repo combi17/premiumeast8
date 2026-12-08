@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { ChevronDown, Heart, Menu, X, ArrowRight } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
-import { COUNTRIES } from "@/data/mock-data";
+import { COUNTRIES } from "@/data/content";
 import { SITE_CONFIG } from "@/lib/site-config";
 import { useSavedProperties } from "./SavedPropertiesProvider";
 import { useSlidingIndicator } from "./useSlidingIndicator";

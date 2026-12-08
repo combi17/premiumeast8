@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BrandLogo } from "./BrandLogo";
-import { COUNTRIES } from "@/data/mock-data";
+import { COUNTRIES } from "@/data/content";
 import { SITE_CONFIG } from "@/lib/site-config";
 
 export function SiteFooter() {
@@ -31,9 +31,6 @@ export function SiteFooter() {
                     >
                       {country.name}
                     </Link>
-                    <p className="mt-0.5 text-xs text-ink-muted">
-                      {country.officeLocation}
-                    </p>
                   </li>
                 ))}
               </ul>
@@ -108,14 +105,6 @@ export function SiteFooter() {
                     Private Consultation
                   </Link>
                 </li>
-                <li className="pt-1 text-xs text-ink-muted">
-                  <a
-                    href={`mailto:${SITE_CONFIG.contactEmail}`}
-                    className="transition-colors hover:text-ink hover:underline"
-                  >
-                    {SITE_CONFIG.contactEmail}
-                  </a>
-                </li>
               </ul>
             </div>
           </div>
@@ -125,10 +114,6 @@ export function SiteFooter() {
           <p>
             © 2026 {SITE_CONFIG.brandName} — Real Estate Since 2004. Buyer &amp;
             corporate tenant advisory.
-          </p>
-          <p>
-            Phase 1 preview — illustrative listings pending live catalog
-            integration.
           </p>
         </div>
       </div>

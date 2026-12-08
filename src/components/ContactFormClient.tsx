@@ -3,9 +3,10 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, Check, Mail, MapPin, Phone, Video } from "lucide-react";
-import { COUNTRIES, type CountryCode } from "@/data/mock-data";
+import { COUNTRIES, type AdvisorProfile, type CountryCode } from "@/data/content";
+import { useInquiry } from "./useInquiry";
 
-export function ContactFormClient() {
+export function ContactFormClient({ advisor }: { advisor: AdvisorProfile }) {
   const searchParams = useSearchParams();
 
   const [profile, setProfile] = useState<
@@ -16,7 +17,7 @@ export function ContactFormClient() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [notes, setNotes] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  const { submit, reset, submitted, pending, error } = useInquiry();
 
   useEffect(() => {
     const c = searchParams.get("country");
@@ -29,10 +30,11 @@ export function ContactFormClient() {
     }
   }, [searchParams]);
 
-  function handleSubmit(e: React.FormEvent) {
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!name.trim() || !email.trim()) return;
-    setSubmitted(true);
+    void submit({ kind: "consultation", name, email, message: notes, country, mandate: profile,
+      format, website: String(new FormData(e.currentTarget).get("website") ?? "") });
   }
 
   return (
@@ -40,12 +42,10 @@ export function ContactFormClient() {
       <section className="mx-auto max-w-[1360px] px-5 pb-20 pt-12 sm:px-8 sm:pt-16 lg:px-12">
         <div className="border-b border-rule pb-8">
           <h1 className="font-serif text-4xl font-normal leading-[1.08] tracking-[-0.02em] text-ink sm:text-5xl">
-            Private Consultation &amp; Regional Desks
+            Private Consultation
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-base">
-            Connect directly with our advisors in Bucharest, Dubai, or Marbella
-            and Madrid to arrange a private viewing, live virtual walkthrough,
-            or corporate office search.
+            Contact Elena Miu for a private viewing, live virtual walkthrough, or corporate office search in Romania, the UAE, or Spain.
           </p>
         </div>
 
@@ -53,43 +53,17 @@ export function ContactFormClient() {
           {/* Left: Regional Offices Directory (5 cols) */}
           <div className="space-y-6 lg:col-span-5">
             <h2 className="font-serif text-2xl font-normal text-ink">
-              Regional Desks
+              Your Advisor
             </h2>
 
-            <div className="divide-y divide-rule border-y border-rule">
-              {COUNTRIES.map((desk) => (
-                <div key={desk.code} className="py-6">
-                  <h3 className="font-serif text-xl font-normal text-ink">
-                    {desk.name}
-                  </h3>
-                  <p className="mt-1 text-xs text-ink-muted">
-                    {desk.leadAdvisor.name} · {desk.leadAdvisor.languages.join(", ")}
-                  </p>
-                  <div className="mt-3 space-y-1.5 text-xs text-ink-secondary">
-                    <p className="flex items-start gap-2">
-                      <MapPin
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-muted"
-                        strokeWidth={1.6}
-                      />
-                      <span>{desk.officeLocation}</span>
-                    </p>
-                    <p className="flex items-center gap-2">
-                      <Phone
-                        className="h-3.5 w-3.5 shrink-0 text-ink-muted"
-                        strokeWidth={1.6}
-                      />
-                      <span>{desk.leadAdvisor.phone}</span>
-                    </p>
-                    <p className="flex items-center gap-2">
-                      <Mail
-                        className="h-3.5 w-3.5 shrink-0 text-ink-muted"
-                        strokeWidth={1.6}
-                      />
-                      <span>{desk.leadAdvisor.email}</span>
-                    </p>
-                  </div>
-                </div>
-              ))}
+            <div className="border-y border-rule py-6">
+              <h3 className="font-serif text-xl text-ink">{advisor.name}</h3>
+              <p className="mt-1 text-xs text-ink-muted">{advisor.role}</p>
+              <div className="mt-3 space-y-2 text-sm text-ink-secondary">
+                {advisor.office && <p className="flex items-center gap-2"><MapPin size={14} />{advisor.office}</p>}
+                {advisor.phone && <a className="flex items-center gap-2" href={`tel:${advisor.phone.replace(/\s+/g, "")}`}><Phone size={14} />{advisor.phone}</a>}
+                {advisor.email && <a className="flex items-center gap-2" href={`mailto:${advisor.email}`}><Mail size={14} />{advisor.email}</a>}
+              </div>
             </div>
 
             <div className="rounded-[2px] border border-rule bg-canvas p-5 text-xs leading-relaxed text-ink-secondary">
@@ -99,8 +73,7 @@ export function ContactFormClient() {
               </p>
               <p className="mt-2 text-ink-muted">
                 Evaluating properties remotely across Romania, Dubai, or Spain?
-                Our advisors conduct unedited live video inspections before you
-                schedule travel.
+                Arrange a live video walkthrough before you travel.
               </p>
             </div>
           </div>
@@ -116,20 +89,16 @@ export function ContactFormClient() {
                   Consultation request logged
                 </h2>
                 <p className="mt-3 max-w-lg text-sm leading-relaxed text-ink-secondary">
-                  Thank you, {name}. Our{" "}
-                  <strong className="text-ink">
-                    {COUNTRIES.find((c) => c.code === country)?.name}
-                  </strong>{" "}
-                  desk has received your{" "}
+                  Thank you, {name}. We received your{" "}
                   {format === "virtual"
                     ? "live virtual video walkthrough"
                     : "in-person desk consultation"}{" "}
-                  request. (Phase 1 preview — no external email was sent.)
+                  request for {COUNTRIES.find((item) => item.code === country)?.name}.
                 </p>
                 <button
                   type="button"
                   onClick={() => {
-                    setSubmitted(false);
+                    reset();
                     setNotes("");
                   }}
                   className="mt-8 rounded-[2px] border border-rule-strong bg-surface px-5 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:border-ink"
@@ -139,6 +108,7 @@ export function ContactFormClient() {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-6">
+                <input name="website" type="text" hidden tabIndex={-1} autoComplete="off" />
                 <div>
                   <h2 className="font-serif text-2xl font-normal text-ink">
                     Schedule a Private Briefing
@@ -220,7 +190,7 @@ export function ContactFormClient() {
                         Live Virtual Video Walkthrough
                       </option>
                       <option value="in-person">
-                        In-Person Regional Desk Meeting
+                        In-Person Consultation
                       </option>
                     </select>
                   </div>
@@ -236,6 +206,7 @@ export function ContactFormClient() {
                     </label>
                     <input
                       id="contact-name"
+                      maxLength={200}
                       type="text"
                       required
                       value={name}
@@ -254,6 +225,7 @@ export function ContactFormClient() {
                     </label>
                     <input
                       id="contact-email"
+                      maxLength={254}
                       type="email"
                       required
                       value={email}
@@ -273,6 +245,7 @@ export function ContactFormClient() {
                   </label>
                   <textarea
                     id="contact-notes"
+                    maxLength={4000}
                     rows={4}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
@@ -281,16 +254,17 @@ export function ContactFormClient() {
                   />
                 </div>
 
+                {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
                 <div className="flex flex-col justify-between gap-4 border-t border-rule pt-5 sm:flex-row sm:items-center">
                   <p className="text-xs text-ink-muted">
-                    Confidential response from the regional lead desk within one
-                    business day.
+                    Elena Miu will respond using the email you provide.
                   </p>
                   <button
                     type="submit"
+                    disabled={pending}
                     className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[2px] bg-accent px-6 py-3 text-xs font-semibold tracking-[0.12em] uppercase text-white transition-colors hover:bg-accent-hover"
                   >
-                    Request Briefing
+                    {pending ? "Sending…" : "Request Briefing"}
                     <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
                   </button>
                 </div>

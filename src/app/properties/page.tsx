@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { getPublishedProperties } from "@/server/content";
 import { PropertyCatalogClient } from "@/components/PropertyCatalogClient";
 
 export const metadata: Metadata = {
@@ -29,7 +30,11 @@ function CatalogFallback() {
 export default function PropertiesPage() {
   return (
     <Suspense fallback={<CatalogFallback />}>
-      <PropertyCatalogClient />
+      <PropertyCatalog />
     </Suspense>
   );
+}
+
+async function PropertyCatalog() {
+  return <PropertyCatalogClient properties={await getPublishedProperties()} />;
 }

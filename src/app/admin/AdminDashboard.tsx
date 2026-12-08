@@ -1,35 +1,39 @@
 "use client";
 
-import Image from "next/image";
+import { ContentImage as Image } from "@/components/ContentImage";
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import {
   ArrowUpRight, BarChart3, Building2, Eye, EyeOff, FileText,
-  LockKeyhole, LogOut, Pencil, Plus, RotateCcw, Search, Trash2, X,
+  Inbox, LockKeyhole, LogOut, Pencil, Plus, Search, Trash2, UserRound, X,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
-import { useDemoContent } from "@/components/DemoContentProvider";
 import { useSlidingIndicator } from "@/components/useSlidingIndicator";
 import {
-  COUNTRIES, STATUS_LABELS, formatDate, formatPriceEur,
-  type BlogPost, type Property,
-} from "@/data/mock-data";
-import { getArticleHref, getPropertyHref } from "@/lib/content-links";
-import { ArticleForm, PropertyForm } from "./AdminForms";
+  COUNTRIES, INQUIRY_STATUSES, STATUS_LABELS, formatDate, formatPriceEur,
+  getArticleHref, getPropertyHref, type AdminArticle, type AdminProperty, type AdvisorProfile,
+} from "@/data/content";
+import type { inquiries } from "@/server/db/schema";
+import { AdvisorForm, ArticleForm, PropertyForm } from "./AdminForms";
+import {
+  deleteContent, retryInquiryNotification, saveAdvisor, saveArticle, saveProperty, setInquiryStatus, signIn, signOut,
+} from "./actions";
 
-const SESSION_KEY = "premium-east8-admin-demo";
+type Inquiry = typeof inquiries.$inferSelect;
+type ActionResult = { error?: string };
 const tabs = [
   { id: "properties", label: "Properties", icon: Building2 },
   { id: "articles", label: "Insights articles", icon: FileText },
+  { id: "inquiries", label: "Inquiries", icon: Inbox },
   { id: "statistics", label: "Statistics", icon: BarChart3 },
 ] as const;
 
 type Tab = (typeof tabs)[number]["id"];
 type Panel =
-  | { kind: "property"; item?: Property }
-  | { kind: "article"; item?: BlogPost }
+  | { kind: "property"; item?: AdminProperty }
+  | { kind: "article"; item?: AdminArticle }
   | { kind: "delete"; type: "property" | "article"; id: string; title: string }
-  | { kind: "reset" };
+  | { kind: "advisor" };
 
 const outlineButton = "inline-flex min-h-10 items-center justify-center gap-2 rounded-[2px] border border-rule-strong bg-surface px-3.5 py-2 text-sm font-semibold text-ink transition-colors hover:border-ink";
 const primaryButton = "inline-flex min-h-10 items-center justify-center gap-2 rounded-[2px] bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-hover";
@@ -76,19 +80,9 @@ function Modal({ title, children, onClose, wide, headingAs = "h2" }: {
   );
 }
 
-function AdminLogin({ onLogin }: { onLogin: () => void }) {
-  const [error, setError] = useState(false);
+export function AdminLogin() {
+  const [state, action, pending] = useActionState(signIn, { error: "" });
   const [showPassword, setShowPassword] = useState(false);
-
-  function signIn(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    if (data.get("username") !== "admin" || data.get("password") !== "250521") {
-      setError(true);
-      return;
-    }
-    onLogin();
-  }
 
   return (
     <main className="flex-1 bg-canvas">
@@ -97,17 +91,17 @@ function AdminLogin({ onLogin }: { onLogin: () => void }) {
       </div>
       <Modal title="Admin sign-in" headingAs="h1">
         <p className="mb-6 flex items-center gap-2 text-sm text-ink-muted">
-          <LockKeyhole size={15} aria-hidden="true" /> Premium East8 demo workspace
+          <LockKeyhole size={15} aria-hidden="true" /> Premium East8
         </p>
-        <form onSubmit={signIn} onChange={() => setError(false)} className="space-y-4">
-          <label className="grid gap-1.5 text-sm font-semibold" htmlFor="admin-username">
-            Username
-            <input id="admin-username" name="username" required autoComplete="username" className={inputClass} />
+        <form action={action} className="space-y-4">
+          <label className="grid gap-1.5 text-sm font-semibold" htmlFor="admin-email">
+            Email
+            <input id="admin-email" name="email" type="email" required autoComplete="username" maxLength={254} className={inputClass} />
           </label>
           <div className="grid gap-1.5">
             <label htmlFor="admin-password" className="text-sm font-semibold">Password</label>
             <div className="relative">
-              <input id="admin-password" name="password" type={showPassword ? "text" : "password"} required autoComplete="current-password" className={inputClass + " pr-11"} />
+              <input id="admin-password" name="password" type={showPassword ? "text" : "password"} required autoComplete="current-password" maxLength={200} className={inputClass + " pr-11"} />
               <button
                 type="button"
                 onClick={() => setShowPassword((value) => !value)}
@@ -118,8 +112,8 @@ function AdminLogin({ onLogin }: { onLogin: () => void }) {
               </button>
             </div>
           </div>
-          {error && <p role="alert" className="text-sm text-red-800">Incorrect username or password.</p>}
-          <button type="submit" className={primaryButton + " mt-2 w-full"}>Sign in</button>
+          {state.error && <p role="alert" className="text-sm text-red-800">{state.error}</p>}
+          <button type="submit" disabled={pending} className={primaryButton + " mt-2 w-full disabled:opacity-50"}>{pending ? "Signing in…" : "Sign in"}</button>
         </form>
       </Modal>
     </main>
@@ -130,8 +124,8 @@ interface ContentRow {
   id: string;
   title: string;
   subtitle: string;
-  image: string;
-  href: string;
+  image?: string;
+  href?: string;
   detail: string;
   label: string;
 }
@@ -159,7 +153,7 @@ function ContentList({ rows, type, onEdit, onDelete }: {
         {rows.map((entry) => (
           <li key={entry.id} className={columns + " px-4 py-3.5 sm:px-5"}>
             <div className="flex min-w-0 items-center gap-3">
-              <Image src={entry.image} alt="" width={60} height={44} className="hidden h-11 w-[60px] shrink-0 rounded-[2px] object-cover sm:block" />
+              {entry.image && <Image src={entry.image} alt="" width={60} height={44} className="hidden h-11 w-[60px] shrink-0 rounded-[2px] object-cover sm:block" />}
               <div className="min-w-0">
                 <p className="text-sm font-semibold leading-snug text-ink">{entry.title}</p>
                 <p className="mt-1 text-xs text-ink-muted">{entry.subtitle}</p>
@@ -168,9 +162,9 @@ function ContentList({ rows, type, onEdit, onDelete }: {
             <span className="row-start-2 text-xs tabular-dossier text-ink-secondary sm:row-auto sm:text-sm">{entry.detail}</span>
             <span className="row-start-2 justify-self-end rounded-[2px] border border-rule bg-canvas px-2 py-1 text-xs text-ink-secondary sm:row-auto sm:justify-self-start">{entry.label}</span>
             <div className="col-start-2 row-start-1 flex justify-end sm:col-start-4 sm:row-auto">
-              <Link href={entry.href} aria-label={"View " + entry.title} className={iconButton}>
+              {entry.href && <Link href={entry.href} aria-label={"View " + entry.title} className={iconButton}>
                 <ArrowUpRight size={17} aria-hidden="true" />
-              </Link>
+              </Link>}
               <button type="button" aria-label={"Edit " + entry.title} className={iconButton} onClick={() => onEdit(entry.id)}>
                 <Pencil size={15} aria-hidden="true" />
               </button>
@@ -185,27 +179,27 @@ function ContentList({ rows, type, onEdit, onDelete }: {
   );
 }
 
-function Statistics({ properties, articles }: { properties: Property[]; articles: BlogPost[] }) {
+function Statistics({ properties, articles }: { properties: AdminProperty[]; articles: AdminArticle[] }) {
   const countryTotals = COUNTRIES.map((country) => ({
     code: country.code,
     name: country.name,
-    count: properties.filter((item) => item.country === country.code).length,
+    count: properties.filter((item) => item.published && item.country === country.code).length,
   }));
 
   return (
     <section aria-labelledby="statistics-heading" className="space-y-7">
       <div>
         <h2 id="statistics-heading" className="font-serif text-3xl text-ink">Statistics</h2>
-        <p className="mt-2 text-sm text-ink-muted">Live content totals and a place for future search performance metrics.</p>
+        <p className="mt-2 text-sm text-ink-muted">Published content totals and search performance.</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-[2px] border border-rule bg-surface p-5">
           <p className="text-sm text-ink-muted">Properties</p>
-          <p className="tabular-dossier mt-2 font-serif text-3xl text-ink">{properties.length}</p>
+          <p className="tabular-dossier mt-2 font-serif text-3xl text-ink">{properties.filter((item) => item.published).length}</p>
         </div>
         <div className="rounded-[2px] border border-rule bg-surface p-5">
           <p className="text-sm text-ink-muted">Insight articles</p>
-          <p className="tabular-dossier mt-2 font-serif text-3xl text-ink">{articles.length}</p>
+          <p className="tabular-dossier mt-2 font-serif text-3xl text-ink">{articles.filter((item) => item.published).length}</p>
         </div>
       </div>
       <section className="rounded-[2px] border border-rule bg-surface p-5 sm:p-6">
@@ -236,63 +230,43 @@ function Statistics({ properties, articles }: { properties: Property[]; articles
   );
 }
 
-export function AdminDashboard() {
-  const {
-    properties,
-    articles,
-    hasChanges,
-    saveProperty,
-    saveArticle,
-    deleteProperty,
-    deleteArticle,
-    resetDemo,
-    ready,
-  } = useDemoContent();
-  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+export function AdminDashboard({ properties, articles, inquiries, advisor }: {
+  properties: AdminProperty[];
+  articles: AdminArticle[];
+  inquiries: Inquiry[];
+  advisor: AdvisorProfile;
+}) {
+  const [pending, startTransition] = useTransition();
   const [activeTab, setActiveTab] = useState<Tab>("properties");
   const [search, setSearch] = useState("");
   const [panel, setPanel] = useState<Panel | null>(null);
   const [message, setMessage] = useState("");
   const [modalError, setModalError] = useState("");
-  const { containerRef, registerItem, rect, animate } = useSlidingIndicator(
-    signedIn && ready ? activeTab : null,
-  );
-
-  useEffect(() => {
-    try {
-      setSignedIn(sessionStorage.getItem(SESSION_KEY) === "active");
-    } catch {
-      setSignedIn(false);
-    }
-  }, []);
-
-  function setSession(active: boolean) {
-    try {
-      if (active) sessionStorage.setItem(SESSION_KEY, "active");
-      else sessionStorage.removeItem(SESSION_KEY);
-    } catch {
-      // The demo can still be opened for this page view.
-    }
-    setSignedIn(active);
-  }
+  const { containerRef, registerItem, rect, animate } = useSlidingIndicator(activeTab);
 
   function showPanel(next: Panel | null) {
+    if (pending) return;
     setModalError("");
     setPanel(next);
   }
 
-  function complete(action: () => void, success: string) {
-    try {
-      action();
-      showPanel(null);
-      setMessage(success);
-    } catch (error) {
-      setModalError(error instanceof Error ? error.message : "The change could not be saved.");
-    }
+  function complete(action: () => Promise<ActionResult>, success: string) {
+    if (pending) return;
+    startTransition(async () => {
+      try {
+        const result = await action();
+        if (result.error) {
+          setModalError(result.error);
+          return;
+        }
+        setModalError("");
+        setPanel(null);
+        setMessage(success);
+      } catch {
+        setModalError("The change could not be saved. Try again.");
+      }
+    });
   }
-
-  if (signedIn === null || !ready) return <main className="flex-1 bg-canvas" aria-busy="true" />;
-  if (!signedIn) return <AdminLogin onLogin={() => setSession(true)} />;
 
   const isProperty = activeTab === "properties";
   const type = isProperty ? "property" : "article";
@@ -303,13 +277,14 @@ export function AdminDashboard() {
         title: item.title,
         subtitle: [item.referenceCode, item.city, COUNTRIES.find(({ code }) => code === item.country)?.shortLabel].filter(Boolean).join(" · "),
         image: item.images[0],
-        href: getPropertyHref(item.slug),
+        href: item.published ? getPropertyHref(item.slug) : undefined,
         detail: formatPriceEur(item.priceEur, item.transactionType),
-        label: STATUS_LABELS[item.status],
+        label: item.published ? `Published · ${STATUS_LABELS[item.status]}` : "Draft",
       }))
     : articles.map((item) => ({
         id: item.id, title: item.title, subtitle: item.author, image: item.coverImage,
-        href: getArticleHref(item.slug), detail: formatDate(item.publishedAt), label: item.category,
+        href: item.published ? getArticleHref(item.slug) : undefined, detail: formatDate(item.publishedAt),
+        label: item.published ? `Published · ${item.category}` : "Draft",
       }));
   const filteredRows = rows.filter(({ title, subtitle, label }) =>
     [title, subtitle, label].some((value) => value.toLocaleLowerCase().includes(query)),
@@ -321,20 +296,17 @@ export function AdminDashboard() {
         <div className="mx-auto flex min-h-20 max-w-[1360px] flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-8 lg:px-12">
           <BrandLogo />
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            {hasChanges && (
-              <button type="button" className={outlineButton} onClick={() => showPanel({ kind: "reset" })}>
-                <RotateCcw size={15} aria-hidden="true" /> Reset demo
-              </button>
-            )}
+            <button type="button" className={outlineButton} onClick={() => showPanel({ kind: "advisor" })}>
+              <UserRound size={15} aria-hidden="true" /> Advisor profile
+            </button>
             <Link href="/" className={outlineButton}>View site <ArrowUpRight size={15} aria-hidden="true" /></Link>
-            <button type="button" className={outlineButton} onClick={() => setSession(false)}><LogOut size={15} aria-hidden="true" /> Sign out</button>
+            <form action={signOut}><button type="submit" className={outlineButton}><LogOut size={15} aria-hidden="true" /> Sign out</button></form>
           </div>
         </div>
       </header>
 
       <div className="mx-auto max-w-[1360px] px-5 pb-16 pt-9 sm:px-8 sm:pt-12 lg:px-12">
         <h1 className="font-serif text-4xl leading-tight sm:text-5xl">Content dashboard</h1>
-        <p className="mt-2 text-sm text-ink-muted">Demo changes are saved as JSON in this browser and reflected immediately on the site.</p>
         <div
           ref={containerRef}
           role="tablist"
@@ -376,6 +348,8 @@ export function AdminDashboard() {
           {message && <p role="status" className="mb-4 border-l-2 border-accent bg-surface px-3 py-2 text-sm text-ink-secondary">{message}</p>}
           {activeTab === "statistics" ? (
             <Statistics properties={properties} articles={articles} />
+          ) : activeTab === "inquiries" ? (
+            <InquiryList inquiries={inquiries} />
           ) : (
             <section aria-labelledby="content-list-heading" className="overflow-hidden rounded-[2px] border border-rule bg-surface">
               <div className="flex flex-wrap items-center justify-between gap-4 p-5">
@@ -408,8 +382,8 @@ export function AdminDashboard() {
       {panel && (
         <Modal
           title={
-            panel.kind === "reset"
-              ? "Reset demo data?"
+            panel.kind === "advisor"
+              ? "Advisor profile"
               : panel.kind === "delete"
                 ? "Delete " + panel.type + "?"
                 : (panel.item ? "Edit " : "Add ") + panel.kind
@@ -419,21 +393,22 @@ export function AdminDashboard() {
         >
           {modalError && <p role="alert" className="mb-4 rounded-[2px] border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{modalError}</p>}
           {panel.kind === "property" && (
-            <PropertyForm key={panel.item?.id ?? "new-property"} property={panel.item} onCancel={() => showPanel(null)} onSave={(item) => complete(() => saveProperty(item), "Property saved.")} />
+            <PropertyForm key={panel.item?.id ?? "new-property"} property={panel.item} pending={pending} onCancel={() => showPanel(null)} onSave={(item) => complete(() => saveProperty(item), "Property saved.")} />
           )}
           {panel.kind === "article" && (
-            <ArticleForm key={panel.item?.id ?? "new-article"} article={panel.item} onCancel={() => showPanel(null)} onSave={(item) => complete(() => saveArticle(item), "Article saved.")} />
+            <ArticleForm key={panel.item?.id ?? "new-article"} article={panel.item} pending={pending} onCancel={() => showPanel(null)} onSave={(item) => complete(() => saveArticle(item), "Article saved.")} />
           )}
           {panel.kind === "delete" && (
             <>
-              <p className="text-sm leading-relaxed text-ink-secondary"><strong>{panel.title}</strong> will be removed from this browser’s demo.</p>
+              <p className="text-sm leading-relaxed text-ink-secondary"><strong>{panel.title}</strong> will be permanently deleted.</p>
               <div className="mt-6 flex justify-end gap-3">
                 <button type="button" className={outlineButton} onClick={() => showPanel(null)}>Cancel</button>
                 <button
                   type="button"
                   className="inline-flex min-h-10 items-center rounded-[2px] bg-red-800 px-4 py-2 text-sm font-semibold text-white hover:bg-red-900"
+                  disabled={pending}
                   onClick={() => complete(
-                    () => (panel.type === "property" ? deleteProperty : deleteArticle)(panel.id),
+                    () => deleteContent(panel.type, panel.id),
                     panel.type === "property" ? "Property deleted." : "Article deleted.",
                   )}
                 >
@@ -442,23 +417,79 @@ export function AdminDashboard() {
               </div>
             </>
           )}
-          {panel.kind === "reset" && (
-            <>
-              <p className="text-sm leading-relaxed text-ink-secondary">All added, edited, and deleted properties and articles stored in this browser will be restored to the default demo catalog.</p>
-              <div className="mt-6 flex justify-end gap-3">
-                <button type="button" className={outlineButton} onClick={() => showPanel(null)}>Cancel</button>
-                <button
-                  type="button"
-                  className={primaryButton}
-                  onClick={() => complete(() => resetDemo(), "Demo catalog restored to defaults.")}
-                >
-                  Reset demo
-                </button>
-              </div>
-            </>
+          {panel.kind === "advisor" && (
+            <AdvisorForm advisor={advisor} pending={pending} onCancel={() => showPanel(null)}
+              onSave={(item) => complete(() => saveAdvisor(item), "Advisor profile saved.")} />
           )}
         </Modal>
       )}
     </main>
+  );
+}
+
+function InquiryList({ inquiries }: { inquiries: Inquiry[] }) {
+  return (
+    <section className="rounded-[2px] border border-rule bg-surface" aria-labelledby="inquiries-heading">
+      <h2 id="inquiries-heading" className="p-5 font-serif text-3xl">Inquiries</h2>
+      {inquiries.length ? (
+        <ul className="divide-y divide-rule border-t border-rule">
+          {inquiries.map((inquiry) => <InquiryItem key={inquiry.id} inquiry={inquiry} />)}
+        </ul>
+      ) : <p className="px-5 py-14 text-center text-sm text-ink-muted">No inquiries yet.</p>}
+    </section>
+  );
+}
+
+const notificationLabels: Record<Inquiry["notification"], string> = {
+  pending: "Email pending", sent: "Email sent", failed: "Email failed", unconfigured: "Email setup required",
+};
+
+function InquiryItem({ inquiry }: { inquiry: Inquiry }) {
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState("");
+
+  function submit(action: () => Promise<ActionResult>) {
+    setError("");
+    startTransition(async () => {
+      try {
+        const result = await action();
+        setError(result.error ?? "");
+      } catch {
+        setError("The inquiry could not be updated. Try again.");
+      }
+    });
+  }
+
+  return (
+    <li className="grid gap-4 p-5 sm:grid-cols-[minmax(0,1fr)_auto]">
+      <div className="min-w-0 space-y-2">
+        <h3 className="text-sm font-semibold text-ink">{inquiry.name}</h3>
+        <a className="break-all text-sm text-ink-secondary underline" href={`mailto:${inquiry.email}`}>{inquiry.email}</a>
+        <p className="text-xs text-ink-muted">
+          {formatDate(inquiry.createdAt.toISOString())} · {COUNTRIES.find(({ code }) => code === inquiry.country)?.name}
+          {" · "}{inquiry.format === "virtual" ? "Virtual" : "In person"}
+          {inquiry.propertyReference ? ` · ${inquiry.propertyReference}` : ` · ${inquiry.mandate}`}
+        </p>
+        {inquiry.message && <p className="whitespace-pre-wrap break-words text-sm text-ink-secondary">{inquiry.message}</p>}
+      </div>
+      <div className="space-y-2">
+        <label className="grid gap-1 text-xs text-ink-muted">
+          Status
+          <select className={inputClass} value={inquiry.status} disabled={pending}
+            onChange={(event) => {
+              const status = event.target.value;
+              submit(() => setInquiryStatus(inquiry.id, status));
+            }}>
+            {INQUIRY_STATUSES.map((status) => <option key={status} value={status}>{status[0].toUpperCase() + status.slice(1)}</option>)}
+          </select>
+        </label>
+        <p className="text-xs text-ink-muted">{notificationLabels[inquiry.notification]}</p>
+        {(inquiry.notification === "failed" || inquiry.notification === "pending" || inquiry.notification === "unconfigured") && (
+          <button type="button" className={outlineButton} disabled={pending}
+            onClick={() => submit(() => retryInquiryNotification(inquiry.id))}>Retry email</button>
+        )}
+        {error && <p className="text-xs text-red-800" role="alert">{error}</p>}
+      </div>
+    </li>
   );
 }

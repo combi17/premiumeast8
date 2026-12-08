@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { getPublishedArticles } from "@/server/content";
 import { NewsHubClient } from "@/components/NewsHubClient";
 
 export const metadata: Metadata = {
@@ -8,5 +10,9 @@ export const metadata: Metadata = {
 };
 
 export default function NewsPage() {
-  return <NewsHubClient />;
+  return <Suspense fallback={<main className="flex-1" aria-busy="true" />}><NewsHub /></Suspense>;
+}
+
+async function NewsHub() {
+  return <NewsHubClient articles={await getPublishedArticles()} />;
 }

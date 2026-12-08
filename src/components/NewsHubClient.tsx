@@ -1,12 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import { ContentImage as Image } from "./ContentImage";
 import Link from "next/link";
 import { ArrowRight, Clock } from "lucide-react";
-import { formatDate } from "@/data/mock-data";
-import { useDemoContent } from "./DemoContentProvider";
-import { getArticleHref } from "@/lib/content-links";
+import { formatDate, getArticleHref, type BlogPost } from "@/data/content";
 import { useSlidingIndicator } from "./useSlidingIndicator";
 
 const CATEGORIES = [
@@ -19,8 +17,7 @@ const CATEGORIES = [
 
 type CategoryFilter = (typeof CATEGORIES)[number];
 
-export function NewsHubClient() {
-  const { articles } = useDemoContent();
+export function NewsHubClient({ articles }: { articles: BlogPost[] }) {
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>("All");
   const { containerRef, registerItem, rect, animate } =
     useSlidingIndicator(activeCategory);

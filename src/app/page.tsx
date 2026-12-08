@@ -1,14 +1,18 @@
-"use client";
+import { Suspense } from "react";
 
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { COUNTRIES } from "@/data/mock-data";
-import { useDemoContent } from "@/components/DemoContentProvider";
+import { COUNTRIES } from "@/data/content";
+import { getPublishedArticles, getPublishedProperties } from "@/server/content";
 import { InsightsSpread } from "@/components/InsightsSpread";
 
 export default function HomePage() {
-  const { properties, articles } = useDemoContent();
+  return <Suspense fallback={<main className="flex-1" aria-busy="true" />}><HomeContent /></Suspense>;
+}
+
+async function HomeContent() {
+  const [properties, articles] = await Promise.all([getPublishedProperties(), getPublishedArticles()]);
 
   return (
     <main className="flex-1 bg-surface">

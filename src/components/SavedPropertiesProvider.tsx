@@ -4,12 +4,10 @@ import {
   createContext,
   useContext,
   useEffect,
-  useMemo,
   useState,
   useCallback,
   type ReactNode,
 } from "react";
-import { useDemoContent } from "./DemoContentProvider";
 
 interface SavedPropertiesContextValue {
   savedIds: string[];
@@ -26,12 +24,8 @@ const SavedPropertiesContext = createContext<SavedPropertiesContextValue>({
 const STORAGE_KEY = "premium-east8-saved-properties";
 
 export function SavedPropertiesProvider({ children }: { children: ReactNode }) {
-  const [storedIds, setSavedIds] = useState<string[]>([]);
-  const { properties } = useDemoContent();
-  const savedIds = useMemo(() => {
-    const visibleIds = new Set(properties.map(({ id }) => id));
-    return storedIds.filter((id) => visibleIds.has(id));
-  }, [properties, storedIds]);
+
+  const [savedIds, setSavedIds] = useState<string[]>([]);
 
   useEffect(() => {
     try {
@@ -39,7 +33,7 @@ export function SavedPropertiesProvider({ children }: { children: ReactNode }) {
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
-          setSavedIds(parsed.filter((v): v is string => typeof v === "string"));
+          setSavedIds(parsed.filter((v): v is string => typeof v === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(v)));
         }
       }
     } catch {

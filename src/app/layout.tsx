@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Bodoni_Moda, Manrope } from "next/font/google";
+import { Suspense } from "react";
 import { SITE_CONFIG } from "@/lib/site-config";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SavedPropertiesProvider } from "@/components/SavedPropertiesProvider";
-import { DemoContentProvider } from "@/components/DemoContentProvider";
 import { RouteTransition } from "@/components/RouteTransition";
 import "./globals.css";
 
@@ -43,13 +43,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${bodoniModa.variable} ${manrope.variable} h-full`}
     >
       <body className="min-h-full flex flex-col bg-surface text-ink font-sans">
-        <DemoContentProvider>
-          <SavedPropertiesProvider>
+        <SavedPropertiesProvider>
+          <Suspense fallback={<div className="flex-1" aria-busy="true" />}>
             <RouteTransition header={<SiteHeader />} footer={<SiteFooter />}>
               {children}
             </RouteTransition>
-          </SavedPropertiesProvider>
-        </DemoContentProvider>
+          </Suspense>
+        </SavedPropertiesProvider>
       </body>
     </html>
   );

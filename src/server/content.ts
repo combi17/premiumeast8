@@ -1,0 +1,61 @@
+import "server-only";
+import { desc, eq } from "drizzle-orm";
+import { cacheLife, cacheTag, io } from "next/cache";
+import { DEFAULT_ADVISOR } from "@/data/content";
+import { db } from "./db";
+import { advisorProfile, articles, properties } from "./db/schema";
+
+export const PROPERTY_TAG = "published-properties";
+export const ARTICLE_TAG = "published-articles";
+export const ADVISOR_TAG = "advisor-profile";
+
+export function propertyRecord(row: typeof properties.$inferSelect) {
+  return { ...row.content, id: row.id, slug: row.slug, createdAt: row.createdAt.toISOString() };
+}
+
+export function articleRecord(row: typeof articles.$inferSelect) {
+  return { ...row.content, id: row.id, slug: row.slug };
+}
+
+async function publishedProperties() {
+  "use cache";
+  cacheTag(PROPERTY_TAG);
+  cacheLife("minutes");
+  return (await db().select().from(properties).where(eq(properties.published, true))
+    .orderBy(desc(properties.createdAt), properties.id)).map(propertyRecord);
+}
+
+async function publishedArticles() {
+  "use cache";
+  cacheTag(ARTICLE_TAG);
+  cacheLife("minutes");
+  const rows = await db().select().from(articles).where(eq(articles.published, true));
+  return rows.map(articleRecord).sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || a.slug.localeCompare(b.slug));
+}
+
+async function advisorDetails() {
+  "use cache";
+  cacheTag(ADVISOR_TAG);
+  cacheLife("minutes");
+  const [advisor] = await db().select({
+    name: advisorProfile.name, role: advisorProfile.role, email: advisorProfile.email,
+    phone: advisorProfile.phone, whatsapp: advisorProfile.whatsapp, office: advisorProfile.office,
+  }).from(advisorProfile).where(eq(advisorProfile.id, 1));
+  return advisor ?? DEFAULT_ADVISOR;
+}
+
+// Keep database reads out of builds and prefetches, then reuse the results at request time.
+export async function getPublishedProperties() {
+  await io();
+  return publishedProperties();
+}
+
+export async function getPublishedArticles() {
+  await io();
+  return publishedArticles();
+}
+
+export async function getAdvisor() {
+  await io();
+  return advisorDetails();
+}

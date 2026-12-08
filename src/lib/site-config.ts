@@ -3,8 +3,6 @@ export const SITE_CONFIG = {
   brandTagline: "International Luxury Real Estate & Market Intelligence",
   editorialSectionLabel: "Insights",
   editorialSectionHref: "/news",
-  contactEmail: "advisory@premiumeast8.example",
-  contactPhone: "+40 21 555 0140",
   corridors: [
     {
       code: "romania" as const,

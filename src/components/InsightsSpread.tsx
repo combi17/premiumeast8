@@ -1,9 +1,9 @@
-import Image from "next/image";
+import { ContentImage as Image } from "./ContentImage";
 import Link from "next/link";
 import { ArrowRight, Clock } from "lucide-react";
-import { formatDate, type BlogPost } from "@/data/mock-data";
+import { formatDate, type BlogPost } from "@/data/content";
 
-import { getArticleHref } from "@/lib/content-links";
+import { getArticleHref } from "@/data/content";
 
 interface InsightsSpreadProps {
   leadPost: BlogPost;

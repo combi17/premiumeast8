@@ -1,0 +1,349 @@
+export type CountryCode = "romania" | "uae" | "spain";
+export type TransactionType = "sale" | "rent";
+export type PropertyType =
+  | "apartment"
+  | "villa"
+  | "penthouse"
+  | "land"
+  | "commercial";
+export type PropertyStatus = "available" | "exclusive" | "reserved";
+
+export interface CountryInfo {
+  code: CountryCode;
+  slug: "romania" | "uae" | "spain";
+  name: string;
+  shortLabel: string;
+  regionLabel: string;
+  tagline: string;
+  heroImage: string;
+  heroAlt: string;
+  shortDescription: string;
+  fullDescription: string[];
+  highlights: {
+    label: string;
+    value: string;
+    detail: string;
+  }[];
+  popularAreas: string[];
+}
+
+export interface Property {
+  id: string;
+  referenceCode: string;
+  slug: string;
+  title: string;
+  country: CountryCode;
+  city: string;
+  neighborhood: string;
+  transactionType: TransactionType;
+  propertyType: PropertyType;
+  status: PropertyStatus;
+  priceEur: number;
+  priceAed?: number;
+  usableArea: number;
+  plotArea?: number;
+  rooms: number;
+  bathrooms: number;
+  floor?: string;
+  yearBuilt?: number;
+  featured: boolean;
+  description: string;
+  fullDescription: string[];
+  features: string[];
+  images: string[];
+  createdAt: string;
+}
+
+export interface BlogPost {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  pullQuote: string;
+  content: string[];
+  category: "Romania" | "Dubai & UAE" | "Spain" | "Investment Guides";
+  relatedCountry?: CountryCode;
+  coverImage: string;
+  coverAlt: string;
+  readingTimeMinutes: number;
+  author: string;
+  publishedAt: string;
+}
+
+export const PROPERTY_TYPE_LABELS: Record<PropertyType, string> = {
+  villa: "Villa",
+  penthouse: "Penthouse",
+  apartment: "Residence",
+  commercial: "Office Space",
+  land: "Prime Land",
+};
+
+export const STATUS_LABELS: Record<PropertyStatus, string> = {
+  exclusive: "Exclusive",
+  available: "Available",
+  reserved: "Reserved",
+};
+
+export const COUNTRIES: CountryInfo[] = [
+  {
+    code: "romania",
+    slug: "romania",
+    name: "Romania",
+    shortLabel: "Romania",
+    regionLabel: "Central & Eastern Europe",
+    tagline:
+      "Architectural heritage residences, parkland penthouses, and Grade-A corporate offices in Bucharest and Brașov.",
+    heroImage: "/images/corridor-romania.jpg",
+    heroAlt:
+      "Contemporary glass penthouse terrace overlooking Herăstrău Park and residential villas in northern Bucharest",
+    shortDescription:
+      "Primăverii, Herăstrău, Floreasca, Cotroceni & Brașov — European Union legal certainty with prime CEE residential equity and executive office floors.",
+    fullDescription: [
+      "Northern Bucharest pairs rare interwar architectural heritage in Primăverii and Cotroceni with low-density contemporary residences bordering Herăstrău Park and the Floreasca business corridor.",
+      "For private buyers, capital allocators, and corporate tenants expanding regional headquarters, Romania delivers European Union title clarity, compelling prime entry values, and resilient Grade-A office absorption.",
+    ],
+    highlights: [
+      {
+        label: "Prime Rental Yields",
+        value: "5.8–7.2%",
+        detail: "Northern Bucharest residences & Class-A corporate floors",
+      },
+      {
+        label: "Flagship Enclaves",
+        value: "5 Districts",
+        detail: "Primăverii, Herăstrău, Floreasca, Cotroceni & Brașov",
+      },
+      {
+        label: "Corporate Leasing",
+        value: "LEED Grade-A",
+        detail: "Turnkey full-plate offices for regional headquarters",
+      },
+      {
+        label: "Ownership Framework",
+        value: "EU Title",
+        detail: "Straightforward freehold acquisition for EU & international buyers",
+      },
+    ],
+    popularAreas: [
+      "Primăverii",
+      "Herăstrău",
+      "Floreasca",
+      "Cotroceni",
+      "Brașov",
+    ],
+  },
+  {
+    code: "uae",
+    slug: "uae",
+    name: "UAE — Dubai",
+    shortLabel: "UAE · Dubai",
+    regionLabel: "Middle East",
+    tagline:
+      "Freehold waterfront villas, Downtown sky penthouses, and DIFC executive suites with zero personal income tax.",
+    heroImage: "/images/corridor-uae.jpg",
+    heroAlt:
+      "Contemporary beachfront villa on Palm Jumeirah Dubai overlooking calm water and the Marina skyline",
+    shortDescription:
+      "Palm Jumeirah, Downtown Dubai, Dubai Hills Estate, Dubai Marina & DIFC — tax-free ownership, Golden Visa eligibility, and vetted net rental yields.",
+    fullDescription: [
+      "Dubai remains a premier corridor for international capital preservation and net income yield, uniting private-beachfront estates on Palm Jumeirah with boutique sky residences in Downtown and landscaped villas in Dubai Hills Estate.",
+      "Our UAE desk filters out high-volume launches to concentrate strictly on low-supply waterfront plots, turnkey branded residences, and institutional-grade DIFC commercial leases.",
+    ],
+    highlights: [
+      {
+        label: "Personal Tax Regime",
+        value: "0%",
+        detail: "No personal income or capital gains tax on residential ownership",
+      },
+      {
+        label: "UAE Golden Visa",
+        value: "10-Year",
+        detail: "Long-term residency eligibility above AED 2M (~€500,000)",
+      },
+      {
+        label: "Vetted Net Yields",
+        value: "6–9%",
+        detail: "Selected waterfront, Downtown, and executive rental inventory",
+      },
+      {
+        label: "Currency Transparency",
+        value: "EUR & AED",
+        detail: "Dual-currency valuation and escrow-protected DLD transfers",
+      },
+    ],
+    popularAreas: [
+      "Palm Jumeirah",
+      "Downtown Dubai",
+      "Dubai Hills Estate",
+      "Dubai Marina",
+      "DIFC",
+    ],
+  },
+  {
+    code: "spain",
+    slug: "spain",
+    name: "Spain",
+    shortLabel: "Spain",
+    regionLabel: "Western Europe · Mediterranean",
+    tagline:
+      "Sunlit Mediterranean villas in Marbella and Mallorca alongside grand neoclassical residences in Madrid Salamanca.",
+    heroImage: "/images/corridor-spain.jpg",
+    heroAlt:
+      "White limestone contemporary villa in Marbella Golden Mile with infinity pool and Mediterranean sea view",
+    shortDescription:
+      "Marbella Golden Mile, Benahavís, Madrid Salamanca & Mallorca — year-round Mediterranean living, deep international resale liquidity, and full NIE concierge.",
+    fullDescription: [
+      "From gated limestone estates overlooking Marbella's Golden Mile and Benahavís to sun-filled corner residences along Madrid's Calle Serrano and quiet coastal retreats in Mallorca, Spain blends enduring lifestyle quality with deep international liquidity.",
+      "Every acquisition or prime long-term lease is coordinated end-to-end with local legal counsel, NIE registration, banking setup, and private in-person or live virtual architectural viewings.",
+    ],
+    highlights: [
+      {
+        label: "Flagship Enclaves",
+        value: "4 Corridors",
+        detail: "Marbella Golden Mile, Benahavís, Madrid Salamanca & Mallorca",
+      },
+      {
+        label: "Acquisition Concierge",
+        value: "Full NIE",
+        detail: "Coordinated tax number, legal title review & notary support",
+      },
+      {
+        label: "Resale Liquidity",
+        value: "Deep Demand",
+        detail: "Sustained European and international private buyer depth",
+      },
+      {
+        label: "Climate & Lifestyle",
+        value: "320+ Days",
+        detail: "Year-round coastal living with direct European air connectivity",
+      },
+    ],
+    popularAreas: [
+      "Marbella Golden Mile",
+      "Benahavís",
+      "Madrid Salamanca",
+      "Mallorca",
+    ],
+  },
+];
+
+export interface AdvisorProfile {
+  name: string;
+  role: string;
+  email: string;
+  phone: string;
+  whatsapp: string;
+  office: string;
+}
+
+export const DEFAULT_ADVISOR: AdvisorProfile = {
+  name: "Elena Miu",
+  role: "Real Estate Advisor",
+  email: "",
+  phone: "",
+  whatsapp: "",
+  office: "",
+};
+
+export type AdminProperty = Property & { published: boolean };
+export type AdminArticle = BlogPost & { published: boolean };
+export const INQUIRY_STATUSES = ["new", "contacted", "archived"] as const;
+export type InquiryStatus = (typeof INQUIRY_STATUSES)[number];
+
+export function getPropertyHref(slug: string) {
+  return `/properties/${slug}`;
+}
+
+export function getArticleHref(slug: string) {
+  return `/news/${slug}`;
+}
+
+export function getCountryBySlug(slug: string): CountryInfo | undefined {
+  return COUNTRIES.find((c) => c.slug === slug);
+}
+
+export function getSimilarProperties(
+  properties: Property[],
+  property: Property,
+  limit = 3
+): Property[] {
+  return properties.filter(
+    (p) => p.country === property.country && p.id !== property.id
+  ).slice(0, limit);
+}
+
+export function getRelatedBlogPosts(
+  articles: BlogPost[],
+  post: BlogPost,
+  limit = 2,
+): BlogPost[] {
+  const sameCategory = articles.filter(
+    (p) => p.id !== post.id && p.category === post.category
+  );
+  const others = articles.filter(
+    (p) => p.id !== post.id && p.category !== post.category
+  );
+  return [...sameCategory, ...others].slice(0, limit);
+}
+
+export function getEnclaveCounts(
+  properties: Property[]
+): { name: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const prop of properties) {
+    counts.set(prop.neighborhood, (counts.get(prop.neighborhood) ?? 0) + 1);
+  }
+  return Array.from(counts.entries())
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}
+
+export function formatPriceEur(
+  amount: number,
+  transactionType: TransactionType
+): string {
+  const formatted = new Intl.NumberFormat("en-IE", {
+    style: "currency",
+    currency: "EUR",
+    maximumFractionDigits: 0,
+  }).format(amount);
+  return transactionType === "rent" ? `${formatted} / mo` : formatted;
+}
+
+export function formatPriceAed(
+  amount: number,
+  transactionType?: TransactionType
+): string {
+  const base = `AED ${new Intl.NumberFormat("en-US", {
+    maximumFractionDigits: 0,
+  }).format(amount)}`;
+  return transactionType === "rent" ? `${base} / mo` : base;
+}
+
+export function formatPricePerSqm(
+  priceEur: number,
+  usableArea: number,
+  transactionType: TransactionType
+): string {
+  if (!usableArea) return "";
+  const perSqm = Math.round(priceEur / usableArea);
+  const formatted = new Intl.NumberFormat("en-IE", {
+    style: "currency",
+    currency: "EUR",
+    maximumFractionDigits: 0,
+  }).format(perSqm);
+  return transactionType === "rent"
+    ? `${formatted} / m² / mo`
+    : `${formatted} / m²`;
+}
+
+export function formatDate(isoDate: string): string {
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return isoDate;
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(date);
+}

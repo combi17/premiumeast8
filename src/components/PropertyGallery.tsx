@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import Image from "next/image";
+import { ContentImage as Image } from "./ContentImage";
 import { ChevronLeft, ChevronRight, Images, X } from "lucide-react";
 
 interface PropertyGalleryProps {

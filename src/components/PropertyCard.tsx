@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
+import { ContentImage as Image } from "./ContentImage";
 import Link from "next/link";
-import { getPropertyHref } from "@/lib/content-links";
+import { getPropertyHref } from "@/data/content";
 import { Heart } from "lucide-react";
 import {
   COUNTRIES,
@@ -10,7 +10,7 @@ import {
   formatPriceAed,
   formatPriceEur,
   type Property,
-} from "@/data/mock-data";
+} from "@/data/content";
 import { useSavedProperties } from "./SavedPropertiesProvider";
 
 interface PropertyCardProps {

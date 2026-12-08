@@ -1,21 +1,24 @@
-"use client";
-
-import Image from "next/image";
+import { ContentImage as Image } from "./ContentImage";
 import Link from "next/link";
 import { ArrowRight, Mail, MapPin, Phone } from "lucide-react";
 import {
   COUNTRIES,
   type CountryInfo,
+  type AdvisorProfile,
+  type BlogPost,
+  type Property,
   getEnclaveCounts,
-} from "@/data/mock-data";
+} from "@/data/content";
 import { CountrySearchBar } from "@/components/CountrySearchBar";
 import { PropertyCard } from "@/components/PropertyCard";
 import { InsightsSpread } from "@/components/InsightsSpread";
 
-import { useDemoContent } from "./DemoContentProvider";
-
-export function CountryDestinationContent({ country }: { country: CountryInfo }) {
-  const { properties, articles } = useDemoContent();
+export function CountryDestinationContent({ country, advisor, properties, articles }: {
+  country: CountryInfo;
+  advisor: AdvisorProfile;
+  properties: Property[];
+  articles: BlogPost[];
+}) {
   const countryProperties = properties.filter((property) => property.country === country.code);
   const enclaveCounts = getEnclaveCounts(countryProperties);
   const featuredProperties = countryProperties
@@ -274,36 +277,35 @@ export function CountryDestinationContent({ country }: { country: CountryInfo })
           <div className="grid gap-10 rounded-[2px] border border-rule bg-surface-tint p-8 sm:p-10 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7">
               <h2 className="font-serif text-2xl font-normal text-ink sm:text-3xl">
-                Speak with our {country.shortLabel} Desk
+                Speak with Elena Miu
               </h2>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-secondary">
                 Arrange a confidential consultation, request unadvertised
                 inventory, or schedule a live virtual architectural walkthrough
-                with our local advisors.
+                with your advisor for {country.shortLabel}.
               </p>
               <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-xs text-ink-muted">
-                <span className="inline-flex items-center gap-1.5">
+                {advisor.office && <span className="inline-flex items-center gap-1.5">
                   <MapPin className="h-3.5 w-3.5" strokeWidth={1.6} />
-                  {country.officeLocation}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
+                  {advisor.office}
+                </span>}
+                {advisor.phone && <a className="inline-flex items-center gap-1.5" href={`tel:${advisor.phone.replace(/\s+/g, "")}`}>
                   <Phone className="h-3.5 w-3.5" strokeWidth={1.6} />
-                  {country.leadAdvisor.phone}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
+                  {advisor.phone}
+                </a>}
+                {advisor.email && <a className="inline-flex items-center gap-1.5" href={`mailto:${advisor.email}`}>
                   <Mail className="h-3.5 w-3.5" strokeWidth={1.6} />
-                  {country.leadAdvisor.email}
-                </span>
+                  {advisor.email}
+                </a>}
               </div>
             </div>
 
             <div className="flex flex-col gap-3 border-t border-rule pt-6 lg:col-span-5 lg:items-end lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
               <p className="text-sm font-medium text-ink">
-                {country.leadAdvisor.name}
+                {advisor.name}
               </p>
               <p className="text-xs text-ink-muted">
-                {country.leadAdvisor.role} ·{" "}
-                {country.leadAdvisor.languages.join(", ")}
+                {advisor.role}
               </p>
               <Link
                 href={`/contact?country=${country.code}`}

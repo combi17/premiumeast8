@@ -3,22 +3,12 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import {
   COUNTRIES, PROPERTY_TYPE_LABELS, STATUS_LABELS,
-  type BlogPost, type CountryCode, type Property,
-} from "@/data/mock-data";
+  type AdminArticle, type AdminProperty, type AdvisorProfile, type BlogPost,
+} from "@/data/content";
 
-const photos = [
-  ["/images/corridor-romania.jpg", "Romania architecture"],
-  ["/images/corridor-uae.jpg", "Dubai skyline"],
-  ["/images/corridor-spain.jpg", "Spain architecture"],
-  ["/images/prop-ro-primaverii.jpg", "Primăverii residence"],
-  ["/images/prop-ro-office.jpg", "Bucharest office"],
-  ["/images/prop-ro-herastrau.jpg", "Herăstrău residence"],
-  ["/images/prop-uae-downtown.jpg", "Downtown Dubai residence"],
-  ["/images/prop-uae-hills.jpg", "Dubai Hills residence"],
-  ["/images/prop-es-madrid.jpg", "Madrid residence"],
-  ["/images/news-bucharest-prime.jpg", "Bucharest cityscape"],
-  ["/images/news-spain-coast.jpg", "Spanish coast"],
-] as const;
+import { ContentImage } from "@/components/ContentImage";
+import { MAX_IMAGE_BYTES, MAX_PROPERTY_IMAGES } from "@/lib/media";
+
 const categories: BlogPost["category"][] = ["Romania", "Dubai & UAE", "Spain", "Investment Guides"];
 const control = "min-w-0 w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2.5 text-base font-normal text-ink focus:border-accent sm:text-sm";
 const grid = "grid gap-4 sm:grid-cols-2";
@@ -74,18 +64,88 @@ function NumberField({ name, label, initial, required, whole, minimum = 0 }: {
   return <Field label={label}><input name={name} type="number" step={whole ? 1 : "any"} min={minimum} defaultValue={initial} required={required} className={control} /></Field>;
 }
 
-function PhotoField({ name, label, initial, optional }: {
-  name: string;
+function PhotoField({ images, label, limit, onChange, onBusy }: {
+  images: string[];
   label: string;
-  initial?: string;
-  optional?: boolean;
+  limit: number;
+  onChange: (images: string[]) => void;
+  onBusy: (busy: boolean) => void;
 }) {
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState("");
+
+  async function upload(files: File[]) {
+    if (!files.length) return;
+    if (files.length > limit - images.length) {
+      setError(limit === 1 ? "Remove the existing image before replacing it." : `You can add up to ${limit} photos.`);
+      return;
+    }
+    if (files.some((file) => file.size > MAX_IMAGE_BYTES)) {
+      setError("Each photo must be under 12 MB.");
+      return;
+    }
+    setError("");
+    setUploading(true);
+    onBusy(true);
+    const next = [...images];
+    try {
+      for (const file of files) {
+        const response = await fetch("/api/admin/upload", { method: "POST", body: file });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error);
+        next.push(result.url);
+      }
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Upload failed. Try again.");
+    } finally {
+      onChange(next);
+      setUploading(false);
+      onBusy(false);
+    }
+  }
+
   return (
-    <Field label={label}>
-      <select name={name} defaultValue={initial ?? (optional ? "" : photos[0][0])} className={control}>
-        {optional && <option value="">None</option>}
-        {initial && !photos.some(([path]) => path === initial) && <option value={initial}>{initial}</option>}
-        {photos.map(([path, title]) => <option key={path} value={path}>{title}</option>)}
+    <fieldset className="space-y-3" disabled={uploading}>
+      <legend className="text-sm font-semibold text-ink">{label}</legend>
+      {images.length > 0 && (
+        <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {images.map((url, index) => (
+            <li key={url} className="min-w-0 overflow-hidden rounded-[2px] border border-rule bg-surface">
+              <ContentImage src={url} alt="" width={220} height={140} className="aspect-[11/7] w-full object-cover" />
+              <div className="flex flex-wrap gap-2 p-2 text-xs">
+                {limit > 1 && (index === 0 ? <span>Primary</span> : (
+                  <button type="button" className="underline" onClick={() => onChange([url, ...images.filter((image) => image !== url)])}>Make primary</button>
+                ))}
+                <button type="button" className="text-red-800 underline" aria-label={`Remove photo ${index + 1}`}
+                  onClick={() => onChange(images.filter((image) => image !== url))}>Remove</button>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+      {images.length < limit && (
+        <label className="grid gap-1 text-xs text-ink-muted">
+          JPEG, PNG, WebP or AVIF, up to 12 MB each
+          <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple={limit > 1}
+            aria-label={label} className={control} onChange={(event) => {
+              const files = Array.from(event.currentTarget.files ?? []);
+              event.currentTarget.value = "";
+              void upload(files);
+            }} />
+        </label>
+      )}
+      {uploading && <p role="status" className="text-xs text-ink-muted">Uploading photos…</p>}
+      {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
+    </fieldset>
+  );
+}
+
+function PublicationField({ published }: { published?: boolean }) {
+  return (
+    <Field label="Visibility">
+      <select name="publication" defaultValue={published ? "published" : "draft"} className={control}>
+        <option value="draft">Draft</option>
+        <option value="published">Published</option>
       </select>
     </Field>
   );
@@ -95,23 +155,27 @@ function CountryOptions() {
   return COUNTRIES.map(({ code, name }) => <option key={code} value={code}>{name}</option>);
 }
 
-function Actions({ label, onCancel }: { label: string; onCancel: () => void }) {
+function Actions({ label, onCancel, disabled }: { label: string; onCancel: () => void; disabled?: boolean }) {
   return (
     <div className="flex flex-wrap justify-end gap-3 border-t border-rule pt-5">
       <button type="button" className="rounded-[2px] border border-rule-strong bg-surface px-4 py-2 text-sm font-semibold hover:border-ink" onClick={onCancel}>Cancel</button>
-      <button type="submit" className="rounded-[2px] bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover">{label}</button>
+      <button type="submit" disabled={disabled} className="rounded-[2px] bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover disabled:opacity-50">{label}</button>
     </div>
   );
 }
 
-export function PropertyForm({ property, onSave, onCancel }: {
-  property?: Property;
-  onSave: (item: Property) => void;
+export function PropertyForm({ property, onSave, onCancel, pending }: {
+  property?: AdminProperty;
+  onSave: (item: unknown) => void;
   onCancel: () => void;
+  pending: boolean;
 }) {
+  const [images, setImages] = useState(property?.images ?? []);
+  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending || uploading) return;
     const data = new FormData(event.currentTarget);
     const title = value(data, "title");
     const city = value(data, "city");
@@ -121,20 +185,16 @@ export function PropertyForm({ property, onSave, onCancel }: {
       setError("Enter a title, city, neighborhood, and summary.");
       return;
     }
-    const country = value(data, "country") as CountryCode;
-    const desk = COUNTRIES.find(({ code }) => code === country)!;
-    const id = property?.id ?? crypto.randomUUID();
+    const country = value(data, "country");
     const paragraphs = lines(value(data, "fullDescription"));
-    const images = Array.from(
-      new Set(["primary", "secondary", "tertiary"].map((key) => value(data, key)).filter(Boolean)),
-    );
     onSave({
-      id, title, country, city, neighborhood, description,
+      id: property?.id, title, country, city, neighborhood, description,
+      published: value(data, "publication") === "published",
       slug: value(data, "slug") || slugFrom(title),
-      referenceCode: value(data, "reference") || "PE-" + id.slice(0, 8).toUpperCase(),
-      transactionType: value(data, "transaction") as Property["transactionType"],
-      propertyType: value(data, "propertyType") as Property["propertyType"],
-      status: value(data, "status") as Property["status"],
+      referenceCode: value(data, "reference"),
+      transactionType: value(data, "transaction"),
+      propertyType: value(data, "propertyType"),
+      status: value(data, "status"),
       priceEur: number(data, "priceEur") ?? 0,
       priceAed: number(data, "priceAed"),
       usableArea: number(data, "usableArea") ?? 0,
@@ -146,9 +206,7 @@ export function PropertyForm({ property, onSave, onCancel }: {
       featured: data.has("featured"),
       fullDescription: paragraphs.length ? paragraphs : [description],
       features: lines(value(data, "features")),
-      images: images.length ? images : [photos[0][0]],
-      agent: property?.country === country ? property.agent : { ...desk.leadAdvisor, office: desk.officeLocation },
-      createdAt: property?.createdAt ?? new Date().toISOString(),
+      images,
     });
   }
 
@@ -156,6 +214,7 @@ export function PropertyForm({ property, onSave, onCancel }: {
     <form onSubmit={submit} onChange={() => setError("")} className="space-y-5">
       <TextField name="title" label="Property title" initial={property?.title} required />
       <div className={grid}>
+        <PublicationField published={property?.published} />
         <TextField name="slug" label="URL slug (optional)" initial={property?.slug} />
         <TextField name="reference" label="Reference code (optional)" initial={property?.referenceCode} />
         <Field label="Country"><select name="country" defaultValue={property?.country ?? "romania"} className={control}><CountryOptions /></select></Field>
@@ -184,44 +243,45 @@ export function PropertyForm({ property, onSave, onCancel }: {
         <TextField name="description" label="Summary" initial={property?.description} required multiline={2} />
         <TextField name="fullDescription" label="Full description (one paragraph per line)" initial={property?.fullDescription.join("\n\n")} multiline={4} />
         <TextField name="features" label="Amenities (one per line)" initial={property?.features.join("\n")} multiline={3} />
-        <div className={grid}>
-          <PhotoField name="primary" label="Primary photo" initial={property?.images[0]} />
-          <PhotoField name="secondary" label="Second photo (optional)" initial={property?.images[1]} optional />
-          <PhotoField name="tertiary" label="Third photo (optional)" initial={property?.images[2]} optional />
-        </div>
+        <PhotoField label="Property photos" images={images} limit={MAX_PROPERTY_IMAGES} onChange={setImages} onBusy={setUploading} />
       </section>
       {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
-      <Actions label="Save property" onCancel={onCancel} />
+      <Actions label={pending ? "Saving…" : "Save property"} onCancel={onCancel} disabled={pending || uploading} />
     </form>
   );
 }
 
-export function ArticleForm({ article, onSave, onCancel }: {
-  article?: BlogPost;
-  onSave: (item: BlogPost) => void;
+export function ArticleForm({ article, onSave, onCancel, pending }: {
+  article?: AdminArticle;
+  onSave: (item: unknown) => void;
   onCancel: () => void;
+  pending: boolean;
 }) {
+  const [images, setImages] = useState(article?.coverImage ? [article.coverImage] : []);
+  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending || uploading) return;
     const data = new FormData(event.currentTarget);
     const title = value(data, "title");
     const excerpt = value(data, "excerpt");
     const author = value(data, "author");
     const coverAlt = value(data, "coverAlt");
     const content = lines(value(data, "content"));
-    if (!title || !excerpt || !author || !coverAlt || !content.length) {
-      setError("Enter a title, summary, author, cover image description, and article body.");
+    if (!title || !excerpt || !author || !content.length) {
+      setError("Enter a title, summary, author, and article body.");
       return;
     }
     onSave({
-      id: article?.id ?? crypto.randomUUID(),
+      id: article?.id,
+      published: value(data, "publication") === "published",
       title, excerpt, author, coverAlt, content,
       slug: value(data, "slug") || slugFrom(title),
-      category: value(data, "category") as BlogPost["category"],
-      relatedCountry: (value(data, "relatedCountry") || undefined) as CountryCode | undefined,
+      category: value(data, "category"),
+      relatedCountry: value(data, "relatedCountry") || undefined,
       pullQuote: value(data, "pullQuote"),
-      coverImage: value(data, "coverImage"),
+      coverImage: images[0] ?? "",
       readingTimeMinutes: number(data, "readingTime") ?? Math.max(1, Math.ceil(content.join(" ").split(/\s+/).length / 220)),
       publishedAt: value(data, "publishedAt") || new Date().toISOString().slice(0, 10),
     });
@@ -231,6 +291,7 @@ export function ArticleForm({ article, onSave, onCancel }: {
     <form onSubmit={submit} onChange={() => setError("")} className="space-y-5">
       <TextField name="title" label="Article title" initial={article?.title} required />
       <div className={grid}>
+        <PublicationField published={article?.published} />
         <TextField name="slug" label="URL slug (optional)" initial={article?.slug} />
         <TextField name="author" label="Author" initial={article?.author ?? "Premium East8 Insights"} required />
         <Field label="Category"><select name="category" defaultValue={article?.category ?? "Investment Guides"} className={control}>{categories.map((category) => <option key={category}>{category}</option>)}</select></Field>
@@ -243,13 +304,37 @@ export function ArticleForm({ article, onSave, onCancel }: {
         <TextField name="excerpt" label="Summary" initial={article?.excerpt} required multiline={2} />
         <TextField name="content" label="Article body (one paragraph per line)" initial={article?.content.join("\n\n")} required multiline={5} />
         <TextField name="pullQuote" label="Pull quote (optional)" initial={article?.pullQuote} multiline={2} />
-        <div className={grid}>
-          <PhotoField name="coverImage" label="Cover image" initial={article?.coverImage} />
-          <TextField name="coverAlt" label="Cover image description" initial={article?.coverAlt} required />
-        </div>
+        <PhotoField label="Cover image" images={images} limit={1} onChange={setImages} onBusy={setUploading} />
+        <TextField name="coverAlt" label="Cover image description" initial={article?.coverAlt} />
       </section>
       {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
-      <Actions label="Save article" onCancel={onCancel} />
+      <Actions label={pending ? "Saving…" : "Save article"} onCancel={onCancel} disabled={pending || uploading} />
+    </form>
+  );
+}
+
+export function AdvisorForm({ advisor, onSave, onCancel, pending }: {
+  advisor: AdvisorProfile;
+  onSave: (item: unknown) => void;
+  onCancel: () => void;
+  pending: boolean;
+}) {
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    const data = new FormData(event.currentTarget);
+    onSave(Object.fromEntries(["name", "role", "office", "email", "phone", "whatsapp"].map((key) => [key, value(data, key)])));
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      <TextField name="name" label="Name" initial={advisor.name} required />
+      <TextField name="role" label="Role" initial={advisor.role} required />
+      <TextField name="office" label="Office (optional)" initial={advisor.office} />
+      <TextField name="email" label="Public email (optional)" initial={advisor.email} />
+      <TextField name="phone" label="Phone (optional)" initial={advisor.phone} />
+      <TextField name="whatsapp" label="WhatsApp with country code, digits only (optional)" initial={advisor.whatsapp} />
+      <Actions label={pending ? "Saving…" : "Save profile"} onCancel={onCancel} disabled={pending} />
     </form>
   );
 }

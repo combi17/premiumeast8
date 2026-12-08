@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Check, Heart, MessageCircle, Phone, Share2, Video } from "lucide-react";
-import type { Property } from "@/data/mock-data";
+import { useInquiry } from "./useInquiry";
+import type { AdvisorProfile, Property } from "@/data/content";
 import { useSavedProperties } from "./SavedPropertiesProvider";
 
 export function PropertyUtilityActions({ property }: { property: Property }) {
@@ -61,44 +62,43 @@ export function PropertyUtilityActions({ property }: { property: Property }) {
 /**
  * Sticky light warm-stone regional advisor card inspired by Engel & Völkers' PDP box.
  */
-export function PropertyAdvisorCard({ property }: { property: Property }) {
+export function PropertyAdvisorCard({ property, advisor }: { property: Property; advisor: AdvisorProfile }) {
   const [tourFormat, setTourFormat] = useState<"in-person" | "virtual">(
     "virtual"
   );
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  const { submit, reset, submitted, pending, error } = useInquiry();
 
-  function handleSubmit(e: React.FormEvent) {
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!name.trim() || !email.trim()) return;
-    setSubmitted(true);
+    void submit({ kind: "viewing", propertyId: property.id, name, email, message, format: tourFormat,
+      website: String(new FormData(e.currentTarget).get("website") ?? "") });
   }
 
   return (
     <aside className="rounded-[2px] border border-rule bg-surface-tint p-6 sm:p-7">
       <div className="border-b border-rule pb-5">
         <p className="font-serif text-xl font-normal text-ink">
-          {property.agent.office}
+          {advisor.name}
         </p>
         <p className="mt-1 text-sm font-medium text-ink-secondary">
-          {property.agent.name}
+          {advisor.role}
         </p>
-        <p className="text-xs text-ink-muted">
-          {property.agent.role} · {property.agent.languages.join(", ")}
-        </p>
+        {advisor.office && <p className="text-xs text-ink-muted">{advisor.office}</p>}
 
         <div className="mt-4 flex flex-wrap items-center gap-4 text-xs">
-          <a
-            href={`tel:${property.agent.phone.replace(/\s+/g, "")}`}
+          {advisor.phone && <a
+            href={`tel:${advisor.phone.replace(/\s+/g, "")}`}
             className="inline-flex items-center gap-1.5 font-medium text-ink underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
           >
             <Phone className="h-3.5 w-3.5 text-ink-muted" strokeWidth={1.6} />
-            {property.agent.phone}
-          </a>
-          <a
-            href={`https://wa.me/${property.agent.whatsapp}`}
+            {advisor.phone}
+          </a>}
+          {advisor.whatsapp && <a
+            href={`https://wa.me/${advisor.whatsapp}`}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1.5 font-medium text-ink underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
@@ -108,7 +108,7 @@ export function PropertyAdvisorCard({ property }: { property: Property }) {
               strokeWidth={1.6}
             />
             WhatsApp
-          </a>
+          </a>}
         </div>
       </div>
 
@@ -121,17 +121,16 @@ export function PropertyAdvisorCard({ property }: { property: Property }) {
             Inquiry received
           </h3>
           <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
-            Thank you, {name}. {property.agent.name} has logged your{" "}
+            Thank you, {name}. We received your{" "}
             {tourFormat === "virtual"
               ? "live virtual video walkthrough"
               : "in-person private viewing"}{" "}
-            request for <strong>{property.referenceCode}</strong>. (Preview mode
-            — no external email was sent.)
+            request for <strong>{property.referenceCode}</strong>.
           </p>
           <button
             type="button"
             onClick={() => {
-              setSubmitted(false);
+              reset();
               setMessage("");
             }}
             className="mt-5 rounded-[2px] border border-rule-strong bg-surface px-4 py-2 text-xs font-semibold tracking-[0.1em] uppercase text-ink hover:border-ink"
@@ -141,6 +140,7 @@ export function PropertyAdvisorCard({ property }: { property: Property }) {
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+          <input name="website" type="text" hidden tabIndex={-1} autoComplete="off" />
           <fieldset>
             <legend className="text-xs font-medium text-ink-secondary">
               Viewing preference
@@ -180,6 +180,7 @@ export function PropertyAdvisorCard({ property }: { property: Property }) {
             </label>
             <input
               id="pdp-name"
+              maxLength={200}
               type="text"
               required
               value={name}
@@ -195,6 +196,7 @@ export function PropertyAdvisorCard({ property }: { property: Property }) {
             </label>
             <input
               id="pdp-email"
+              maxLength={254}
               type="email"
               required
               value={email}
@@ -210,6 +212,7 @@ export function PropertyAdvisorCard({ property }: { property: Property }) {
             </label>
             <textarea
               id="pdp-note"
+              maxLength={4000}
               rows={3}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
@@ -218,11 +221,13 @@ export function PropertyAdvisorCard({ property }: { property: Property }) {
             />
           </div>
 
+          {error && <p role="alert" className="text-xs text-red-800">{error}</p>}
           <button
             type="submit"
+            disabled={pending}
             className="w-full rounded-[2px] bg-accent px-5 py-3 text-xs font-semibold tracking-[0.12em] uppercase text-white transition-colors hover:bg-accent-hover"
           >
-            Request Details
+            {pending ? "Sending…" : "Request Details"}
           </button>
         </form>
       )}

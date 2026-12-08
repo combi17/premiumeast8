@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -19,7 +17,9 @@ import {
   formatPriceEur,
   formatPricePerSqm,
   getSimilarProperties,
-} from "@/data/mock-data";
+  type AdvisorProfile,
+  type Property,
+} from "@/data/content";
 import { PropertyGallery } from "@/components/PropertyGallery";
 import {
   PropertyAdvisorCard,
@@ -27,16 +27,11 @@ import {
 } from "@/components/PropertyAdvisorCard";
 import { PropertyCard } from "@/components/PropertyCard";
 
-import { useDemoContent } from "./DemoContentProvider";
-import { UnavailableContent } from "./UnavailableContent";
-
-export function PropertyDetailContent({ slug }: { slug: string }) {
-  const { properties, ready } = useDemoContent();
-  const property = properties.find((item) => item.slug === slug);
-  if (!property) {
-    return ready ? <UnavailableContent type="property" /> : <main className="flex-1" aria-busy="true" />;
-  }
-
+export function PropertyDetailContent({ property, properties, advisor }: {
+  property: Property;
+  properties: Property[];
+  advisor: AdvisorProfile;
+}) {
   const country = COUNTRIES.find((c) => c.code === property.country)!;
   const similar = getSimilarProperties(properties, property);
   const pricePerSqm = formatPricePerSqm(
@@ -273,7 +268,7 @@ export function PropertyDetailContent({ slug }: { slug: string }) {
 
           {/* Sticky Regional Advisor Box (Right 4 cols) */}
           <div className="lg:sticky lg:top-28 lg:col-span-4">
-            <PropertyAdvisorCard property={property} />
+            <PropertyAdvisorCard property={property} advisor={advisor} />
           </div>
         </div>
 

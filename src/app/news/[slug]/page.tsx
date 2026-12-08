@@ -1,17 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BLOG_POSTS, getBlogPostBySlug } from "@/data/mock-data";
+import { Suspense } from "react";
 import { ArticleDetailContent } from "@/components/ArticleDetailContent";
-
-export function generateStaticParams() {
-  return BLOG_POSTS.map((post) => ({ slug: post.slug }));
-}
+import { getPublishedArticles } from "@/server/content";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/news/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const post = getBlogPostBySlug(slug);
+  const post = (await getPublishedArticles()).find((item) => item.slug === slug);
   if (!post) return {};
   return {
     title: post.title,
@@ -19,10 +16,14 @@ export async function generateMetadata({
   };
 }
 
-export default async function NewsArticlePage({
-  params,
-}: PageProps<"/news/[slug]">) {
+export default function NewsArticlePage({ params }: PageProps<"/news/[slug]">) {
+  return <Suspense fallback={<main className="flex-1" aria-busy="true" />}><NewsArticle params={params} /></Suspense>;
+}
+
+async function NewsArticle({ params }: Pick<PageProps<"/news/[slug]">, "params">) {
   const { slug } = await params;
-  if (!getBlogPostBySlug(slug)) notFound();
-  return <ArticleDetailContent slug={slug} />;
+  const articles = await getPublishedArticles();
+  const post = articles.find((item) => item.slug === slug);
+  if (!post) notFound();
+  return <ArticleDetailContent post={post} articles={articles} />;
 }

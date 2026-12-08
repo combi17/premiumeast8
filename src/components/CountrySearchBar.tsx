@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
-import type { CountryCode, PropertyType } from "@/data/mock-data";
+import type { CountryCode, PropertyType } from "@/data/content";
 import { useSlidingIndicator } from "./useSlidingIndicator";
 
 interface CountrySearchBarProps {

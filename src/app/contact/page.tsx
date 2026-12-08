@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ContactFormClient } from "@/components/ContactFormClient";
+import { getAdvisor } from "@/server/content";
 
 export const metadata: Metadata = {
   title: "Private Consultation & Contact",
   description:
-    "Contact our regional desks in Romania (Bucharest), UAE (Dubai DIFC), and Spain (Marbella & Madrid).",
+    "Contact Elena Miu for private real estate advisory in Romania, the UAE, and Spain.",
 };
 
 export default function ContactPage() {
@@ -19,7 +20,11 @@ export default function ContactPage() {
         </main>
       }
     >
-      <ContactFormClient />
+      <ContactForm />
     </Suspense>
   );
+}
+
+async function ContactForm() {
+  return <ContactFormClient advisor={await getAdvisor()} />;
 }

@@ -1,24 +1,14 @@
-"use client";
-
-import Image from "next/image";
+import { ContentImage as Image } from "./ContentImage";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
 import {
   formatDate,
   getRelatedBlogPosts,
-} from "@/data/mock-data";
+  getArticleHref,
+  type BlogPost,
+} from "@/data/content";
 
-import { getArticleHref } from "@/lib/content-links";
-import { useDemoContent } from "./DemoContentProvider";
-import { UnavailableContent } from "./UnavailableContent";
-
-export function ArticleDetailContent({ slug }: { slug: string }) {
-  const { articles, ready } = useDemoContent();
-  const post = articles.find((item) => item.slug === slug);
-  if (!post) {
-    return ready ? <UnavailableContent type="article" /> : <main className="flex-1" aria-busy="true" />;
-  }
-
+export function ArticleDetailContent({ post, articles }: { post: BlogPost; articles: BlogPost[] }) {
   const relatedPosts = getRelatedBlogPosts(articles, post);
 
   return (

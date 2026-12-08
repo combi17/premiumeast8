@@ -1,0 +1,82 @@
+import { z } from "zod";
+import { MAX_PROPERTY_IMAGES, MEDIA_KEY, MEDIA_PREFIX } from "@/lib/media";
+
+const slug = z.string().trim().min(1).max(140).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, digits, and hyphens for the URL slug.");
+const mediaUrl = z.string().refine((url) => url.startsWith(MEDIA_PREFIX) && MEDIA_KEY.test(url.slice(MEDIA_PREFIX.length)), "Use an uploaded image.");
+const country = z.enum(["romania", "uae", "spain"]);
+const shortText = z.string().trim().min(1).max(200);
+const paragraph = z.string().trim().min(1).max(6000);
+const positive = z.number().positive().max(1_000_000_000);
+const roomCount = z.number().int().min(0).max(1000);
+const publication = {
+  id: z.uuid().optional(),
+  slug,
+  published: z.boolean().default(false),
+};
+
+export const propertyInput = z.object({
+  ...publication,
+  referenceCode: z.string().trim().max(70).optional(),
+  title: shortText,
+  country,
+  city: shortText,
+  neighborhood: shortText,
+  transactionType: z.enum(["sale", "rent"]),
+  propertyType: z.enum(["apartment", "villa", "penthouse", "land", "commercial"]),
+  status: z.enum(["available", "exclusive", "reserved"]),
+  priceEur: positive,
+  priceAed: positive.optional(),
+  usableArea: positive,
+  plotArea: positive.optional(),
+  rooms: roomCount,
+  bathrooms: roomCount,
+  floor: shortText.optional(),
+  yearBuilt: z.number().int().min(1).max(9999).optional(),
+  featured: z.boolean(),
+  description: paragraph,
+  fullDescription: z.array(paragraph).min(1).max(40),
+  features: z.array(shortText).max(100),
+  images: z.array(mediaUrl).max(MAX_PROPERTY_IMAGES),
+}).refine((record) => !record.published || record.images.length > 0, {
+  path: ["images"], message: "Upload at least one photo before publishing.",
+});
+
+export const articleInput = z.object({
+  ...publication,
+  title: shortText,
+  excerpt: paragraph,
+  pullQuote: z.string().trim().max(2000),
+  content: z.array(paragraph).min(1).max(60),
+  category: z.enum(["Romania", "Dubai & UAE", "Spain", "Investment Guides"]),
+  relatedCountry: country.optional(),
+  coverImage: z.union([mediaUrl, z.literal("")]),
+  coverAlt: z.string().trim().max(240),
+  readingTimeMinutes: z.number().int().min(1).max(240),
+  author: shortText,
+  publishedAt: z.iso.date(),
+}).refine((record) => !record.published || (record.coverImage && record.coverAlt), {
+  path: ["coverImage"], message: "Upload a cover image and add its description before publishing.",
+});
+
+export const advisorInput = z.object({
+  name: shortText,
+  role: shortText,
+  email: z.union([z.email().max(254), z.literal("")]),
+  phone: z.string().trim().max(40).regex(/^[+0-9() .-]*$/),
+  whatsapp: z.string().trim().regex(/^(\d{7,15})?$/),
+  office: z.string().trim().max(240),
+});
+
+const inquiryFields = {
+  id: z.uuid(),
+  name: shortText,
+  email: z.email().max(254),
+  message: z.string().trim().max(4000),
+  format: z.enum(["virtual", "in-person"]),
+  website: z.string().max(300).optional(),
+};
+
+export const inquiryInput = z.discriminatedUnion("kind", [
+  z.object({ ...inquiryFields, kind: z.literal("consultation"), country, mandate: z.enum(["investor", "individual", "corporate"]) }),
+  z.object({ ...inquiryFields, kind: z.literal("viewing"), propertyId: z.uuid() }),
+]);
