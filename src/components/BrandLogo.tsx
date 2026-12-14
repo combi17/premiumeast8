@@ -27,7 +27,7 @@ export function BrandLogo({
           alt="Premium East8 — Real Estate Since 2004"
           width={433}
           height={382}
-          className="h-28 w-auto object-contain transition-opacity duration-200 group-hover:opacity-85 sm:h-32"
+          className="brand-logo-full h-28 w-auto object-contain transition-opacity duration-200 group-hover:opacity-85 sm:h-32"
         />
       </Link>
     );
@@ -45,7 +45,7 @@ export function BrandLogo({
           alt="Premium East8 emblem"
           width={312}
           height={312}
-          className="h-12 w-12 object-contain transition-opacity duration-200 group-hover:opacity-85"
+          className="brand-logo-emblem h-12 w-12 object-contain transition-opacity duration-200 group-hover:opacity-85"
         />
       </Link>
     );
@@ -63,7 +63,7 @@ export function BrandLogo({
         width={312}
         height={312}
         priority
-        className="h-10 w-10 shrink-0 object-contain transition-transform duration-300 dossier-ease group-hover:scale-[1.03]"
+        className="brand-logo-emblem h-10 w-10 shrink-0 object-contain transition-transform duration-300 dossier-ease group-hover:scale-[1.03]"
       />
       <Image
         src="/images/logo-wordmark.png"
@@ -71,7 +71,7 @@ export function BrandLogo({
         width={634}
         height={276}
         priority
-        className="h-[34px] w-auto object-contain transition-opacity duration-200 group-hover:opacity-85 sm:h-9"
+        className="brand-logo-wordmark h-[34px] w-auto object-contain transition-opacity duration-200 group-hover:opacity-85 sm:h-9"
       />
     </Link>
   );

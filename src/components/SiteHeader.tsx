@@ -5,10 +5,11 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { ChevronDown, Heart, Menu, X, ArrowRight } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
-import { COUNTRIES } from "@/data/content";
-import { SITE_CONFIG } from "@/lib/site-config";
 import { useSavedProperties } from "./SavedPropertiesProvider";
 import { useSlidingIndicator } from "./useSlidingIndicator";
+import { useLocale } from "./PreferencesProvider";
+import { LanguageSwitcher, ThemeSwitcher } from "./PreferencesControls";
+import { getLocalizedCountries, MESSAGES } from "@/lib/i18n";
 
 function DesktopNav({
   pathname,
@@ -17,6 +18,9 @@ function DesktopNav({
   pathname: string;
   typeParam: string | null;
 }) {
+  const locale = useLocale();
+  const t = MESSAGES[locale].nav;
+  const countries = getLocalizedCountries(locale);
   const [destinationsOpen, setDestinationsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -67,7 +71,7 @@ function DesktopNav({
             : null;
 
   const { containerRef, registerItem, rect, animate } =
-    useSlidingIndicator(activeNavKey);
+    useSlidingIndicator(activeNavKey ? `${activeNavKey}:${locale}` : null);
 
   const navLinkClass = (active: boolean) =>
     `relative flex h-20 items-center text-[0.8125rem] font-medium tracking-[0.06em] transition-colors duration-200 ${
@@ -76,20 +80,20 @@ function DesktopNav({
 
   return (
     <nav
-      aria-label="Primary navigation"
+      aria-label={t.primaryNav}
       className="hidden items-center lg:flex"
     >
-      <div ref={containerRef} className="relative flex items-center gap-8">
+      <div ref={containerRef} className="relative flex items-center gap-7 xl:gap-8">
         <div ref={dropdownRef} className="relative flex h-20 items-center">
           <button
-            ref={registerItem("countries")}
+            ref={registerItem(`countries:${locale}`)}
             type="button"
             onClick={() => setDestinationsOpen((prev) => !prev)}
             aria-expanded={destinationsOpen}
             aria-haspopup="menu"
             className={`${navLinkClass(isDestinationsActive)} gap-1.5`}
           >
-            <span>Countries</span>
+            <span>{t.countries}</span>
             <ChevronDown
               className={`h-3.5 w-3.5 text-ink-muted transition-transform duration-200 dossier-ease ${
                 destinationsOpen ? "rotate-180" : ""
@@ -101,9 +105,9 @@ function DesktopNav({
           {destinationsOpen && (
             <div
               role="menu"
-              className="animate-dropdown-in absolute left-0 top-[calc(100%+1px)] w-[360px] rounded-[2px] border border-rule bg-surface p-2 shadow-[0_12px_32px_rgba(20,20,20,0.06)]"
+              className="animate-dropdown-in absolute left-0 top-[calc(100%+1px)] w-[360px] rounded-[2px] border border-rule bg-surface p-2 shadow-[0_12px_32px_rgba(20,20,20,0.08)]"
             >
-              {COUNTRIES.map((country) => (
+              {countries.map((country) => (
                 <Link
                   key={country.code}
                   role="menuitem"
@@ -129,37 +133,37 @@ function DesktopNav({
         </div>
 
         <Link
-          ref={registerItem("properties")}
+          ref={registerItem(`properties:${locale}`)}
           href="/properties"
           onClick={() => window.scrollTo({ top: 0, left: 0, behavior: "instant" })}
           className={navLinkClass(isPropertiesActive)}
         >
-          <span>Properties</span>
+          <span>{t.properties}</span>
         </Link>
 
         <Link
-          ref={registerItem("office")}
+          ref={registerItem(`office:${locale}`)}
           href="/properties?type=commercial&transaction=rent"
           onClick={() => window.scrollTo({ top: 0, left: 0, behavior: "instant" })}
           className={navLinkClass(isOfficeActive)}
         >
-          <span>Office Space</span>
+          <span>{t.officeSpace}</span>
         </Link>
 
         <Link
-          ref={registerItem("insights")}
+          ref={registerItem(`insights:${locale}`)}
           href="/news"
           className={navLinkClass(isInsightsActive)}
         >
-          <span>{SITE_CONFIG.editorialSectionLabel}</span>
+          <span>{t.insights}</span>
         </Link>
 
         <Link
-          ref={registerItem("about")}
+          ref={registerItem(`about:${locale}`)}
           href="/about"
           className={navLinkClass(isAboutActive)}
         >
-          <span>About</span>
+          <span>{t.about}</span>
         </Link>
 
         {/* Single gliding hairline indicator */}
@@ -188,6 +192,9 @@ function DesktopNavWithParams({ pathname }: { pathname: string }) {
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const locale = useLocale();
+  const t = MESSAGES[locale].nav;
+  const countries = getLocalizedCountries(locale);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { savedIds } = useSavedProperties();
 
@@ -215,7 +222,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-rule bg-surface/96 backdrop-blur-sm">
-      <div className="mx-auto flex h-20 max-w-[1360px] items-center justify-between px-5 sm:px-8 lg:px-12">
+      <div className="mx-auto flex h-20 max-w-[1360px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
         <BrandLogo />
 
         <Suspense fallback={<DesktopNav pathname={pathname} typeParam={null} />}>
@@ -223,11 +230,16 @@ export function SiteHeader() {
         </Suspense>
 
         {/* Right utility actions */}
-        <div className="hidden items-center gap-4 lg:flex">
+        <div className="hidden items-center gap-2.5 lg:flex">
+          <div className="flex items-center gap-2 border-r border-rule pr-3">
+            <LanguageSwitcher size="sm" />
+            <ThemeSwitcher size="sm" />
+          </div>
+
           <Link
             href="/properties?saved=1"
-            aria-label={`Saved properties (${savedIds.length})`}
-            className="inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-2 text-xs font-medium text-ink-secondary transition-colors duration-150 hover:bg-canvas hover:text-ink"
+            aria-label={t.savedLabel(savedIds.length)}
+            className="inline-flex h-[34px] items-center gap-1.5 rounded-[2px] px-2.5 text-xs font-medium text-ink-secondary transition-colors duration-150 hover:bg-canvas hover:text-ink"
           >
             <Heart
               className={`h-4 w-4 transition-colors duration-150 ${
@@ -240,45 +252,49 @@ export function SiteHeader() {
 
           <Link
             href="/contact"
-            className={`inline-flex items-center justify-center rounded-[2px] border px-4 py-2 text-xs font-semibold tracking-[0.1em] uppercase transition-colors duration-200 ${
+            className={`inline-flex h-[34px] items-center justify-center rounded-[2px] border px-4 text-xs font-semibold tracking-[0.1em] uppercase transition-colors duration-200 ${
               isContactActive
                 ? "border-accent bg-surface text-accent"
                 : "border-rule-strong bg-surface text-ink hover:border-ink"
             }`}
           >
-            Contact
+            {t.contact}
           </Link>
         </div>
 
-        {/* Mobile menu trigger */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-expanded={mobileOpen}
-          aria-controls="mobile-nav-panel"
-          aria-label={mobileOpen ? "Close menu" : "Open menu"}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-rule-strong bg-surface text-ink transition-colors duration-150 hover:border-ink lg:hidden"
-        >
-          {mobileOpen ? (
-            <X className="h-5 w-5" strokeWidth={1.5} />
-          ) : (
-            <Menu className="h-5 w-5" strokeWidth={1.5} />
-          )}
-        </button>
+        {/* Mobile utility controls + menu trigger */}
+        <div className="flex items-center gap-2 lg:hidden">
+          <LanguageSwitcher size="md" />
+          <ThemeSwitcher size="md" />
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-panel"
+            aria-label={mobileOpen ? t.closeMenu : t.openMenu}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-rule-strong bg-surface text-ink transition-colors duration-150 hover:border-ink"
+          >
+            {mobileOpen ? (
+              <X className="h-5 w-5" strokeWidth={1.5} />
+            ) : (
+              <Menu className="h-5 w-5" strokeWidth={1.5} />
+            )}
+          </button>
+        </div>
       </div>
 
-      {/* Clean pure-white mobile drawer */}
+      {/* Clean mobile drawer */}
       {mobileOpen && (
         <div
           id="mobile-nav-panel"
           className="animate-dropdown-in max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-rule bg-surface px-5 py-6 sm:px-8 lg:hidden"
         >
-          <nav aria-label="Mobile navigation" className="flex flex-col">
+          <nav aria-label={t.mobileNav} className="flex flex-col">
             <p className="pb-2 text-xs font-medium tracking-[0.12em] uppercase text-ink-muted">
-              Select a Country
+              {t.selectCountry}
             </p>
             <div className="mb-4 grid grid-cols-1 divide-y divide-rule border-y border-rule">
-              {COUNTRIES.map((country) => (
+              {countries.map((country) => (
                 <Link
                   key={country.code}
                   href={`/destinations/${country.slug}`}
@@ -298,31 +314,31 @@ export function SiteHeader() {
                 href="/properties"
                 className="py-3 text-sm font-medium text-ink transition-colors hover:text-accent"
               >
-                All Properties
+                {t.allProperties}
               </Link>
               <Link
                 href="/properties?type=commercial&transaction=rent"
                 className="py-3 text-sm font-medium text-ink transition-colors hover:text-accent"
               >
-                Corporate Office Space
+                {t.corporateOfficeSpace}
               </Link>
               <Link
                 href="/news"
                 className="py-3 text-sm font-medium text-ink transition-colors hover:text-accent"
               >
-                {SITE_CONFIG.editorialSectionLabel}
+                {t.insights}
               </Link>
               <Link
                 href="/about"
                 className="py-3 text-sm font-medium text-ink transition-colors hover:text-accent"
               >
-                About
+                {t.about}
               </Link>
               <Link
                 href="/properties?saved=1"
                 className="flex items-center justify-between py-3 text-sm font-medium text-ink transition-colors hover:text-accent"
               >
-                <span>Saved Properties</span>
+                <span>{t.savedProperties}</span>
                 <span className="tabular-dossier text-xs text-ink-muted">
                   {savedIds.length}
                 </span>
@@ -333,7 +349,7 @@ export function SiteHeader() {
               href="/contact"
               className="mt-5 inline-flex items-center justify-center rounded-[2px] bg-accent px-5 py-3 text-xs font-semibold tracking-[0.12em] uppercase text-white transition-colors duration-150 hover:bg-accent-hover"
             >
-              Private Consultation
+              {t.privateConsultation}
             </Link>
           </nav>
         </div>

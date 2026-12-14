@@ -194,7 +194,7 @@ export const COUNTRIES: CountryInfo[] = [
       "Marbella Golden Mile, Benahavís, Madrid Salamanca & Mallorca — year-round Mediterranean living, deep international resale liquidity, and full NIE concierge.",
     fullDescription: [
       "From gated limestone estates overlooking Marbella's Golden Mile and Benahavís to sun-filled corner residences along Madrid's Calle Serrano and quiet coastal retreats in Mallorca, Spain blends enduring lifestyle quality with deep international liquidity.",
-      "Every acquisition or prime long-term lease is coordinated end-to-end with local legal counsel, NIE registration, banking setup, and private in-person or live virtual architectural viewings.",
+      "Every acquisition or prime long-term lease is coordinated end-to-end with local legal counsel, NIE registration, banking setup, and private in-person architectural viewings.",
     ],
     highlights: [
       {
@@ -234,6 +234,10 @@ export interface AdvisorProfile {
   phone: string;
   whatsapp: string;
   office: string;
+  photo: string;
+  bio: string;
+  linkedin: string;
+  facebook: string;
 }
 
 export const DEFAULT_ADVISOR: AdvisorProfile = {
@@ -243,6 +247,10 @@ export const DEFAULT_ADVISOR: AdvisorProfile = {
   phone: "",
   whatsapp: "",
   office: "",
+  photo: "",
+  bio: "",
+  linkedin: "",
+  facebook: "",
 };
 
 export type AdminProperty = Property & { published: boolean };
@@ -300,47 +308,57 @@ export function getEnclaveCounts(
 
 export function formatPriceEur(
   amount: number,
-  transactionType: TransactionType
+  transactionType: TransactionType,
+  locale: "en" | "ro" = "en"
 ): string {
-  const formatted = new Intl.NumberFormat("en-IE", {
+  const formatted = new Intl.NumberFormat(locale === "ro" ? "ro-RO" : "en-IE", {
     style: "currency",
     currency: "EUR",
     maximumFractionDigits: 0,
   }).format(amount);
-  return transactionType === "rent" ? `${formatted} / mo` : formatted;
+  const perMonth = locale === "ro" ? "/ lună" : "/ mo";
+  return transactionType === "rent" ? `${formatted} ${perMonth}` : formatted;
 }
 
 export function formatPriceAed(
   amount: number,
-  transactionType?: TransactionType
+  transactionType?: TransactionType,
+  locale: "en" | "ro" = "en"
 ): string {
-  const base = `AED ${new Intl.NumberFormat("en-US", {
+  const base = `AED ${new Intl.NumberFormat(locale === "ro" ? "ro-RO" : "en-US", {
     maximumFractionDigits: 0,
   }).format(amount)}`;
-  return transactionType === "rent" ? `${base} / mo` : base;
+  const perMonth = locale === "ro" ? "/ lună" : "/ mo";
+  return transactionType === "rent" ? `${base} ${perMonth}` : base;
 }
 
 export function formatPricePerSqm(
   priceEur: number,
   usableArea: number,
-  transactionType: TransactionType
+  transactionType: TransactionType,
+  locale: "en" | "ro" = "en"
 ): string {
   if (!usableArea) return "";
   const perSqm = Math.round(priceEur / usableArea);
-  const formatted = new Intl.NumberFormat("en-IE", {
+  const formatted = new Intl.NumberFormat(locale === "ro" ? "ro-RO" : "en-IE", {
     style: "currency",
     currency: "EUR",
     maximumFractionDigits: 0,
   }).format(perSqm);
+  if (locale === "ro") {
+    return transactionType === "rent"
+      ? `${formatted} / m² / lună`
+      : `${formatted} / m²`;
+  }
   return transactionType === "rent"
     ? `${formatted} / m² / mo`
     : `${formatted} / m²`;
 }
 
-export function formatDate(isoDate: string): string {
+export function formatDate(isoDate: string, locale: "en" | "ro" = "en"): string {
   const date = new Date(isoDate);
   if (Number.isNaN(date.getTime())) return isoDate;
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(locale === "ro" ? "ro-RO" : "en-GB", {
     timeZone: "UTC",
     day: "numeric",
     month: "short",

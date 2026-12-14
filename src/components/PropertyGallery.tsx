@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef } from "react";
 import { ContentImage as Image } from "./ContentImage";
 import { ChevronLeft, ChevronRight, Images, X } from "lucide-react";
+import { useLocale } from "./PreferencesProvider";
+import { MESSAGES } from "@/lib/i18n";
 
 interface PropertyGalleryProps {
   images: string[];
@@ -10,14 +12,13 @@ interface PropertyGalleryProps {
   statusLabel?: string | null;
 }
 
-/**
- * Engel & Völkers-style 1+2 asymmetric photo bento grid with full-screen keyboard lightbox.
- */
 export function PropertyGallery({
   images,
   title,
   statusLabel,
 }: PropertyGalleryProps) {
+  const locale = useLocale();
+  const t = MESSAGES[locale].propertyDetail;
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [lightboxVisible, setLightboxVisible] = useState<boolean>(false);
   const touchStartX = useRef<number | null>(null);
@@ -64,15 +65,16 @@ export function PropertyGallery({
   return (
     <>
       <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
-        {/* Primary large plate (8 cols) */}
         <button
           type="button"
           onClick={() => openLightbox(0)}
-          className={`group relative aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-rule bg-surface-subtle text-left md:aspect-auto md:min-h-[440px] ${secondary.length ? "md:col-span-8" : "md:col-span-12"}`}
+          className={`group relative aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-rule bg-surface-subtle text-left md:aspect-auto md:min-h-[440px] ${
+            secondary.length ? "md:col-span-8" : "md:col-span-12"
+          }`}
         >
           <Image
             src={primary}
-            alt={`${title} — primary view`}
+            alt={title}
             fill
             priority
             sizes="(max-width: 768px) 100vw, 66vw"
@@ -85,7 +87,6 @@ export function PropertyGallery({
           )}
         </button>
 
-        {/* Two stacked secondary plates (4 cols) */}
         {secondary.length > 0 && (
           <div className="grid grid-cols-2 gap-3 md:col-span-4 md:grid-cols-1">
             {secondary.map((src, idx) => {
@@ -100,16 +101,19 @@ export function PropertyGallery({
                 >
                   <Image
                     src={src}
-                    alt={`${title} — interior and perspective ${actualIndex + 1}`}
+                    alt={`${title} — ${actualIndex + 1}`}
                     fill
                     sizes="(max-width: 768px) 50vw, 33vw"
                     className="object-cover transition-transform duration-700 dossier-ease group-hover:scale-[1.02]"
                   />
                   {isLast && (
                     <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-[2px] border border-rule bg-surface/95 px-3 py-1.5 text-xs font-medium text-ink">
-                      <Images className="h-3.5 w-3.5 text-ink-secondary" strokeWidth={1.6} />
+                      <Images
+                        className="h-3.5 w-3.5 text-ink-secondary"
+                        strokeWidth={1.6}
+                      />
                       <span className="tabular-dossier">
-                        All photos ({images.length})
+                        {t.allPhotos(images.length)}
                       </span>
                     </span>
                   )}
@@ -120,12 +124,11 @@ export function PropertyGallery({
         )}
       </div>
 
-      {/* Lightbox Modal (Clean Gallery White frame with smooth fade enter/exit) */}
       {lightboxIndex !== null && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`${title} photo gallery`}
+          aria-label={t.photoGalleryAria(title)}
           className={`fixed inset-0 z-50 flex flex-col bg-surface transition-opacity ${
             lightboxVisible
               ? "opacity-100 duration-200 dossier-ease"
@@ -139,7 +142,7 @@ export function PropertyGallery({
             <button
               type="button"
               onClick={closeLightbox}
-              aria-label="Close photo gallery"
+              aria-label={t.closeGallery}
               className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-rule-strong bg-surface text-ink transition-colors hover:border-ink"
             >
               <X className="h-4 w-4" strokeWidth={1.6} />
@@ -152,7 +155,8 @@ export function PropertyGallery({
             }}
             onTouchEnd={(e) => {
               if (touchStartX.current === null || images.length < 2) return;
-              const deltaX = (e.changedTouches[0]?.clientX ?? 0) - touchStartX.current;
+              const deltaX =
+                (e.changedTouches[0]?.clientX ?? 0) - touchStartX.current;
               touchStartX.current = null;
               if (Math.abs(deltaX) < 40) return;
               setLightboxIndex((prev) =>
@@ -172,7 +176,7 @@ export function PropertyGallery({
                   (lightboxIndex - 1 + images.length) % images.length
                 )
               }
-              aria-label="Previous photo"
+              aria-label={t.prevPhoto}
               className="absolute left-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-rule-strong bg-surface text-ink transition-colors hover:border-ink"
             >
               <ChevronLeft className="h-5 w-5" strokeWidth={1.6} />
@@ -184,7 +188,7 @@ export function PropertyGallery({
             >
               <Image
                 src={images[lightboxIndex]}
-                alt={`${title} — photo ${lightboxIndex + 1}`}
+                alt={`${title} — ${lightboxIndex + 1}`}
                 fill
                 sizes="90vw"
                 className="object-contain"
@@ -196,7 +200,7 @@ export function PropertyGallery({
               onClick={() =>
                 setLightboxIndex((lightboxIndex + 1) % images.length)
               }
-              aria-label="Next photo"
+              aria-label={t.nextPhoto}
               className="absolute right-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-rule-strong bg-surface text-ink transition-colors hover:border-ink"
             >
               <ChevronRight className="h-5 w-5" strokeWidth={1.6} />
@@ -209,7 +213,7 @@ export function PropertyGallery({
                 key={`thumb-${idx}`}
                 type="button"
                 onClick={() => setLightboxIndex(idx)}
-                aria-label={`View photo ${idx + 1}`}
+                aria-label={t.viewPhoto(idx + 1)}
                 className={`relative h-14 w-20 shrink-0 overflow-hidden rounded-[2px] border transition-colors ${
                   idx === lightboxIndex
                     ? "border-accent ring-1 ring-accent"

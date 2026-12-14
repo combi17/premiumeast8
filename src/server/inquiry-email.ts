@@ -27,7 +27,6 @@ export async function notifyAdvisor(inquiry: typeof inquiries.$inferSelect) {
             `Name: ${inquiry.name}`,
             `Email: ${inquiry.email}`,
             `Market: ${inquiry.country}`,
-            `Meeting format: ${inquiry.format}`,
             ...(inquiry.mandate ? [`Mandate: ${inquiry.mandate}`] : []),
             ...(inquiry.propertyReference ? [`Property: ${inquiry.propertyReference}`] : []),
             "",

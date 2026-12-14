@@ -141,6 +141,9 @@ export async function saveAdvisor(input: unknown) {
   if (!form.success) return validationError(form.error);
 
   try {
+    if (form.data.photo && !await knownImages([form.data.photo])) {
+      return { error: "The advisor photo is missing. Upload it again." };
+    }
     const values = { ...form.data, updatedAt: new Date() };
     await db().insert(advisorProfile).values({ id: 1, ...values })
       .onConflictDoUpdate({ target: advisorProfile.id, set: values });

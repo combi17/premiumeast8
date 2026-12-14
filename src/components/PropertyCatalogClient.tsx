@@ -17,20 +17,42 @@ import {
   getEnclaveCounts,
   type Property,
   type PropertyType,
-  type TransactionType,
 } from "@/data/content";
 import { PropertyCard } from "./PropertyCard";
 import { useSavedProperties } from "./SavedPropertiesProvider";
+import { useLocale } from "./PreferencesProvider";
+import {
+  formatResultCount,
+  getLocalizedCountries,
+  getLocalizedCountryByCode,
+  LOCALIZED_PROPERTY_TYPES,
+  MESSAGES,
+} from "@/lib/i18n";
 
 type SortOption = "newest" | "price-asc" | "price-desc" | "area-desc";
 const filterKeys = [
-  "country", "transaction", "type", "area", "q", "saved",
-  "minPrice", "maxPrice", "minArea", "minRooms", "minBathrooms", "exclusive",
+  "country",
+  "transaction",
+  "type",
+  "area",
+  "q",
+  "saved",
+  "minPrice",
+  "maxPrice",
+  "minArea",
+  "minRooms",
+  "minBathrooms",
+  "exclusive",
 ] as const;
 type CatalogParam = (typeof filterKeys)[number] | "sort" | "view";
 
 export function PropertyCatalogClient({ properties }: { properties: Property[] }) {
   const searchParams = useSearchParams();
+  const locale = useLocale();
+  const t = MESSAGES[locale].catalog;
+  const typeLabels = LOCALIZED_PROPERTY_TYPES[locale];
+  const countries = getLocalizedCountries(locale);
+
   const [filterParams, setFilterParams] = useOptimistic(searchParams.toString());
   const params = new URLSearchParams(filterParams);
   const { savedIds: storedIds } = useSavedProperties();
@@ -108,7 +130,6 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
     };
   }, [drawerMounted]);
 
-  // Base scope for enclave drill-down links (matches country + transaction + type)
   const scopeProperties = useMemo(() => {
     return properties.filter((item) => {
       if (country !== "all" && item.country !== country) return false;
@@ -126,7 +147,6 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
     [scopeProperties]
   );
 
-  // Full filtered + sorted listing set
   const filteredProperties = useMemo(() => {
     const q = query.trim().toLowerCase();
     const minP = minPrice ? Number(minPrice) : null;
@@ -136,7 +156,8 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
     const list = scopeProperties.filter((item) => {
       if (selectedArea && item.neighborhood !== selectedArea) return false;
       if (q) {
-        const haystack = `${item.title} ${item.city} ${item.neighborhood} ${item.referenceCode}`.toLowerCase();
+        const haystack =
+          `${item.title} ${item.city} ${item.neighborhood} ${item.referenceCode}`.toLowerCase();
         if (!haystack.includes(q)) return false;
       }
       if (minP !== null && Number.isFinite(minP) && item.priceEur < minP)
@@ -204,35 +225,32 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
   }
 
   function handlePropertyTypeChange(next: string) {
-    updateFilters({ type: next === "all" ? "" : next, ...(next === "commercial" ? { transaction: "rent" } : {}) });
+    updateFilters({
+      type: next === "all" ? "" : next,
+      ...(next === "commercial" ? { transaction: "rent" } : {}),
+    });
   }
 
   const activeCountryName =
-    country === "all"
-      ? null
-      : COUNTRIES.find((c) => c.code === country)?.name ?? null;
+    country === "all" ? null : getLocalizedCountryByCode(country, locale).name;
 
   const resultsHeading = savedOnly
-    ? `Saved properties`
+    ? t.savedHeading
     : propertyType === "commercial"
-      ? `Corporate office space${activeCountryName ? ` in ${activeCountryName}` : ""}`
+      ? t.officeHeading(activeCountryName)
       : transaction === "rent"
-        ? `Properties for rent${activeCountryName ? ` in ${activeCountryName}` : ""}`
+        ? t.rentHeading(activeCountryName)
         : transaction === "sale"
-          ? `Properties for sale${activeCountryName ? ` in ${activeCountryName}` : ""}`
+          ? t.saleHeading(activeCountryName)
           : activeCountryName
-            ? `Properties in ${activeCountryName}`
-            : `International portfolio`;
+            ? t.countryHeading(activeCountryName)
+            : t.defaultHeading;
 
   return (
     <main className="flex-1 bg-surface">
-      {/* =================================================================
-          1. STICKY PURE-WHITE FILTER TOOLBAR (ENGEL & VÖLKERS PATTERN)
-      ================================================================== */}
       <div className="z-30 border-b border-rule bg-surface lg:sticky lg:top-20">
         <div className="mx-auto max-w-[1360px] px-5 py-3.5 sm:px-8 lg:px-12">
           <div className="grid grid-cols-2 items-center gap-2.5 lg:flex lg:flex-wrap">
-            {/* Location / keyword search input */}
             <div className="relative col-span-2 lg:order-3 lg:min-w-[200px] lg:flex-1">
               <Search
                 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
@@ -242,64 +260,65 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
                 type="search"
                 value={query}
                 onChange={(e) => updateFilters({ q: e.target.value }, true)}
-                placeholder="City, enclave, or reference ID"
-                aria-label="Search by city, enclave, or reference"
+                placeholder={t.searchPlaceholder}
+                aria-label={t.searchAria}
                 className="h-11 w-full rounded-[2px] border border-rule-strong bg-surface pl-9 pr-3 text-base text-ink placeholder:text-ink-muted transition-colors hover:border-ink focus:border-accent focus:outline-none sm:text-sm lg:h-10"
               />
             </div>
 
-            {/* Country select */}
             <select
-              aria-label="Filter by country"
+              aria-label={t.filterByCountry}
               value={country}
-              onChange={(e) =>
-                handleCountryChange(e.target.value)
-              }
+              onChange={(e) => handleCountryChange(e.target.value)}
               className="h-11 w-full rounded-[2px] border border-rule-strong bg-surface px-3 text-base text-ink transition-colors hover:border-ink focus:border-accent focus:outline-none sm:text-sm lg:order-1 lg:h-10 lg:w-auto"
             >
-              <option value="all">All Countries</option>
-              <option value="romania">Romania</option>
-              <option value="uae">UAE — Dubai</option>
-              <option value="spain">Spain</option>
+              <option value="all">{t.allCountries}</option>
+              {countries.map((item) => (
+                <option key={item.code} value={item.code}>
+                  {item.name}
+                </option>
+              ))}
             </select>
 
-            {/* Transaction select */}
             <select
-              aria-label="Filter by mandate"
+              aria-label={t.filterByMandate}
               value={transaction}
               onChange={(e) =>
-                updateFilters({ transaction: e.target.value === "all" ? "" : e.target.value })
+                updateFilters({
+                  transaction: e.target.value === "all" ? "" : e.target.value,
+                })
               }
               className="h-11 w-full rounded-[2px] border border-rule-strong bg-surface px-3 text-base text-ink transition-colors hover:border-ink focus:border-accent focus:outline-none sm:text-sm lg:order-2 lg:h-10 lg:w-auto"
             >
-              <option value="all">Buy &amp; Rent</option>
-              <option value="sale">Buy</option>
-              <option value="rent">Rent</option>
+              <option value="all">{t.buyAndRent}</option>
+              <option value="sale">{t.buy}</option>
+              <option value="rent">{t.rent}</option>
             </select>
 
-            {/* Property type select */}
             <select
-              aria-label="Filter by property type"
+              aria-label={t.filterByType}
               value={propertyType}
               onChange={(e) => handlePropertyTypeChange(e.target.value)}
               className="col-span-2 h-11 w-full rounded-[2px] border border-rule-strong bg-surface px-3 text-base text-ink transition-colors hover:border-ink focus:border-accent focus:outline-none sm:text-sm lg:order-4 lg:h-10 lg:w-auto"
             >
-              <option value="all">All property types</option>
-              <option value="villa">Villa</option>
-              <option value="penthouse">Penthouse</option>
-              <option value="apartment">Residence</option>
-              <option value="commercial">Office Space</option>
-              <option value="land">{PROPERTY_TYPE_LABELS.land}</option>
+              <option value="all">{t.allTypesSelect}</option>
+              <option value="villa">{typeLabels.villa}</option>
+              <option value="penthouse">{typeLabels.penthouse}</option>
+              <option value="apartment">{typeLabels.apartment}</option>
+              <option value="commercial">{typeLabels.commercial}</option>
+              <option value="land">{typeLabels.land}</option>
             </select>
 
-            {/* Slide-over Filters drawer trigger (clean white outlined button) */}
             <button
               type="button"
               onClick={openDrawer}
               className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[2px] border border-rule-strong bg-surface px-3.5 text-sm font-medium text-ink transition-colors hover:border-ink lg:order-5 lg:h-10 lg:w-auto"
             >
-              <SlidersHorizontal className="h-4 w-4 text-ink-secondary" strokeWidth={1.6} />
-              <span>Filters</span>
+              <SlidersHorizontal
+                className="h-4 w-4 text-ink-secondary"
+                strokeWidth={1.6}
+              />
+              <span>{t.filters}</span>
               {advancedFilterCount > 0 && (
                 <span className="tabular-dossier inline-flex h-5 min-w-5 items-center justify-center rounded-[2px] bg-accent px-1.5 text-[0.68rem] font-semibold text-white">
                   {advancedFilterCount}
@@ -307,7 +326,6 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
               )}
             </button>
 
-            {/* Saved toggle */}
             <button
               type="button"
               onClick={() => updateFilters({ saved: savedOnly ? "" : "1" })}
@@ -324,24 +342,20 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
                 }`}
                 strokeWidth={1.6}
               />
-              <span>Saved</span>
+              <span>{t.saved}</span>
               <span className="tabular-dossier text-xs">({savedIds.length})</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* =================================================================
-          2. RESULTS HEADER, ENCLAVE DRILL-DOWNS & SORT / VIEW BAR
-      ================================================================== */}
       <section className="mx-auto max-w-[1360px] px-5 pb-20 pt-8 sm:px-8 lg:px-12">
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-baseline justify-between gap-4">
             <h1 className="font-serif text-3xl font-normal tracking-[-0.02em] text-ink sm:text-4xl">
               {resultsHeading}
               <span className="tabular-dossier ml-3 font-sans text-base font-normal text-ink-muted">
-                — {filteredProperties.length}{" "}
-                {filteredProperties.length === 1 ? "result" : "results"}
+                — {formatResultCount(filteredProperties.length, locale)}
               </span>
             </h1>
 
@@ -351,12 +365,11 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
                 onClick={resetAllFilters}
                 className="text-xs font-semibold tracking-[0.1em] uppercase text-ink-secondary underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
               >
-                Reset all filters
+                {t.resetAllFilters}
               </button>
             )}
           </div>
 
-          {/* Active enclave chip if selected enclave isn't in current drill-down list */}
           {selectedArea && (
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
               <button
@@ -364,16 +377,15 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
                 onClick={() => updateFilters({ area: "" })}
                 className="inline-flex items-center gap-1.5 rounded-[2px] border border-rule-strong bg-canvas px-2.5 py-1 text-ink transition-colors hover:border-ink"
               >
-                <span>Enclave: {selectedArea}</span>
+                <span>{t.enclaveChip(selectedArea)}</span>
                 <X className="h-3 w-3 text-ink-muted" strokeWidth={1.75} />
               </button>
             </div>
           )}
 
-          {/* Engel & Völkers underlined neighborhood drill-down links */}
           {enclaveCounts.length > 0 && (
             <div
-              aria-label="Filter by enclave"
+              aria-label={t.filterByEnclave}
               className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm"
             >
               {enclaveCounts.map((enclave) => {
@@ -383,7 +395,9 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
                     key={enclave.name}
                     type="button"
                     onClick={() =>
-                      updateFilters({ area: selectedArea === enclave.name ? "" : enclave.name })
+                      updateFilters({
+                        area: selectedArea === enclave.name ? "" : enclave.name,
+                      })
                     }
                     className={`tabular-dossier underline underline-offset-4 transition-colors ${
                       active
@@ -399,28 +413,31 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
           )}
         </div>
 
-        {/* Sort left + Grid/List toggle right */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-y border-rule py-3.5">
           <div className="flex items-center gap-2.5 text-sm">
             <label htmlFor="sort-select" className="text-xs text-ink-muted">
-              Sort by
+              {t.sortBy}
             </label>
             <select
               id="sort-select"
               value={sortBy}
-              onChange={(e) => updateFilters({ sort: e.target.value === "newest" ? "" : e.target.value })}
-              className="bg-transparent text-base font-medium text-ink focus:outline-none sm:text-sm"
+              onChange={(e) =>
+                updateFilters({
+                  sort: e.target.value === "newest" ? "" : e.target.value,
+                })
+              }
+              className="bg-surface text-base font-medium text-ink focus:outline-none sm:text-sm"
             >
-              <option value="newest">Newest first</option>
-              <option value="price-asc">Price ascending</option>
-              <option value="price-desc">Price descending</option>
-              <option value="area-desc">Living area descending</option>
+              <option value="newest">{t.sortNewest}</option>
+              <option value="price-asc">{t.sortPriceAsc}</option>
+              <option value="price-desc">{t.sortPriceDesc}</option>
+              <option value="area-desc">{t.sortAreaDesc}</option>
             </select>
           </div>
 
           <div
             role="group"
-            aria-label="Layout view"
+            aria-label={t.layoutView}
             className="inline-flex items-center rounded-[2px] border border-rule bg-canvas p-0.5"
           >
             <button
@@ -434,7 +451,7 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" strokeWidth={1.6} />
-              Grid
+              {t.grid}
             </button>
             <button
               type="button"
@@ -447,14 +464,11 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
               }`}
             >
               <List className="h-3.5 w-3.5" strokeWidth={1.6} />
-              List
+              {t.list}
             </button>
           </div>
         </div>
 
-        {/* =================================================================
-            3. PROPERTY RESULTS GRID / LIST OR EMPTY STATE
-        ================================================================== */}
         <div
           key={`${country}-${transaction}-${propertyType}-${selectedArea}-${savedOnly}-${sortBy}-${viewMode}`}
           className="animate-content-swap"
@@ -462,14 +476,10 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
           {filteredProperties.length === 0 ? (
             <div className="mt-10 rounded-[2px] border border-rule bg-canvas p-10 text-center sm:p-14">
               <h2 className="font-serif text-2xl font-normal text-ink">
-                {savedOnly
-                  ? "No saved properties yet"
-                  : "No public listings match these exact criteria"}
+                {savedOnly ? t.emptySavedTitle : t.emptyFilteredTitle}
               </h2>
               <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-ink-muted">
-                {savedOnly
-                  ? "Select the heart icon on any residence or corporate office suite to shortlist it for comparison."
-                  : "Adjust your filters or speak directly with our regional desks—additional off-market residences and office floors are available on private request."}
+                {savedOnly ? t.emptySavedBody : t.emptyFilteredBody}
               </p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                 <button
@@ -477,13 +487,13 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
                   onClick={resetAllFilters}
                   className="rounded-[2px] border border-rule-strong bg-surface px-5 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:border-ink"
                 >
-                  Show All Properties
+                  {t.showAllProperties}
                 </button>
                 <Link
                   href="/contact"
                   className="rounded-[2px] bg-accent px-5 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-white transition-colors hover:bg-accent-hover"
                 >
-                  Request Private Sourcing
+                  {t.requestPrivateSourcing}
                 </Link>
               </div>
             </div>
@@ -503,9 +513,6 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
         </div>
       </section>
 
-      {/* =================================================================
-          4. SLIDE-OVER FILTERS DRAWER (ENGEL & VÖLKERS STYLE, GALLERY WHITE)
-      ================================================================== */}
       {drawerMounted && (
         <div
           role="dialog"
@@ -530,12 +537,12 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
                 id="filters-drawer-title"
                 className="font-serif text-2xl font-normal text-ink"
               >
-                Filters
+                {t.filters}
               </h2>
               <button
                 type="button"
                 onClick={closeDrawer}
-                aria-label="Close filters"
+                aria-label={t.closeFilters}
                 className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-rule text-ink-secondary transition-colors hover:border-ink hover:text-ink"
               >
                 <X className="h-4 w-4" strokeWidth={1.6} />
@@ -543,23 +550,26 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
             </div>
 
             <div className="flex-1 space-y-7 overflow-y-auto px-6 py-6">
-              {/* Mandate */}
               <div>
                 <p className="text-xs font-semibold tracking-[0.12em] uppercase text-ink">
-                  Mandate
+                  {t.mandate}
                 </p>
                 <div className="mt-3 grid grid-cols-3 gap-2">
                   {(
                     [
-                      { id: "all", label: "All" },
-                      { id: "sale", label: "Buy" },
-                      { id: "rent", label: "Rent" },
+                      { id: "all", label: t.all },
+                      { id: "sale", label: t.buy },
+                      { id: "rent", label: t.rent },
                     ] as const
                   ).map((opt) => (
                     <button
                       key={opt.id}
                       type="button"
-                      onClick={() => updateFilters({ transaction: opt.id === "all" ? "" : opt.id })}
+                      onClick={() =>
+                        updateFilters({
+                          transaction: opt.id === "all" ? "" : opt.id,
+                        })
+                      }
                       className={`rounded-[2px] border py-2 text-xs font-medium transition-colors ${
                         transaction === opt.id
                           ? "border-accent bg-accent-soft text-accent"
@@ -572,23 +582,19 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
                 </div>
               </div>
 
-              {/* Property Type */}
               <div>
                 <p className="text-xs font-semibold tracking-[0.12em] uppercase text-ink">
-                  Property Type
+                  {t.propertyType}
                 </p>
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   {(
                     [
-                      { id: "all", label: "All Types" },
-                      { id: "villa", label: PROPERTY_TYPE_LABELS.villa },
-                      { id: "penthouse", label: PROPERTY_TYPE_LABELS.penthouse },
-                      { id: "apartment", label: PROPERTY_TYPE_LABELS.apartment },
-                      { id: "land", label: PROPERTY_TYPE_LABELS.land },
-                      {
-                        id: "commercial",
-                        label: PROPERTY_TYPE_LABELS.commercial,
-                      },
+                      { id: "all", label: t.allTypes },
+                      { id: "villa", label: typeLabels.villa },
+                      { id: "penthouse", label: typeLabels.penthouse },
+                      { id: "apartment", label: typeLabels.apartment },
+                      { id: "land", label: typeLabels.land },
+                      { id: "commercial", label: typeLabels.commercial },
                     ] as const
                   ).map((opt) => (
                     <button
@@ -607,10 +613,9 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
                 </div>
               </div>
 
-              {/* Price Range (EUR) */}
               <div>
                 <p className="text-xs font-semibold tracking-[0.12em] uppercase text-ink">
-                  Price Range (EUR)
+                  {t.priceRangeEur}
                 </p>
                 <div className="mt-3 grid grid-cols-2 gap-3">
                   <div>
@@ -618,7 +623,7 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
                       htmlFor="min-price"
                       className="block text-xs text-ink-muted"
                     >
-                      Minimum €
+                      {t.minEur}
                     </label>
                     <input
                       id="min-price"
@@ -626,8 +631,10 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
                       min={0}
                       step={50000}
                       value={minPrice}
-                      onChange={(e) => updateFilters({ minPrice: e.target.value }, true)}
-                      placeholder="No min"
+                      onChange={(e) =>
+                        updateFilters({ minPrice: e.target.value }, true)
+                      }
+                      placeholder={t.noMin}
                       className="tabular-dossier mt-1.5 w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
                     />
                   </div>
@@ -636,7 +643,7 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
                       htmlFor="max-price"
                       className="block text-xs text-ink-muted"
                     >
-                      Maximum €
+                      {t.maxEur}
                     </label>
                     <input
                       id="max-price"
@@ -644,21 +651,22 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
                       min={0}
                       step={50000}
                       value={maxPrice}
-                      onChange={(e) => updateFilters({ maxPrice: e.target.value }, true)}
-                      placeholder="No max"
+                      onChange={(e) =>
+                        updateFilters({ maxPrice: e.target.value }, true)
+                      }
+                      placeholder={t.noMax}
                       className="tabular-dossier mt-1.5 w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
                     />
                   </div>
                 </div>
               </div>
 
-              {/* Living Area */}
               <div>
                 <label
                   htmlFor="min-area"
                   className="block text-xs font-semibold tracking-[0.12em] uppercase text-ink"
                 >
-                  Minimum Living Area (m²)
+                  {t.minLivingArea}
                 </label>
                 <input
                   id="min-area"
@@ -666,88 +674,89 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
                   min={0}
                   step={50}
                   value={minArea}
-                  onChange={(e) => updateFilters({ minArea: e.target.value }, true)}
-                  placeholder="e.g. 300"
+                  onChange={(e) =>
+                    updateFilters({ minArea: e.target.value }, true)
+                  }
+                  placeholder={t.areaPlaceholder}
                   className="tabular-dossier mt-2 w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
                 />
               </div>
 
-              {/* Rooms segmented buttons */}
               <div>
                 <p className="text-xs font-semibold tracking-[0.12em] uppercase text-ink">
-                  Rooms / Suites
+                  {t.roomsSuites}
                 </p>
                 <div className="mt-3 grid grid-cols-5 gap-2">
                   {[0, 3, 4, 5, 6].map((n) => (
                     <button
                       key={n}
                       type="button"
-                      onClick={() => updateFilters({ minRooms: n ? String(n) : "" })}
+                      onClick={() =>
+                        updateFilters({ minRooms: n ? String(n) : "" })
+                      }
                       className={`tabular-dossier rounded-[2px] border py-2 text-xs font-medium transition-colors ${
                         minRooms === n
                           ? "border-accent bg-accent-soft text-accent"
                           : "border-rule-strong bg-surface text-ink hover:border-ink"
                       }`}
                     >
-                      {n === 0 ? "Any" : `${n}+`}
+                      {n === 0 ? t.any : `${n}+`}
                     </button>
                   ))}
                 </div>
               </div>
 
-              {/* Bathrooms segmented buttons */}
               <div>
                 <p className="text-xs font-semibold tracking-[0.12em] uppercase text-ink">
-                  Bathrooms
+                  {t.bathrooms}
                 </p>
                 <div className="mt-3 grid grid-cols-5 gap-2">
                   {[0, 3, 4, 5, 6].map((n) => (
                     <button
                       key={n}
                       type="button"
-                      onClick={() => updateFilters({ minBathrooms: n ? String(n) : "" })}
+                      onClick={() =>
+                        updateFilters({ minBathrooms: n ? String(n) : "" })
+                      }
                       className={`tabular-dossier rounded-[2px] border py-2 text-xs font-medium transition-colors ${
                         minBathrooms === n
                           ? "border-accent bg-accent-soft text-accent"
                           : "border-rule-strong bg-surface text-ink hover:border-ink"
                       }`}
                     >
-                      {n === 0 ? "Any" : `${n}+`}
+                      {n === 0 ? t.any : `${n}+`}
                     </button>
                   ))}
                 </div>
               </div>
 
-              {/* Exclusivity toggle */}
               <label className="flex cursor-pointer items-center gap-3 border-t border-rule pt-5">
                 <input
                   type="checkbox"
                   checked={exclusiveOnly}
-                  onChange={(e) => updateFilters({ exclusive: e.target.checked ? "1" : "" })}
+                  onChange={(e) =>
+                    updateFilters({ exclusive: e.target.checked ? "1" : "" })
+                  }
                   className="h-4 w-4 rounded-[2px] border-rule-strong accent-accent"
                 />
-                <span className="text-sm text-ink">
-                  Show Exclusive off-market listings only
-                </span>
+                <span className="text-sm text-ink">{t.exclusiveOnly}</span>
               </label>
             </div>
 
-            {/* Sticky Drawer Footer — ONE turquoise primary Apply button */}
             <div className="flex items-center justify-between gap-4 border-t border-rule bg-canvas px-6 py-4">
               <button
                 type="button"
                 onClick={resetAllFilters}
                 className="text-xs font-semibold tracking-[0.1em] uppercase text-ink-secondary hover:text-ink hover:underline"
               >
-                Reset
+                {t.reset}
               </button>
               <button
                 type="button"
                 onClick={closeDrawer}
                 className="inline-flex items-center justify-center rounded-[2px] bg-accent px-5 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-white transition-colors hover:bg-accent-hover"
               >
-                Show {filteredProperties.length}{" "}
-                {filteredProperties.length === 1 ? "property" : "properties"}
+                {t.showCount(filteredProperties.length)}
               </button>
             </div>
           </div>

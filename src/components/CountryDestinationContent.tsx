@@ -1,8 +1,9 @@
+"use client";
+
 import { ContentImage as Image } from "./ContentImage";
 import Link from "next/link";
 import { ArrowRight, Mail, MapPin, Phone } from "lucide-react";
 import {
-  COUNTRIES,
   type CountryInfo,
   type AdvisorProfile,
   type BlogPost,
@@ -12,54 +13,73 @@ import {
 import { CountrySearchBar } from "@/components/CountrySearchBar";
 import { PropertyCard } from "@/components/PropertyCard";
 import { InsightsSpread } from "@/components/InsightsSpread";
+import { useLocale } from "@/components/PreferencesProvider";
+import {
+  getLocalizedCountries,
+  getLocalizedCountry,
+  MESSAGES,
+} from "@/lib/i18n";
 
-export function CountryDestinationContent({ country, advisor, properties, articles }: {
+export function CountryDestinationContent({
+  country: baseCountry,
+  advisor,
+  properties,
+  articles,
+}: {
   country: CountryInfo;
   advisor: AdvisorProfile;
   properties: Property[];
   articles: BlogPost[];
 }) {
-  const countryProperties = properties.filter((property) => property.country === country.code);
+  const locale = useLocale();
+  const t = MESSAGES[locale].countryPage;
+  const country = getLocalizedCountry(baseCountry, locale);
+  const otherCountries = getLocalizedCountries(locale).filter(
+    (c) => c.code !== country.code
+  );
+
+  const countryProperties = properties.filter(
+    (property) => property.country === country.code
+  );
   const enclaveCounts = getEnclaveCounts(countryProperties);
   const featuredProperties = countryProperties
     .toSorted((a, b) => Number(b.featured) - Number(a.featured))
     .slice(0, 3);
-  const otherCountries = COUNTRIES.filter((c) => c.code !== country.code);
 
-  // Build quick-action cards with verified country/property thumbnails
   const saleSample =
     countryProperties.find((p) => p.transactionType === "sale") ??
     countryProperties[0];
   const rentSample =
     countryProperties.find(
       (p) => p.transactionType === "rent" && p.propertyType !== "commercial"
-    ) ?? countryProperties[1] ?? countryProperties[0];
+    ) ??
+    countryProperties[1] ??
+    countryProperties[0];
   const officeSample =
     countryProperties.find((p) => p.propertyType === "commercial") ??
     countryProperties[0];
 
   const quickActions = [
     {
-      title: `Buy in ${country.shortLabel}`,
-      subtitle: "Villas, penthouses & residences",
+      title: t.buyIn(country.shortLabel),
+      subtitle: t.buySubtitle,
       image: saleSample?.images[0] ?? country.heroImage,
       href: `/properties?country=${country.code}&transaction=sale`,
     },
     {
-      title: `Prime Rentals`,
-      subtitle: "Turnkey residential leases",
+      title: t.primeRentals,
+      subtitle: t.rentSubtitle,
       image: rentSample?.images[0] ?? country.heroImage,
       href: `/properties?country=${country.code}&transaction=rent`,
     },
     {
-      title: `Corporate Office Space`,
-      subtitle: "Grade-A executive floors for rent",
+      title: t.corporateOfficeSpace,
+      subtitle: t.officeSubtitle,
       image: officeSample?.images[0] ?? country.heroImage,
       href: `/properties?country=${country.code}&type=commercial&transaction=rent`,
     },
   ];
 
-  // Prioritize country-related editorial briefings
   const countryPosts = articles.filter(
     (p) => p.relatedCountry === country.code
   );
@@ -70,24 +90,22 @@ export function CountryDestinationContent({ country, advisor, properties, articl
 
   return (
     <main className="flex-1 bg-surface">
-      {/* =================================================================
-          1. COUNTRY HEADER + TABBED SEARCH (ENGEL & VÖLKERS COUNTRY HOME)
-      ================================================================== */}
       <section className="bg-surface pb-12 pt-8 sm:pb-16 sm:pt-10">
         <div className="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12">
-          {/* Quiet breadcrumb */}
           <nav
             aria-label="Breadcrumb"
             className="flex items-center gap-2 text-xs text-ink-muted"
           >
-            <Link href="/" className="transition-colors hover:text-ink hover:underline">
-              Countries
+            <Link
+              href="/"
+              className="transition-colors hover:text-ink hover:underline"
+            >
+              {t.breadcrumbCountries}
             </Link>
             <span aria-hidden="true">/</span>
             <span className="text-ink-secondary">{country.name}</span>
           </nav>
 
-          {/* Split Title Left + Tabbed Search Right */}
           <div className="mt-6 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
             <div className="max-w-xl">
               <h1 className="font-serif text-4xl font-normal leading-[1.08] tracking-[-0.02em] text-ink sm:text-5xl">
@@ -104,7 +122,6 @@ export function CountryDestinationContent({ country, advisor, properties, articl
             />
           </div>
 
-          {/* Full-width Architectural Plate */}
           <div className="relative mt-8 aspect-[16/9] w-full overflow-hidden rounded-[2px] border border-rule bg-surface-subtle sm:aspect-[21/9]">
             <Image
               src={country.heroImage}
@@ -116,11 +133,10 @@ export function CountryDestinationContent({ country, advisor, properties, articl
             />
           </div>
 
-          {/* 3 Clean White Quick-Action Strips (E&V thumbnail + arrow pattern) */}
           <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
             {quickActions.map((action) => (
               <Link
-                key={action.title}
+                key={action.href}
                 href={action.href}
                 className="group flex items-center justify-between gap-4 rounded-[2px] border border-rule bg-surface p-3.5 transition-colors hover:border-rule-strong hover:bg-canvas"
               >
@@ -151,16 +167,12 @@ export function CountryDestinationContent({ country, advisor, properties, articl
         </div>
       </section>
 
-      {/* =================================================================
-          2. MARKET FUNDAMENTALS & ENCLAVE DRILL-DOWNS (ASYMMETRIC 7/5)
-      ================================================================== */}
       <section className="border-t border-rule bg-canvas py-16 sm:py-20">
         <div className="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12">
           <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
-            {/* Left narrative + clickable E&V enclave drill-downs */}
             <div className="lg:col-span-7">
               <h2 className="font-serif text-3xl font-normal leading-[1.12] tracking-[-0.02em] text-ink sm:text-4xl">
-                Market overview &amp; prime enclaves
+                {t.marketOverviewHeading}
               </h2>
 
               <div className="mt-5 max-w-[65ch] space-y-4 text-sm leading-relaxed text-ink-secondary sm:text-[0.96rem]">
@@ -169,30 +181,31 @@ export function CountryDestinationContent({ country, advisor, properties, articl
                 ))}
               </div>
 
-              <div className="mt-8 border-t border-rule pt-6">
-                <h3 className="text-xs font-semibold tracking-[0.12em] uppercase text-ink">
-                  Explore by Enclave
-                </h3>
-                <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2.5">
-                  {enclaveCounts.map((enclave) => (
-                    <Link
-                      key={enclave.name}
-                      href={`/properties?country=${country.code}&area=${encodeURIComponent(
-                        enclave.name
-                      )}`}
-                      className="tabular-dossier text-sm text-ink underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
-                    >
-                      {enclave.name} ({enclave.count})
-                    </Link>
-                  ))}
+              {enclaveCounts.length > 0 && (
+                <div className="mt-8 border-t border-rule pt-6">
+                  <h3 className="text-xs font-semibold tracking-[0.12em] uppercase text-ink">
+                    {t.exploreByEnclave}
+                  </h3>
+                  <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2.5">
+                    {enclaveCounts.map((enclave) => (
+                      <Link
+                        key={enclave.name}
+                        href={`/properties?country=${country.code}&area=${encodeURIComponent(
+                          enclave.name
+                        )}`}
+                        className="tabular-dossier text-sm text-ink underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+                      >
+                        {enclave.name} ({enclave.count})
+                      </Link>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
 
-            {/* Right hairline-ruled fundamentals ledger */}
             <div className="border-t border-rule pt-8 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-12 lg:pt-0">
               <h3 className="text-xs font-semibold tracking-[0.12em] uppercase text-ink">
-                Key Market Fundamentals
+                {t.keyFundamentals}
               </h3>
               <dl className="mt-4 divide-y divide-rule border-y border-rule">
                 {country.highlights.map((item) => (
@@ -217,19 +230,18 @@ export function CountryDestinationContent({ country, advisor, properties, articl
         </div>
       </section>
 
-      {/* =================================================================
-          3. FEATURED PROPERTIES IN COUNTRY
-      ================================================================== */}
       <section className="border-t border-rule bg-surface py-16 sm:py-20">
         <div className="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12">
           <div className="flex flex-col justify-between gap-6 border-b border-rule pb-8 sm:flex-row sm:items-end">
             <div>
               <h2 className="font-serif text-3xl font-normal leading-[1.12] tracking-[-0.02em] text-ink sm:text-4xl">
-                Curated portfolio in {country.shortLabel}
+                {t.curatedPortfolio(country.shortLabel)}
               </h2>
               <p className="mt-2.5 text-sm text-ink-muted">
-                Showing {featuredProperties.length} of {countryProperties.length}{" "}
-                vetted residential and corporate listings.
+                {t.showingCount(
+                  featuredProperties.length,
+                  countryProperties.length
+                )}
               </p>
             </div>
 
@@ -237,7 +249,7 @@ export function CountryDestinationContent({ country, advisor, properties, articl
               href={`/properties?country=${country.code}`}
               className="inline-flex w-fit items-center gap-2 rounded-[2px] border border-rule-strong bg-surface px-4 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:border-ink"
             >
-              View all {countryProperties.length} properties
+              {t.viewAllCount(countryProperties.length)}
               <ArrowRight className="h-3.5 w-3.5 text-accent" strokeWidth={1.75} />
             </Link>
           </div>
@@ -250,76 +262,90 @@ export function CountryDestinationContent({ country, advisor, properties, articl
             </div>
           ) : (
             <p className="mt-10 rounded-[2px] border border-rule bg-canvas px-6 py-12 text-center text-sm text-ink-muted">
-              No active listings are currently published in {country.shortLabel}.
+              {t.emptyListings(country.shortLabel)}
             </p>
           )}
         </div>
       </section>
 
-      {/* =================================================================
-          4. REGIONAL INSIGHTS SPREAD
-      ================================================================== */}
       {orderedPosts[0] && (
         <InsightsSpread
           leadPost={orderedPosts[0]}
           companionPosts={orderedPosts.slice(1, 3)}
-          heading={`${country.shortLabel} & Cross-Border Insights`}
-          description="Market research, acquisition frameworks, and corporate leasing notes relevant to this corridor."
+          heading={t.regionalInsightsHeading(country.shortLabel)}
+          description={t.regionalInsightsDescription}
           surface="canvas"
         />
       )}
 
-      {/* =================================================================
-          5. LOCAL ADVISORY DESK + SWITCH CORRIDOR (QUIET STONE SURFACE)
-      ================================================================== */}
       <section className="border-t border-rule bg-surface py-16 sm:py-20">
         <div className="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12">
           <div className="grid gap-10 rounded-[2px] border border-rule bg-surface-tint p-8 sm:p-10 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7">
               <h2 className="font-serif text-2xl font-normal text-ink sm:text-3xl">
-                Speak with Elena Miu
+                {t.speakWith(advisor.name)}
               </h2>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-secondary">
-                Arrange a confidential consultation, request unadvertised
-                inventory, or schedule a live virtual architectural walkthrough
-                with your advisor for {country.shortLabel}.
+                {t.advisorNote(country.shortLabel)}
               </p>
               <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-xs text-ink-muted">
-                {advisor.office && <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-3.5 w-3.5" strokeWidth={1.6} />
-                  {advisor.office}
-                </span>}
-                {advisor.phone && <a className="inline-flex items-center gap-1.5" href={`tel:${advisor.phone.replace(/\s+/g, "")}`}>
-                  <Phone className="h-3.5 w-3.5" strokeWidth={1.6} />
-                  {advisor.phone}
-                </a>}
-                {advisor.email && <a className="inline-flex items-center gap-1.5" href={`mailto:${advisor.email}`}>
-                  <Mail className="h-3.5 w-3.5" strokeWidth={1.6} />
-                  {advisor.email}
-                </a>}
+                {advisor.office && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin className="h-3.5 w-3.5" strokeWidth={1.6} />
+                    {advisor.office}
+                  </span>
+                )}
+                {advisor.phone && (
+                  <a
+                    className="inline-flex items-center gap-1.5 transition-colors hover:text-accent"
+                    href={`tel:${advisor.phone.replace(/\s+/g, "")}`}
+                  >
+                    <Phone className="h-3.5 w-3.5" strokeWidth={1.6} />
+                    {advisor.phone}
+                  </a>
+                )}
+                {advisor.email && (
+                  <a
+                    className="inline-flex items-center gap-1.5 transition-colors hover:text-accent"
+                    href={`mailto:${advisor.email}`}
+                  >
+                    <Mail className="h-3.5 w-3.5" strokeWidth={1.6} />
+                    {advisor.email}
+                  </a>
+                )}
               </div>
             </div>
 
             <div className="flex flex-col gap-3 border-t border-rule pt-6 lg:col-span-5 lg:items-end lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
-              <p className="text-sm font-medium text-ink">
-                {advisor.name}
-              </p>
-              <p className="text-xs text-ink-muted">
-                {advisor.role}
-              </p>
+              <div className="flex items-center gap-4 lg:flex-row-reverse">
+                {advisor.photo && (
+                  <div className="relative aspect-[3/4] w-16 shrink-0 overflow-hidden rounded-[2px] border border-rule bg-surface-subtle">
+                    <Image
+                      src={advisor.photo}
+                      alt={advisor.name}
+                      fill
+                      sizes="64px"
+                      className="object-cover object-top"
+                    />
+                  </div>
+                )}
+                <div className="lg:text-right">
+                  <p className="text-sm font-medium text-ink">{advisor.name}</p>
+                  <p className="text-xs text-ink-muted">{advisor.role}</p>
+                </div>
+              </div>
               <Link
                 href={`/contact?country=${country.code}`}
                 className="mt-2 inline-flex w-fit items-center gap-2 rounded-[2px] bg-accent px-5 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-white transition-colors hover:bg-accent-hover"
               >
-                Schedule Consultation
+                {t.scheduleConsultation}
                 <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
               </Link>
             </div>
           </div>
 
-          {/* Quiet switch to other countries */}
           <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-6 text-xs text-ink-muted">
-            <span>Explore our other markets:</span>
+            <span>{t.exploreOtherMarkets}</span>
             <div className="flex flex-wrap items-center gap-6">
               {otherCountries.map((other) => (
                 <Link
@@ -328,7 +354,10 @@ export function CountryDestinationContent({ country, advisor, properties, articl
                   className="inline-flex items-center gap-1.5 font-semibold tracking-[0.08em] uppercase text-ink transition-colors hover:text-accent"
                 >
                   {other.name}
-                  <ArrowRight className="h-3.5 w-3.5 text-accent" strokeWidth={1.6} />
+                  <ArrowRight
+                    className="h-3.5 w-3.5 text-accent"
+                    strokeWidth={1.6}
+                  />
                 </Link>
               ))}
             </div>

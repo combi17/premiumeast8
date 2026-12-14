@@ -24,6 +24,77 @@
   /* Motion Curves & Durations */
   --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  color-scheme: light;
+}
+
+/* Optional high-contrast architectural dark theme (accessibility toggle; light remains default) */
+html[data-theme="dark"] {
+  --surface: #121312;
+  --canvas: #181a19;
+  --surface-tint: #1e2120;
+  --surface-subtle: #262928;
+
+  --ink: #f2f2ee;
+  --ink-secondary: #c9c9c3;
+  --ink-muted: #989891;
+
+  --rule: #2a2d2c;
+  --rule-strong: #414644;
+
+  --accent: #26b5a8;
+  --accent-hover: #2ec7b9;
+  --accent-soft: #132927;
+
+  color-scheme: dark;
+}
+
+/* Preserve WCAG AA contrast on solid turquoise primary CTA buttons & selections in dark mode */
+html[data-theme="dark"] .bg-accent.text-white {
+  background-color: #0f766e;
+  color: #f7fafa;
+}
+
+html[data-theme="dark"] .bg-accent.text-white:hover {
+  background-color: #12857c;
+}
+
+html[data-theme="dark"] ::selection {
+  background-color: #0f766e;
+  color: #f7fafa;
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: #3e4341;
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: #59605d;
+}
+
+html[data-theme="dark"] .text-red-800 {
+  color: #fca5a5;
+}
+
+html[data-theme="dark"] .bg-red-50 {
+  background-color: #2b1518;
+}
+
+html[data-theme="dark"] .border-red-200 {
+  border-color: #5c272e;
+}
+
+/* Brand lockup dark-surface adaptation (keeps 4-house emblem turquoise & wordmark crisp off-white) */
+html[data-theme="dark"] .brand-logo-wordmark {
+  filter: invert(0.93);
+}
+
+html[data-theme="dark"] .brand-logo-emblem {
+  filter: brightness(1.38) saturate(1.06);
+}
+
+html[data-theme="dark"] .brand-logo-full {
+  filter: invert(0.92) hue-rotate(180deg) saturate(1.1);
 }
 
 @theme inline {

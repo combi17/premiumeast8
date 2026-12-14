@@ -40,6 +40,8 @@ async function advisorDetails() {
   const [advisor] = await db().select({
     name: advisorProfile.name, role: advisorProfile.role, email: advisorProfile.email,
     phone: advisorProfile.phone, whatsapp: advisorProfile.whatsapp, office: advisorProfile.office,
+    photo: advisorProfile.photo, bio: advisorProfile.bio,
+    linkedin: advisorProfile.linkedin, facebook: advisorProfile.facebook,
   }).from(advisorProfile).where(eq(advisorProfile.id, 1));
   return advisor ?? DEFAULT_ADVISOR;
 }

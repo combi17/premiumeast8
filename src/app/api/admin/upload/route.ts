@@ -7,6 +7,7 @@ import { db } from "@/server/db";
 import { mediaAssets } from "@/server/db/schema";
 import { isSameOrigin, readBody } from "@/server/request";
 import { storage } from "@/server/storage";
+import { applyPropertyWatermark } from "@/server/watermark";
 
 export async function POST(request: Request) {
   if (!isSameOrigin(request)) return Response.json({ error: "Origin is not allowed." }, { status: 403 });
@@ -14,6 +15,7 @@ export async function POST(request: Request) {
   const target = storage();
   if (!target) return Response.json({ error: "Photo storage is not configured." }, { status: 503 });
 
+  const kind = new URL(request.url).searchParams.get("kind");
   const body = await readBody(request, MAX_IMAGE_BYTES);
   if (body === null) return Response.json({ error: "Choose an image under 12 MB." }, { status: 413 });
 
@@ -26,6 +28,9 @@ export async function POST(request: Request) {
     if (!supported || (meta.pages ?? 1) > 1) throw new Error("Unsupported format");
     webp = await image.rotate().resize({ width: 2400, height: 2400, fit: "inside", withoutEnlargement: true })
       .webp({ quality: 82 }).toBuffer();
+    if (kind === "property") {
+      webp = await applyPropertyWatermark(webp);
+    }
   } catch {
     return Response.json({ error: "Choose a still JPEG, PNG, WebP, or AVIF image." }, { status: 415 });
   }

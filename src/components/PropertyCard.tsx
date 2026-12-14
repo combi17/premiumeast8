@@ -2,16 +2,21 @@
 
 import { ContentImage as Image } from "./ContentImage";
 import Link from "next/link";
-import { getPropertyHref } from "@/data/content";
 import { Heart } from "lucide-react";
 import {
-  COUNTRIES,
-  PROPERTY_TYPE_LABELS,
   formatPriceAed,
   formatPriceEur,
+  getPropertyHref,
   type Property,
 } from "@/data/content";
 import { useSavedProperties } from "./SavedPropertiesProvider";
+import { useLocale } from "./PreferencesProvider";
+import {
+  getLocalizedCountryByCode,
+  LOCALIZED_PROPERTY_TYPES,
+  LOCALIZED_STATUS_LABELS,
+  MESSAGES,
+} from "@/lib/i18n";
 
 interface PropertyCardProps {
   property: Property;
@@ -20,18 +25,21 @@ interface PropertyCardProps {
 
 export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
   const { isSaved, toggleSaved } = useSavedProperties();
+  const locale = useLocale();
+  const t = MESSAGES[locale].propertyCard;
+  const typeLabels = LOCALIZED_PROPERTY_TYPES[locale];
+  const statusLabels = LOCALIZED_STATUS_LABELS[locale];
+
   const saved = isSaved(property.id);
-  const countryName =
-    COUNTRIES.find((c) => c.code === property.country)?.shortLabel ??
-    property.country;
+  const countryName = getLocalizedCountryByCode(property.country, locale).shortLabel;
 
   const badgeText =
     property.propertyType === "commercial"
-      ? "Office Lease"
+      ? t.officeLease
       : property.status === "exclusive"
-        ? "Exclusive"
+        ? statusLabels.exclusive
         : property.status === "reserved"
-          ? "Reserved"
+          ? statusLabels.reserved
           : null;
 
   if (view === "list") {
@@ -44,7 +52,7 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
           >
             <Image
               src={property.images[0]}
-              alt={`${property.title} in ${property.neighborhood}, ${property.city}`}
+              alt={`${property.title} — ${property.neighborhood}, ${property.city}`}
               fill
               sizes="(max-width: 768px) 100vw, 42vw"
               className="object-cover transition-transform duration-700 dossier-ease group-hover:scale-[1.02]"
@@ -60,7 +68,7 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
           <button
             type="button"
             onClick={() => toggleSaved(property.id)}
-            aria-label={saved ? "Remove from saved" : "Save property"}
+            aria-label={saved ? t.removeFromSaved : t.saveProperty}
             aria-pressed={saved}
             className="absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-rule/80 bg-surface/95 text-ink-muted transition-colors hover:border-rule-strong hover:text-ink sm:h-9 sm:w-9"
           >
@@ -79,7 +87,7 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
           <div>
             <p className="text-xs text-ink-muted">
               {property.neighborhood}, {property.city}, {countryName} ·{" "}
-              {PROPERTY_TYPE_LABELS[property.propertyType]}
+              {typeLabels[property.propertyType]}
             </p>
             <h3 className="mt-1.5 font-serif text-2xl font-normal leading-snug text-ink transition-colors group-hover:text-accent">
               <Link href={getPropertyHref(property.slug)}>{property.title}</Link>
@@ -92,14 +100,14 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
           <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-t border-rule pt-4">
             <div>
               <p className="text-[0.68rem] uppercase tracking-[0.1em] text-ink-muted">
-                {property.transactionType === "rent" ? "Monthly Lease" : "Price"}
+                {property.transactionType === "rent" ? t.monthlyLease : t.price}
               </p>
               <p className="tabular-dossier mt-0.5 font-serif text-2xl font-normal text-ink">
-                {formatPriceEur(property.priceEur, property.transactionType)}
+                {formatPriceEur(property.priceEur, property.transactionType, locale)}
               </p>
               {property.priceAed && (
                 <p className="tabular-dossier text-xs text-ink-muted">
-                  ≈ {formatPriceAed(property.priceAed, property.transactionType)}
+                  ≈ {formatPriceAed(property.priceAed, property.transactionType, locale)}
                 </p>
               )}
             </div>
@@ -107,15 +115,15 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
             <div className="flex flex-col items-end gap-2">
               <p className="tabular-dossier text-xs text-ink-muted">
                 {property.rooms}{" "}
-                {property.propertyType === "commercial" ? "Suites" : "Rooms"} ·{" "}
-                {property.bathrooms} Baths · {property.usableArea} m²
-                {property.plotArea ? ` · ${property.plotArea} m² Plot` : ""}
+                {property.propertyType === "commercial" ? t.suites : t.rooms} ·{" "}
+                {property.bathrooms} {t.baths} · {property.usableArea} m²
+                {property.plotArea ? ` · ${property.plotArea} m² ${t.plot}` : ""}
               </p>
               <Link
                 href={getPropertyHref(property.slug)}
                 className="text-xs font-semibold tracking-[0.1em] uppercase text-ink underline-offset-4 transition-colors hover:text-accent hover:underline"
               >
-                View Details
+                {t.viewDetails}
               </Link>
             </div>
           </div>
@@ -133,7 +141,7 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
         >
           <Image
             src={property.images[0]}
-            alt={`${property.title} in ${property.neighborhood}, ${property.city}`}
+            alt={`${property.title} — ${property.neighborhood}, ${property.city}`}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className="object-cover transition-transform duration-700 dossier-ease group-hover:scale-[1.02]"
@@ -149,7 +157,7 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
         <button
           type="button"
           onClick={() => toggleSaved(property.id)}
-          aria-label={saved ? "Remove from saved" : "Save property"}
+          aria-label={saved ? t.removeFromSaved : t.saveProperty}
           aria-pressed={saved}
           className="absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-rule/80 bg-surface/95 text-ink-muted transition-colors hover:border-rule-strong hover:text-ink sm:h-9 sm:w-9"
         >
@@ -182,22 +190,22 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
         <div className="mt-4 border-t border-rule pt-3.5">
           <div className="flex items-baseline justify-between gap-2">
             <p className="tabular-dossier font-serif text-xl font-normal text-ink">
-              {formatPriceEur(property.priceEur, property.transactionType)}
+              {formatPriceEur(property.priceEur, property.transactionType, locale)}
             </p>
             <span className="text-[0.7rem] uppercase tracking-[0.1em] text-ink-muted">
-              {PROPERTY_TYPE_LABELS[property.propertyType]}
+              {typeLabels[property.propertyType]}
             </span>
           </div>
           {property.priceAed && (
             <p className="tabular-dossier mt-0.5 text-xs text-ink-muted">
-              ≈ {formatPriceAed(property.priceAed, property.transactionType)}
+              ≈ {formatPriceAed(property.priceAed, property.transactionType, locale)}
             </p>
           )}
           <p className="tabular-dossier mt-2.5 text-xs text-ink-muted">
             {property.rooms}{" "}
-            {property.propertyType === "commercial" ? "Suites" : "Rooms"} ·{" "}
-            {property.bathrooms} Baths · {property.usableArea} m²
-            {property.plotArea ? ` · ${property.plotArea} m² Plot` : ""}
+            {property.propertyType === "commercial" ? t.suites : t.rooms} ·{" "}
+            {property.bathrooms} {t.baths} · {property.usableArea} m²
+            {property.plotArea ? ` · ${property.plotArea} m² ${t.plot}` : ""}
           </p>
         </div>
       </div>

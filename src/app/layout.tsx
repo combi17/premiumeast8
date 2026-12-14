@@ -5,11 +5,12 @@ import { SITE_CONFIG } from "@/lib/site-config";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SavedPropertiesProvider } from "@/components/SavedPropertiesProvider";
+import { PreferencesProvider } from "@/components/PreferencesProvider";
 import { RouteTransition } from "@/components/RouteTransition";
 import "./globals.css";
 
 const bodoniModa = Bodoni_Moda({
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
   variable: "--font-bodoni-moda",
@@ -17,7 +18,7 @@ const bodoniModa = Bodoni_Moda({
 });
 
 const manrope = Manrope({
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-manrope",
   display: "swap",
@@ -36,20 +37,28 @@ export const viewport: Viewport = {
   themeColor: "#ffffff",
 };
 
+const PREFERENCES_INIT_SCRIPT = `(function(){try{if(localStorage.getItem("pe8-theme")==="dark"){document.documentElement.dataset.theme="dark";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#121312");}if(localStorage.getItem("pe8-locale")==="ro"){document.documentElement.lang="ro";}}catch(e){}})();`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${bodoniModa.variable} ${manrope.variable} h-full`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: PREFERENCES_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col bg-surface text-ink font-sans">
-        <SavedPropertiesProvider>
-          <Suspense fallback={<div className="flex-1" aria-busy="true" />}>
-            <RouteTransition header={<SiteHeader />} footer={<SiteFooter />}>
-              {children}
-            </RouteTransition>
-          </Suspense>
-        </SavedPropertiesProvider>
+        <PreferencesProvider>
+          <SavedPropertiesProvider>
+            <Suspense fallback={<div className="flex-1" aria-busy="true" />}>
+              <RouteTransition header={<SiteHeader />} footer={<SiteFooter />}>
+                {children}
+              </RouteTransition>
+            </Suspense>
+          </SavedPropertiesProvider>
+        </PreferencesProvider>
       </body>
     </html>
   );

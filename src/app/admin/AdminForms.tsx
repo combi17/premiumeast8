@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
+import { Upload } from "lucide-react";
 import {
   COUNTRIES, PROPERTY_TYPE_LABELS, STATUS_LABELS,
   type AdminArticle, type AdminProperty, type AdvisorProfile, type BlogPost,
@@ -64,15 +65,20 @@ function NumberField({ name, label, initial, required, whole, minimum = 0 }: {
   return <Field label={label}><input name={name} type="number" step={whole ? 1 : "any"} min={minimum} defaultValue={initial} required={required} className={control} /></Field>;
 }
 
-function PhotoField({ images, label, limit, onChange, onBusy }: {
+function PhotoField({ images, label, limit, uploadKind, aspect = "landscape", hint, onChange, onBusy }: {
   images: string[];
   label: string;
   limit: number;
+  uploadKind: "property" | "article" | "advisor";
+  aspect?: "landscape" | "portrait";
+  hint?: string;
   onChange: (images: string[]) => void;
   onBusy: (busy: boolean) => void;
 }) {
   const [uploading, setUploading] = useState(false);
+  const [dragActive, setDragActive] = useState(false);
   const [error, setError] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
 
   async function upload(files: File[]) {
     if (!files.length) return;
@@ -90,7 +96,7 @@ function PhotoField({ images, label, limit, onChange, onBusy }: {
     const next = [...images];
     try {
       for (const file of files) {
-        const response = await fetch("/api/admin/upload", { method: "POST", body: file });
+        const response = await fetch(`/api/admin/upload?kind=${uploadKind}`, { method: "POST", body: file });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error);
         next.push(result.url);
@@ -104,37 +110,136 @@ function PhotoField({ images, label, limit, onChange, onBusy }: {
     }
   }
 
+  function handleDrag(event: DragEvent<HTMLElement>) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (uploading) return;
+    if (event.type === "dragenter" || event.type === "dragover") {
+      setDragActive(true);
+    } else if (event.type === "dragleave") {
+      const nextTarget = event.relatedTarget as Node | null;
+      if (!event.currentTarget.contains(nextTarget)) {
+        setDragActive(false);
+      }
+    }
+  }
+
+  function handleDrop(event: DragEvent<HTMLElement>) {
+    event.preventDefault();
+    event.stopPropagation();
+    setDragActive(false);
+    if (uploading) return;
+    const dropped = Array.from(event.dataTransfer.files ?? []).filter((file) =>
+      file.type.startsWith("image/") || /\.(jpe?g|png|webp|avif)$/i.test(file.name)
+    );
+    if (!dropped.length) {
+      setError("Drop a JPEG, PNG, WebP, or AVIF image.");
+      return;
+    }
+    void upload(limit === 1 ? [dropped[0]] : dropped);
+  }
+
   return (
     <fieldset className="space-y-3" disabled={uploading}>
       <legend className="text-sm font-semibold text-ink">{label}</legend>
       {images.length > 0 && (
-        <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {images.map((url, index) => (
-            <li key={url} className="min-w-0 overflow-hidden rounded-[2px] border border-rule bg-surface">
-              <ContentImage src={url} alt="" width={220} height={140} className="aspect-[11/7] w-full object-cover" />
-              <div className="flex flex-wrap gap-2 p-2 text-xs">
-                {limit > 1 && (index === 0 ? <span>Primary</span> : (
-                  <button type="button" className="underline" onClick={() => onChange([url, ...images.filter((image) => image !== url)])}>Make primary</button>
-                ))}
-                <button type="button" className="text-red-800 underline" aria-label={`Remove photo ${index + 1}`}
-                  onClick={() => onChange(images.filter((image) => image !== url))}>Remove</button>
-              </div>
-            </li>
-          ))}
-        </ol>
+        aspect === "portrait" ? (
+          <div className="flex flex-wrap items-end gap-4">
+            <div className="w-40 overflow-hidden rounded-[2px] border border-rule bg-surface-subtle">
+              <ContentImage
+                src={images[0]}
+                alt="Advisor portrait preview"
+                width={320}
+                height={426}
+                className="aspect-[3/4] w-full object-cover object-top"
+              />
+            </div>
+            <div className="space-y-2 pb-1 text-xs">
+              <p className="text-ink-muted">Vertical rectangle portrait (3:4)</p>
+              <button
+                type="button"
+                className="text-red-800 underline"
+                aria-label="Remove advisor photo"
+                onClick={() => onChange([])}
+              >
+                Remove photo
+              </button>
+            </div>
+          </div>
+        ) : (
+          <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {images.map((url, index) => (
+              <li key={url} className="min-w-0 overflow-hidden rounded-[2px] border border-rule bg-surface">
+                <ContentImage src={url} alt="" width={220} height={140} className="aspect-[11/7] w-full object-cover" />
+                <div className="flex flex-wrap gap-2 p-2 text-xs">
+                  {limit > 1 && (index === 0 ? <span>Primary</span> : (
+                    <button type="button" className="underline" onClick={() => onChange([url, ...images.filter((image) => image !== url)])}>Make primary</button>
+                  ))}
+                  <button type="button" className="text-red-800 underline" aria-label={`Remove photo ${index + 1}`}
+                    onClick={() => onChange(images.filter((image) => image !== url))}>Remove</button>
+                </div>
+              </li>
+            ))}
+          </ol>
+        )
       )}
       {images.length < limit && (
-        <label className="grid gap-1 text-xs text-ink-muted">
-          JPEG, PNG, WebP or AVIF, up to 12 MB each
-          <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple={limit > 1}
-            aria-label={label} className={control} onChange={(event) => {
+        <div
+          onDragEnter={handleDrag}
+          onDragOver={handleDrag}
+          onDragLeave={handleDrag}
+          onDrop={handleDrop}
+          onClick={() => !uploading && inputRef.current?.click()}
+          onKeyDown={(event) => {
+            if ((event.key === "Enter" || event.key === " ") && !uploading) {
+              event.preventDefault();
+              inputRef.current?.click();
+            }
+          }}
+          role="button"
+          tabIndex={0}
+          aria-label={label}
+          className={`group flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[2px] border border-dashed px-5 py-7 text-center transition-colors duration-200 ${
+            dragActive
+              ? "border-accent bg-accent-soft"
+              : "border-rule-strong bg-canvas hover:border-ink"
+          }`}
+        >
+          <span className={`inline-flex h-10 w-10 items-center justify-center rounded-[2px] border transition-colors ${
+            dragActive
+              ? "border-accent bg-surface text-accent"
+              : "border-rule bg-surface text-ink-secondary group-hover:border-rule-strong group-hover:text-ink"
+          }`}>
+            <Upload className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+          </span>
+          <p className="text-sm font-medium text-ink">
+            {dragActive
+              ? (limit === 1 ? "Drop photo to upload" : "Drop photos to upload")
+              : (limit === 1 ? "Drag & drop a photo here, or click to browse" : "Drag & drop photos here, or click to browse")}
+          </p>
+          <p className="text-xs text-ink-muted">
+            {hint ?? "JPEG, PNG, WebP or AVIF, up to 12 MB each"}
+          </p>
+          <input
+            ref={inputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/avif"
+            multiple={limit > 1}
+            tabIndex={-1}
+            className="sr-only"
+            onChange={(event) => {
               const files = Array.from(event.currentTarget.files ?? []);
               event.currentTarget.value = "";
               void upload(files);
-            }} />
-        </label>
+            }}
+          />
+        </div>
       )}
-      {uploading && <p role="status" className="text-xs text-ink-muted">Uploading photos…</p>}
+      {uploading && (
+        <p role="status" className="text-xs text-ink-muted">
+          {uploadKind === "property" ? "Uploading and watermarking photos…" : "Uploading photo…"}
+        </p>
+      )}
       {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
     </fieldset>
   );
@@ -243,7 +348,15 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
         <TextField name="description" label="Summary" initial={property?.description} required multiline={2} />
         <TextField name="fullDescription" label="Full description (one paragraph per line)" initial={property?.fullDescription.join("\n\n")} multiline={4} />
         <TextField name="features" label="Amenities (one per line)" initial={property?.features.join("\n")} multiline={3} />
-        <PhotoField label="Property photos" images={images} limit={MAX_PROPERTY_IMAGES} onChange={setImages} onBusy={setUploading} />
+        <PhotoField
+          label="Property photos"
+          images={images}
+          limit={MAX_PROPERTY_IMAGES}
+          uploadKind="property"
+          hint="JPEG, PNG, WebP or AVIF · up to 12 MB each · automatically watermarked"
+          onChange={setImages}
+          onBusy={setUploading}
+        />
       </section>
       {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
       <Actions label={pending ? "Saving…" : "Save property"} onCancel={onCancel} disabled={pending || uploading} />
@@ -304,7 +417,14 @@ export function ArticleForm({ article, onSave, onCancel, pending }: {
         <TextField name="excerpt" label="Summary" initial={article?.excerpt} required multiline={2} />
         <TextField name="content" label="Article body (one paragraph per line)" initial={article?.content.join("\n\n")} required multiline={5} />
         <TextField name="pullQuote" label="Pull quote (optional)" initial={article?.pullQuote} multiline={2} />
-        <PhotoField label="Cover image" images={images} limit={1} onChange={setImages} onBusy={setUploading} />
+        <PhotoField
+          label="Cover image"
+          images={images}
+          limit={1}
+          uploadKind="article"
+          onChange={setImages}
+          onBusy={setUploading}
+        />
         <TextField name="coverAlt" label="Cover image description" initial={article?.coverAlt} />
       </section>
       {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
@@ -313,28 +433,73 @@ export function ArticleForm({ article, onSave, onCancel, pending }: {
   );
 }
 
+function normalizeOptionalUrl(raw: string) {
+  if (!raw) return "";
+  if (/^https?:\/\//i.test(raw)) return raw;
+  return `https://${raw}`;
+}
+
 export function AdvisorForm({ advisor, onSave, onCancel, pending }: {
   advisor: AdvisorProfile;
   onSave: (item: unknown) => void;
   onCancel: () => void;
   pending: boolean;
 }) {
+  const [photos, setPhotos] = useState(advisor.photo ? [advisor.photo] : []);
+  const [uploading, setUploading] = useState(false);
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending) return;
+    if (pending || uploading) return;
     const data = new FormData(event.currentTarget);
-    onSave(Object.fromEntries(["name", "role", "office", "email", "phone", "whatsapp"].map((key) => [key, value(data, key)])));
+    onSave({
+      name: value(data, "name"),
+      role: value(data, "role"),
+      office: value(data, "office"),
+      email: value(data, "email"),
+      phone: value(data, "phone"),
+      whatsapp: value(data, "whatsapp"),
+      bio: value(data, "bio"),
+      linkedin: normalizeOptionalUrl(value(data, "linkedin")),
+      facebook: normalizeOptionalUrl(value(data, "facebook")),
+      photo: photos[0] ?? "",
+    });
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4">
-      <TextField name="name" label="Name" initial={advisor.name} required />
-      <TextField name="role" label="Role" initial={advisor.role} required />
-      <TextField name="office" label="Office (optional)" initial={advisor.office} />
-      <TextField name="email" label="Public email (optional)" initial={advisor.email} />
-      <TextField name="phone" label="Phone (optional)" initial={advisor.phone} />
-      <TextField name="whatsapp" label="WhatsApp with country code, digits only (optional)" initial={advisor.whatsapp} />
-      <Actions label={pending ? "Saving…" : "Save profile"} onCancel={onCancel} disabled={pending} />
+    <form onSubmit={submit} className="space-y-5">
+      <PhotoField
+        label="Advisor portrait photo (optional)"
+        images={photos}
+        limit={1}
+        uploadKind="advisor"
+        aspect="portrait"
+        hint="Vertical rectangle portrait recommended (3:4) · JPEG, PNG, WebP or AVIF, up to 12 MB"
+        onChange={setPhotos}
+        onBusy={setUploading}
+      />
+      <div className={grid}>
+        <TextField name="name" label="Name" initial={advisor.name} required />
+        <TextField name="role" label="Role" initial={advisor.role} required />
+      </div>
+      <TextField
+        name="bio"
+        label="Experience & short bio (optional)"
+        initial={advisor.bio}
+        multiline={2}
+      />
+      <section className={sectionClass}>
+        <h2 className={labelClass}>Direct contact &amp; socials</h2>
+        <div className={grid}>
+          <TextField name="office" label="Office (optional)" initial={advisor.office} />
+          <TextField name="email" label="Public email (optional)" initial={advisor.email} />
+          <TextField name="phone" label="Phone (optional)" initial={advisor.phone} />
+          <TextField name="whatsapp" label="WhatsApp digits with country code (optional)" initial={advisor.whatsapp} />
+          <TextField name="linkedin" label="LinkedIn URL (optional)" initial={advisor.linkedin} />
+          <TextField name="facebook" label="Facebook URL (optional)" initial={advisor.facebook} />
+        </div>
+      </section>
+      <Actions label={pending ? "Saving…" : "Save profile"} onCancel={onCancel} disabled={pending || uploading} />
     </form>
   );
 }

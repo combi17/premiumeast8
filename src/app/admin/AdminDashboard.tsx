@@ -389,7 +389,7 @@ export function AdminDashboard({ properties, articles, inquiries, advisor }: {
                 : (panel.item ? "Edit " : "Add ") + panel.kind
           }
           onClose={() => showPanel(null)}
-          wide={panel.kind === "property" || panel.kind === "article"}
+          wide={panel.kind === "property" || panel.kind === "article" || panel.kind === "advisor"}
         >
           {modalError && <p role="alert" className="mb-4 rounded-[2px] border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{modalError}</p>}
           {panel.kind === "property" && (
@@ -467,7 +467,6 @@ function InquiryItem({ inquiry }: { inquiry: Inquiry }) {
         <a className="break-all text-sm text-ink-secondary underline" href={`mailto:${inquiry.email}`}>{inquiry.email}</a>
         <p className="text-xs text-ink-muted">
           {formatDate(inquiry.createdAt.toISOString())} · {COUNTRIES.find(({ code }) => code === inquiry.country)?.name}
-          {" · "}{inquiry.format === "virtual" ? "Virtual" : "In person"}
           {inquiry.propertyReference ? ` · ${inquiry.propertyReference}` : ` · ${inquiry.mandate}`}
         </p>
         {inquiry.message && <p className="whitespace-pre-wrap break-words text-sm text-ink-secondary">{inquiry.message}</p>}

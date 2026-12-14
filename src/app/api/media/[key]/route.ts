@@ -3,7 +3,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { MEDIA_KEY, MEDIA_PREFIX } from "@/lib/media";
 import { adminSession } from "@/server/auth";
 import { db } from "@/server/db";
-import { articles, properties } from "@/server/db/schema";
+import { advisorProfile, articles, properties } from "@/server/db/schema";
 import { storage } from "@/server/storage";
 
 export async function GET(_request: Request, { params }: RouteContext<"/api/media/[key]">) {
@@ -12,13 +12,14 @@ export async function GET(_request: Request, { params }: RouteContext<"/api/medi
   if (!MEDIA_KEY.test(key)) return new Response(null, { status: 404, headers });
 
   const url = MEDIA_PREFIX + key;
-  const [property, article] = await Promise.all([
+  const [property, article, advisor] = await Promise.all([
     db().select({ id: properties.id }).from(properties).where(and(eq(properties.published, true),
       sql`${properties.content} -> 'images' ? ${url}`)).limit(1),
     db().select({ id: articles.id }).from(articles).where(and(eq(articles.published, true),
       sql`${articles.content} ->> 'coverImage' = ${url}`)).limit(1),
+    db().select({ id: advisorProfile.id }).from(advisorProfile).where(eq(advisorProfile.photo, url)).limit(1),
   ]);
-  if (!property.length && !article.length && !await adminSession()) {
+  if (!property.length && !article.length && !advisor.length && !await adminSession()) {
     return new Response(null, { status: 404, headers });
   }
 

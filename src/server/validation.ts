@@ -58,6 +58,18 @@ export const articleInput = z.object({
   path: ["coverImage"], message: "Upload a cover image and add its description before publishing.",
 });
 
+const optionalSocialUrl = z.union([
+  z.literal(""),
+  z.string().trim().max(300).refine((value) => {
+    try {
+      const parsed = new URL(value);
+      return parsed.protocol === "https:" || parsed.protocol === "http:";
+    } catch {
+      return false;
+    }
+  }, "Enter a valid http(s) URL."),
+]);
+
 export const advisorInput = z.object({
   name: shortText,
   role: shortText,
@@ -65,6 +77,10 @@ export const advisorInput = z.object({
   phone: z.string().trim().max(40).regex(/^[+0-9() .-]*$/),
   whatsapp: z.string().trim().regex(/^(\d{7,15})?$/),
   office: z.string().trim().max(240),
+  photo: z.union([mediaUrl, z.literal("")]).default(""),
+  bio: z.string().trim().max(600).default(""),
+  linkedin: optionalSocialUrl.default(""),
+  facebook: optionalSocialUrl.default(""),
 });
 
 const inquiryFields = {
@@ -72,7 +88,7 @@ const inquiryFields = {
   name: shortText,
   email: z.email().max(254),
   message: z.string().trim().max(4000),
-  format: z.enum(["virtual", "in-person"]),
+  format: z.enum(["virtual", "in-person"]).default("in-person"),
   website: z.string().max(300).optional(),
 };
 

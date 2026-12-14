@@ -1,9 +1,11 @@
+"use client";
+
 import { ContentImage as Image } from "./ContentImage";
 import Link from "next/link";
 import { ArrowRight, Clock } from "lucide-react";
-import { formatDate, type BlogPost } from "@/data/content";
-
-import { getArticleHref } from "@/data/content";
+import { formatDate, getArticleHref, type BlogPost } from "@/data/content";
+import { useLocale } from "./PreferencesProvider";
+import { LOCALIZED_ARTICLE_CATEGORIES, MESSAGES } from "@/lib/i18n";
 
 interface InsightsSpreadProps {
   leadPost: BlogPost;
@@ -15,32 +17,37 @@ interface InsightsSpreadProps {
   surface?: "white" | "canvas";
 }
 
-/**
- * Signature asymmetric 7/5 hairline-ruled editorial spread.
- * Pure light ground, generous negative space, neutral typography, and crisp architectural photography.
- */
 export function InsightsSpread({
   leadPost,
   companionPosts,
-  heading = "Insights & Market Intelligence",
-  description = "Research notes on rental yields, cross-border residency and tax frameworks, and prime office leasing across Romania, Dubai, and Spain.",
+  heading,
+  description,
   viewAllHref = "/news",
-  viewAllLabel = "All Insights",
+  viewAllLabel,
   surface = "canvas",
 }: InsightsSpreadProps) {
+  const locale = useLocale();
+  const t = MESSAGES[locale].insights;
+  const categories = LOCALIZED_ARTICLE_CATEGORIES[locale];
+
+  const resolvedHeading = heading ?? t.defaultHeading;
+  const resolvedDescription = description ?? t.defaultDescription;
+  const resolvedViewAll = viewAllLabel ?? t.allInsights;
   const bgClass = surface === "white" ? "bg-surface" : "bg-canvas";
 
   return (
-    <section className={`border-t border-rule ${bgClass} py-16 sm:py-20 lg:py-24`}>
+    <section
+      className={`border-t border-rule ${bgClass} py-16 sm:py-20 lg:py-24`}
+    >
       <div className="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12">
         <div className="flex flex-col justify-between gap-6 border-b border-rule pb-8 lg:flex-row lg:items-end">
           <div>
             <h2 className="font-serif text-3xl font-normal leading-[1.12] tracking-[-0.02em] text-ink sm:text-4xl">
-              {heading}
+              {resolvedHeading}
             </h2>
-            {description && (
+            {resolvedDescription && (
               <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-[0.95rem]">
-                {description}
+                {resolvedDescription}
               </p>
             )}
           </div>
@@ -49,14 +56,13 @@ export function InsightsSpread({
               href={viewAllHref}
               className="inline-flex w-fit shrink-0 items-center gap-2 rounded-[2px] border border-rule-strong bg-surface px-4 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:border-ink"
             >
-              {viewAllLabel}
+              {resolvedViewAll}
               <ArrowRight className="h-3.5 w-3.5 text-accent" strokeWidth={1.75} />
             </Link>
           )}
         </div>
 
         <div className="mt-10 grid items-start gap-10 lg:mt-12 lg:grid-cols-12 lg:gap-12">
-          {/* Primary featured briefing (7 cols) */}
           <article className="group flex flex-col lg:col-span-7">
             <Link
               href={getArticleHref(leadPost.slug)}
@@ -77,14 +83,14 @@ export function InsightsSpread({
 
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-rule pb-4 text-xs text-ink-muted">
               <span className="font-medium text-ink-secondary">
-                {leadPost.category}
+                {categories[leadPost.category]}
               </span>
               <span className="tabular-dossier inline-flex items-center gap-1.5">
                 <Clock className="h-3.5 w-3.5" strokeWidth={1.6} />
-                {leadPost.readingTimeMinutes} min read
+                {t.minRead(leadPost.readingTimeMinutes)}
               </span>
               <span className="tabular-dossier">
-                {formatDate(leadPost.publishedAt)}
+                {formatDate(leadPost.publishedAt, locale)}
               </span>
             </div>
 
@@ -99,7 +105,7 @@ export function InsightsSpread({
                 href={getArticleHref(leadPost.slug)}
                 className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:text-accent"
               >
-                Read briefing
+                {t.readBriefing}
                 <ArrowRight
                   className="h-3.5 w-3.5 text-accent transition-transform duration-300 dossier-ease group-hover:translate-x-1"
                   strokeWidth={1.75}
@@ -108,13 +114,12 @@ export function InsightsSpread({
             </div>
           </article>
 
-          {/* Companion briefings separated by hairline rules (5 cols) */}
-          <div className="flex flex-col divide-y divide-rule border-t border-rule lg:col-span-5 lg:border-t-0 lg:border-l lg:pl-12">
+          <div className="flex flex-col divide-y divide-rule border-t border-rule lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-12">
             {companionPosts.map((post, idx) => (
               <article
                 key={post.id}
                 className={
-                  idx === 0 ? "py-8 lg:pt-0 lg:pb-9" : "py-8 lg:pt-9 lg:pb-0"
+                  idx === 0 ? "py-8 lg:pb-9 lg:pt-0" : "py-8 lg:pb-0 lg:pt-9"
                 }
               >
                 <Link
@@ -139,10 +144,11 @@ export function InsightsSpread({
                     </p>
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-ink-muted">
                       <span className="font-medium text-ink-secondary">
-                        {post.category} · {post.readingTimeMinutes} min
+                        {categories[post.category]} ·{" "}
+                        {t.minShort(post.readingTimeMinutes)}
                       </span>
                       <span className="inline-flex items-center gap-1.5 font-semibold tracking-[0.1em] uppercase text-ink transition-colors group-hover:text-accent">
-                        Read
+                        {t.read}
                         <ArrowRight
                           className="h-3.5 w-3.5 text-accent transition-transform duration-300 dossier-ease group-hover:translate-x-1"
                           strokeWidth={1.75}

@@ -6,6 +6,8 @@ import Link from "next/link";
 import { ArrowRight, Clock } from "lucide-react";
 import { formatDate, getArticleHref, type BlogPost } from "@/data/content";
 import { useSlidingIndicator } from "./useSlidingIndicator";
+import { useLocale } from "./PreferencesProvider";
+import { LOCALIZED_ARTICLE_CATEGORIES, MESSAGES } from "@/lib/i18n";
 
 const CATEGORIES = [
   "All",
@@ -18,9 +20,14 @@ const CATEGORIES = [
 type CategoryFilter = (typeof CATEGORIES)[number];
 
 export function NewsHubClient({ articles }: { articles: BlogPost[] }) {
+  const locale = useLocale();
+  const t = MESSAGES[locale].insights;
+  const categoryLabels = LOCALIZED_ARTICLE_CATEGORIES[locale];
+
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>("All");
-  const { containerRef, registerItem, rect, animate } =
-    useSlidingIndicator(activeCategory);
+  const { containerRef, registerItem, rect, animate } = useSlidingIndicator(
+    `${activeCategory}:${locale}`
+  );
 
   const filteredPosts =
     activeCategory === "All"
@@ -34,21 +41,18 @@ export function NewsHubClient({ articles }: { articles: BlogPost[] }) {
   return (
     <main className="flex-1 bg-surface">
       <section className="mx-auto max-w-[1360px] px-5 pb-20 pt-12 sm:px-8 sm:pt-16 lg:px-12">
-        {/* Clean editorial header + gliding category tabs */}
         <div className="border-b border-rule pb-0">
           <h1 className="font-serif text-4xl font-normal leading-[1.08] tracking-[-0.02em] text-ink sm:text-5xl">
-            Insights &amp; Market Intelligence
+            {t.defaultHeading}
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-base">
-            Research briefings on rental yields, residency and tax frameworks,
-            and Grade-A corporate leasing across Romania, UAE (Dubai), and
-            Spain.
+            {t.hubDescription}
           </p>
 
           <div
             ref={containerRef}
             role="tablist"
-            aria-label="Filter Insights by market"
+            aria-label={t.filterByMarket}
             className="no-scrollbar relative mt-7 flex flex-nowrap items-center gap-x-6 overflow-x-auto whitespace-nowrap"
           >
             {CATEGORIES.map((category) => {
@@ -56,7 +60,7 @@ export function NewsHubClient({ articles }: { articles: BlogPost[] }) {
               return (
                 <button
                   key={category}
-                  ref={registerItem(category)}
+                  ref={registerItem(`${category}:${locale}`)}
                   type="button"
                   role="tab"
                   aria-selected={active}
@@ -65,7 +69,7 @@ export function NewsHubClient({ articles }: { articles: BlogPost[] }) {
                     active ? "text-ink" : "text-ink-muted hover:text-ink"
                   }`}
                 >
-                  {category}
+                  {categoryLabels[category]}
                 </button>
               );
             })}
@@ -86,14 +90,12 @@ export function NewsHubClient({ articles }: { articles: BlogPost[] }) {
           </div>
         </div>
 
-        {/* Keyed content swap on tab switch */}
         <div key={activeCategory} className="animate-content-swap">
           {!leadPost && (
             <p className="mt-12 border border-rule bg-canvas px-6 py-12 text-center text-sm text-ink-muted">
-              No Insights briefings are currently published in this category.
+              {t.emptyCategory}
             </p>
           )}
-          {/* Top Asymmetric 7/5 Editorial Spread */}
           {leadPost && (
             <div className="mt-12 grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
               <article className="group flex flex-col lg:col-span-7">
@@ -112,19 +114,21 @@ export function NewsHubClient({ articles }: { articles: BlogPost[] }) {
                 </Link>
 
                 <h2 className="mt-6 font-serif text-2xl font-normal leading-snug text-ink transition-colors group-hover:text-accent sm:text-3xl">
-                  <Link href={getArticleHref(leadPost.slug)}>{leadPost.title}</Link>
+                  <Link href={getArticleHref(leadPost.slug)}>
+                    {leadPost.title}
+                  </Link>
                 </h2>
 
                 <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-rule pb-4 text-xs text-ink-muted">
                   <span className="font-medium text-ink-secondary">
-                    {leadPost.category}
+                    {categoryLabels[leadPost.category]}
                   </span>
                   <span className="tabular-dossier inline-flex items-center gap-1.5">
                     <Clock className="h-3.5 w-3.5" strokeWidth={1.6} />
-                    {leadPost.readingTimeMinutes} min read
+                    {t.minRead(leadPost.readingTimeMinutes)}
                   </span>
                   <span className="tabular-dossier">
-                    {formatDate(leadPost.publishedAt)}
+                    {formatDate(leadPost.publishedAt, locale)}
                   </span>
                 </div>
 
@@ -139,7 +143,7 @@ export function NewsHubClient({ articles }: { articles: BlogPost[] }) {
                     href={getArticleHref(leadPost.slug)}
                     className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:text-accent"
                   >
-                    Read full briefing
+                    {t.readFullBriefing}
                     <ArrowRight
                       className="h-3.5 w-3.5 text-accent transition-transform duration-300 dossier-ease group-hover:translate-x-1"
                       strokeWidth={1.75}
@@ -181,10 +185,11 @@ export function NewsHubClient({ articles }: { articles: BlogPost[] }) {
                           </p>
                           <div className="mt-4 flex items-center justify-between text-xs text-ink-muted">
                             <span className="font-medium text-ink-secondary">
-                              {post.category} · {post.readingTimeMinutes} min
+                              {categoryLabels[post.category]} ·{" "}
+                              {t.minShort(post.readingTimeMinutes)}
                             </span>
                             <span className="inline-flex items-center gap-1.5 font-semibold tracking-[0.1em] uppercase text-ink transition-colors group-hover:text-accent">
-                              Read
+                              {t.read}
                               <ArrowRight
                                 className="h-3.5 w-3.5 text-accent transition-transform duration-300 dossier-ease group-hover:translate-x-1"
                                 strokeWidth={1.75}
@@ -200,11 +205,10 @@ export function NewsHubClient({ articles }: { articles: BlogPost[] }) {
             </div>
           )}
 
-          {/* Remaining briefings in clean 3-column grid */}
           {archivePosts.length > 0 && (
             <div className="mt-16 border-t border-rule pt-14">
               <h2 className="font-serif text-2xl font-normal text-ink">
-                More Briefings
+                {t.moreBriefings}
               </h2>
               <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
                 {archivePosts.map((post) => (
@@ -225,20 +229,23 @@ export function NewsHubClient({ articles }: { articles: BlogPost[] }) {
                       />
                     </Link>
                     <h3 className="mt-5 font-serif text-xl font-normal leading-snug text-ink transition-colors group-hover:text-accent">
-                      <Link href={getArticleHref(post.slug)}>{post.title}</Link>
+                      <Link href={getArticleHref(post.slug)}>
+                        {post.title}
+                      </Link>
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                       {post.excerpt}
                     </p>
                     <div className="mt-4 flex items-center justify-between text-xs text-ink-muted">
                       <span>
-                        {post.category} · {post.readingTimeMinutes} min
+                        {categoryLabels[post.category]} ·{" "}
+                        {t.minShort(post.readingTimeMinutes)}
                       </span>
                       <Link
                         href={getArticleHref(post.slug)}
                         className="inline-flex items-center gap-1 font-semibold tracking-[0.1em] uppercase text-ink transition-colors group-hover:text-accent"
                       >
-                        Read
+                        {t.read}
                         <ArrowRight
                           className="h-3.5 w-3.5 text-accent transition-transform duration-300 dossier-ease group-hover:translate-x-1"
                           strokeWidth={1.75}

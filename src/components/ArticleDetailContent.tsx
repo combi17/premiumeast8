@@ -1,3 +1,5 @@
+"use client";
+
 import { ContentImage as Image } from "./ContentImage";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
@@ -7,8 +9,19 @@ import {
   getArticleHref,
   type BlogPost,
 } from "@/data/content";
+import { useLocale } from "./PreferencesProvider";
+import { LOCALIZED_ARTICLE_CATEGORIES, MESSAGES } from "@/lib/i18n";
 
-export function ArticleDetailContent({ post, articles }: { post: BlogPost; articles: BlogPost[] }) {
+export function ArticleDetailContent({
+  post,
+  articles,
+}: {
+  post: BlogPost;
+  articles: BlogPost[];
+}) {
+  const locale = useLocale();
+  const t = MESSAGES[locale].insights;
+  const categoryLabels = LOCALIZED_ARTICLE_CATEGORIES[locale];
   const relatedPosts = getRelatedBlogPosts(articles, post);
 
   return (
@@ -19,7 +32,7 @@ export function ArticleDetailContent({ post, articles }: { post: BlogPost; artic
           className="inline-flex items-center gap-2 text-xs font-medium text-ink-secondary transition-colors hover:text-ink"
         >
           <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.6} />
-          Back to Insights
+          {t.backToInsights}
         </Link>
 
         <h1 className="mt-6 font-serif text-3xl font-normal leading-[1.12] tracking-[-0.02em] text-ink sm:text-4xl lg:text-[2.75rem]">
@@ -27,13 +40,17 @@ export function ArticleDetailContent({ post, articles }: { post: BlogPost; artic
         </h1>
 
         <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-rule py-3.5 text-xs text-ink-muted">
-          <span className="font-medium text-ink-secondary">{post.category}</span>
+          <span className="font-medium text-ink-secondary">
+            {categoryLabels[post.category]}
+          </span>
           <span className="tabular-dossier inline-flex items-center gap-1.5">
             <Clock className="h-3.5 w-3.5" strokeWidth={1.6} />
-            {post.readingTimeMinutes} min read
+            {t.minRead(post.readingTimeMinutes)}
           </span>
           <span>{post.author}</span>
-          <span className="tabular-dossier">{formatDate(post.publishedAt)}</span>
+          <span className="tabular-dossier">
+            {formatDate(post.publishedAt, locale)}
+          </span>
         </div>
 
         <div className="relative mt-8 aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-rule bg-surface-subtle">
@@ -54,7 +71,6 @@ export function ArticleDetailContent({ post, articles }: { post: BlogPost; artic
             <p key={idx}>{paragraph}</p>
           ))}
 
-          {/* Editorial hairline pull-quote (top & bottom rules, pure typography) */}
           {post.pullQuote && (
             <blockquote className="my-8 border-y border-rule py-6 font-serif text-xl font-normal leading-relaxed text-ink sm:text-2xl">
               “{post.pullQuote}”
@@ -66,14 +82,12 @@ export function ArticleDetailContent({ post, articles }: { post: BlogPost; artic
           ))}
         </div>
 
-        {/* Quiet warm-stone briefing CTA */}
         <div className="mt-12 rounded-[2px] border border-rule bg-surface-tint p-6 sm:p-8">
           <h2 className="font-serif text-2xl font-normal text-ink">
-            Request tailored market briefing
+            {t.requestBriefingTitle}
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-            Discuss yield models, residency or NIE structuring, or current
-            off-market availability directly with our regional desk.
+            {t.requestBriefingBody}
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <Link
@@ -82,7 +96,7 @@ export function ArticleDetailContent({ post, articles }: { post: BlogPost; artic
               }`}
               className="inline-flex items-center gap-2 rounded-[2px] bg-accent px-5 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-white transition-colors hover:bg-accent-hover"
             >
-              Speak with an Advisor
+              {t.speakWithAdvisor}
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
             </Link>
             {post.relatedCountry && (
@@ -90,19 +104,18 @@ export function ArticleDetailContent({ post, articles }: { post: BlogPost; artic
                 href={`/destinations/${post.relatedCountry}`}
                 className="inline-flex items-center gap-2 rounded-[2px] border border-rule-strong bg-surface px-4 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:border-ink"
               >
-                Explore {post.category} Portfolio
+                {t.explorePortfolio(categoryLabels[post.category])}
               </Link>
             )}
           </div>
         </div>
       </article>
 
-      {/* Related Briefings */}
       {relatedPosts.length > 0 && (
         <section className="border-t border-rule bg-canvas py-16">
           <div className="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12">
             <h2 className="font-serif text-2xl font-normal text-ink">
-              Related Insights
+              {t.relatedInsights}
             </h2>
             <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2">
               {relatedPosts.map((item) => (
@@ -130,7 +143,8 @@ export function ArticleDetailContent({ post, articles }: { post: BlogPost; artic
                       {item.excerpt}
                     </p>
                     <p className="mt-3 text-xs text-ink-secondary">
-                      {item.category} · {item.readingTimeMinutes} min read
+                      {categoryLabels[item.category]} ·{" "}
+                      {t.minRead(item.readingTimeMinutes)}
                     </p>
                   </div>
                 </article>

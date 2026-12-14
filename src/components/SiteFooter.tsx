@@ -1,9 +1,15 @@
+"use client";
+
 import Link from "next/link";
 import { BrandLogo } from "./BrandLogo";
-import { COUNTRIES } from "@/data/content";
-import { SITE_CONFIG } from "@/lib/site-config";
+import { useLocale } from "./PreferencesProvider";
+import { getLocalizedCountries, MESSAGES } from "@/lib/i18n";
 
 export function SiteFooter() {
+  const locale = useLocale();
+  const t = MESSAGES[locale].footer;
+  const countries = getLocalizedCountries(locale);
+
   return (
     <footer className="border-t border-rule bg-canvas text-ink">
       <div className="mx-auto max-w-[1360px] px-5 py-16 sm:px-8 lg:px-12 lg:py-20">
@@ -11,19 +17,17 @@ export function SiteFooter() {
           <div className="lg:col-span-4">
             <BrandLogo variant="stacked" />
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-ink-muted">
-              Curated international real estate and market intelligence
-              exclusively for buyers, investors, and corporate office tenants
-              across Romania, UAE (Dubai), and Spain.
+              {t.tagline}
             </p>
           </div>
 
           <div className="grid gap-10 sm:grid-cols-3 lg:col-span-8">
             <div>
               <h2 className="text-xs font-semibold tracking-[0.14em] uppercase text-ink">
-                Countries
+                {t.countries}
               </h2>
               <ul className="mt-4 space-y-3 text-sm text-ink-secondary">
-                {COUNTRIES.map((country) => (
+                {countries.map((country) => (
                   <li key={country.code}>
                     <Link
                       href={`/destinations/${country.slug}`}
@@ -38,7 +42,7 @@ export function SiteFooter() {
 
             <div>
               <h2 className="text-xs font-semibold tracking-[0.14em] uppercase text-ink">
-                Portfolio
+                {t.portfolio}
               </h2>
               <ul className="mt-4 space-y-3 text-sm text-ink-secondary">
                 <li>
@@ -46,7 +50,7 @@ export function SiteFooter() {
                     href="/properties"
                     className="transition-colors hover:text-accent"
                   >
-                    All Properties
+                    {t.allProperties}
                   </Link>
                 </li>
                 <li>
@@ -54,7 +58,7 @@ export function SiteFooter() {
                     href="/properties?transaction=sale"
                     className="transition-colors hover:text-accent"
                   >
-                    Residences for Sale
+                    {t.residencesForSale}
                   </Link>
                 </li>
                 <li>
@@ -62,7 +66,7 @@ export function SiteFooter() {
                     href="/properties?transaction=rent"
                     className="transition-colors hover:text-accent"
                   >
-                    Prime Rentals
+                    {t.primeRentals}
                   </Link>
                 </li>
                 <li>
@@ -70,7 +74,7 @@ export function SiteFooter() {
                     href="/properties?type=commercial&transaction=rent"
                     className="transition-colors hover:text-accent"
                   >
-                    Corporate Office Space
+                    {t.corporateOfficeSpace}
                   </Link>
                 </li>
               </ul>
@@ -78,7 +82,7 @@ export function SiteFooter() {
 
             <div>
               <h2 className="text-xs font-semibold tracking-[0.14em] uppercase text-ink">
-                Advisory
+                {t.advisory}
               </h2>
               <ul className="mt-4 space-y-3 text-sm text-ink-secondary">
                 <li>
@@ -86,7 +90,7 @@ export function SiteFooter() {
                     href="/news"
                     className="transition-colors hover:text-accent"
                   >
-                    {SITE_CONFIG.editorialSectionLabel} &amp; Research
+                    {t.insightsResearch}
                   </Link>
                 </li>
                 <li>
@@ -94,7 +98,7 @@ export function SiteFooter() {
                     href="/about"
                     className="transition-colors hover:text-accent"
                   >
-                    About {SITE_CONFIG.brandName}
+                    {t.aboutBrand}
                   </Link>
                 </li>
                 <li>
@@ -102,7 +106,7 @@ export function SiteFooter() {
                     href="/contact"
                     className="transition-colors hover:text-accent"
                   >
-                    Private Consultation
+                    {t.privateConsultation}
                   </Link>
                 </li>
               </ul>
@@ -111,10 +115,7 @@ export function SiteFooter() {
         </div>
 
         <div className="flex flex-col justify-between gap-3 pt-8 text-xs text-ink-muted sm:flex-row sm:items-center">
-          <p>
-            © 2026 {SITE_CONFIG.brandName} — Real Estate Since 2004. Buyer &amp;
-            corporate tenant advisory.
-          </p>
+          <p>{t.copyright}</p>
         </div>
       </div>
     </footer>

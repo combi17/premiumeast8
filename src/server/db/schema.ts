@@ -17,6 +17,10 @@ export const advisorProfile = pgTable("advisor_profile", {
   phone: text().notNull(),
   whatsapp: text().notNull(),
   office: text().notNull(),
+  photo: text().notNull().default(""),
+  bio: text().notNull().default(""),
+  linkedin: text().notNull().default(""),
+  facebook: text().notNull().default(""),
   ...dates(),
 }, (table) => [check("advisor_singleton", sql`${table.id} = 1`)]);
 
