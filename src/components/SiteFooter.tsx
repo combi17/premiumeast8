@@ -21,7 +21,7 @@ export function SiteFooter() {
             </p>
           </div>
 
-          <div className="grid gap-10 sm:grid-cols-3 lg:col-span-8">
+          <div className="grid grid-cols-2 gap-10 sm:grid-cols-4 lg:col-span-8">
             <div>
               <h2 className="text-xs font-semibold tracking-[0.14em] uppercase text-ink">
                 {t.countries}
@@ -107,6 +107,38 @@ export function SiteFooter() {
                     className="transition-colors hover:text-accent"
                   >
                     {t.privateConsultation}
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h2 className="text-xs font-semibold tracking-[0.14em] uppercase text-ink">
+                {t.legal}
+              </h2>
+              <ul className="mt-4 space-y-3 text-sm text-ink-secondary">
+                <li>
+                  <Link
+                    href="/legal/gdpr"
+                    className="transition-colors hover:text-accent"
+                  >
+                    {t.gdpr}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/legal/cookies"
+                    className="transition-colors hover:text-accent"
+                  >
+                    {t.cookiePolicy}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/legal/anpc"
+                    className="transition-colors hover:text-accent"
+                  >
+                    {t.anpc}
                   </Link>
                 </li>
               </ul>

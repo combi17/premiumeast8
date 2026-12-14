@@ -171,7 +171,7 @@ export function SelectMenu({
         }`;
 
   return (
-    <div ref={rootRef} className={`relative ${className}`}>
+    <div ref={rootRef} className={`relative ${open ? "z-40" : ""} ${className}`}>
       {name && <input type="hidden" name={name} value={currentValue} />}
 
       <button

@@ -252,7 +252,7 @@ a {
 }
 
 .animate-route-enter {
-  animation: pe-route-enter 180ms var(--ease-editorial) both;
+  animation: pe-route-enter 180ms var(--ease-editorial) backwards;
 }
 
 .animate-content-swap {

@@ -117,7 +117,7 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
                 {property.rooms}{" "}
                 {property.propertyType === "commercial" ? t.suites : t.rooms} ·{" "}
                 {property.bathrooms} {t.baths} · {property.usableArea} m²
-                {property.plotArea ? ` · ${property.plotArea} m² ${t.plot}` : ""}
+                {property.plotArea ? ` · ${t.plot} ${property.plotArea} m²` : ""}
               </p>
               <Link
                 href={getPropertyHref(property.slug)}
@@ -205,7 +205,7 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
             {property.rooms}{" "}
             {property.propertyType === "commercial" ? t.suites : t.rooms} ·{" "}
             {property.bathrooms} {t.baths} · {property.usableArea} m²
-            {property.plotArea ? ` · ${property.plotArea} m² ${t.plot}` : ""}
+            {property.plotArea ? ` · ${t.plot} ${property.plotArea} m²` : ""}
           </p>
         </div>
       </div>

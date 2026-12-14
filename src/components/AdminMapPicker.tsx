@@ -12,6 +12,11 @@ const STYLE_URLS = {
   dark: "https://tiles.openfreemap.org/styles/dark",
 } as const;
 
+const FALLBACK_STYLE_URLS = {
+  light: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
+  dark: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
+} as const;
+
 interface AdminMapPickerProps {
   country: CountryCode;
   city: string;
@@ -47,9 +52,13 @@ export function AdminMapPicker({
 
   useEffect(() => {
     let cancelled = false;
+    let observer: ResizeObserver | null = null;
+    let usedFallback = false;
+
     async function init() {
       if (!containerRef.current || mapRef.current) return;
-      const lib = await import("maplibre-gl");
+      const mod = await import("maplibre-gl");
+      const lib = (mod.Map ? mod : (mod as unknown as { default: typeof mod }).default);
       if (cancelled || !containerRef.current) return;
       libRef.current = lib;
 
@@ -67,11 +76,27 @@ export function AdminMapPicker({
         attributionControl: { compact: true },
       });
 
+      map.on("load", () => {
+        if (!cancelled) map.resize();
+      });
+
+      map.on("error", () => {
+        if (!usedFallback && !cancelled) {
+          usedFallback = true;
+          map.setStyle(FALLBACK_STYLE_URLS[prevTheme.current]);
+        }
+      });
+
       map.on("click", (event) => {
         const nextLat = Number(event.lngLat.lat.toFixed(6));
         const nextLng = Number(event.lngLat.lng.toFixed(6));
         onChangeRef.current({ latitude: nextLat, longitude: nextLng });
       });
+
+      observer = new ResizeObserver(() => {
+        map.resize();
+      });
+      observer.observe(containerRef.current);
 
       mapRef.current = map;
     }
@@ -79,6 +104,7 @@ export function AdminMapPicker({
     void init();
     return () => {
       cancelled = true;
+      observer?.disconnect();
       markerRef.current?.remove();
       markerRef.current = null;
       mapRef.current?.remove();

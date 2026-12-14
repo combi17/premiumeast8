@@ -83,7 +83,7 @@ export function CountrySearchBar({
   ];
 
   return (
-    <form onSubmit={handleSubmit} className="w-full max-w-xl">
+    <form onSubmit={handleSubmit} className="relative z-20 w-full max-w-xl">
       <div
         ref={containerRef}
         role="tablist"
@@ -141,7 +141,7 @@ export function CountrySearchBar({
         </div>
 
         {tab !== "office" && (
-          <div className="animate-content-swap sm:w-[196px] sm:shrink-0">
+          <div className="sm:w-[196px] sm:shrink-0">
             <label htmlFor="country-type" className="sr-only">
               {t.propertyTypeLabel}
             </label>

@@ -40,6 +40,11 @@ const MAP_STYLES = {
   dark: "https://tiles.openfreemap.org/styles/dark",
 } as const;
 
+const FALLBACK_MAP_STYLES = {
+  light: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
+  dark: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
+} as const;
+
 export interface MapBoundsBox {
   north: number;
   south: number;
@@ -121,9 +126,13 @@ export function PropertySplitMap({
   // Initialize MapLibre GL map once
   useEffect(() => {
     let cancelled = false;
+    let observer: ResizeObserver | null = null;
+    let usedFallback = false;
+
     async function init() {
       if (!containerRef.current || mapRef.current) return;
-      const lib = await import("maplibre-gl");
+      const mod = await import("maplibre-gl");
+      const lib = (mod.Map ? mod : (mod as unknown as { default: typeof mod }).default);
       if (cancelled || !containerRef.current) return;
       libRef.current = lib;
 
@@ -137,7 +146,17 @@ export function PropertySplitMap({
       });
 
       map.on("load", () => {
-        if (!cancelled) setMapReady(true);
+        if (!cancelled) {
+          map.resize();
+          setMapReady(true);
+        }
+      });
+
+      map.on("error", () => {
+        if (!usedFallback && !cancelled) {
+          usedFallback = true;
+          map.setStyle(FALLBACK_MAP_STYLES[prevThemeRef.current]);
+        }
       });
 
       map.on("moveend", () => {
@@ -155,12 +174,18 @@ export function PropertySplitMap({
         }
       });
 
+      observer = new ResizeObserver(() => {
+        map.resize();
+      });
+      observer.observe(containerRef.current);
+
       mapRef.current = map;
     }
 
     void init();
     return () => {
       cancelled = true;
+      observer?.disconnect();
       for (const { marker } of markersRef.current.values()) {
         marker.remove();
       }

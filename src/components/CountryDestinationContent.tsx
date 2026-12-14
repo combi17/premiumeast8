@@ -106,7 +106,7 @@ export function CountryDestinationContent({
             <span className="text-ink-secondary">{country.name}</span>
           </nav>
 
-          <div className="mt-6 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+          <div className="relative z-20 mt-6 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
             <div className="max-w-xl">
               <h1 className="font-serif text-4xl font-normal leading-[1.08] tracking-[-0.02em] text-ink sm:text-5xl">
                 {country.name}

@@ -272,14 +272,47 @@ export function getCountryBySlug(slug: string): CountryInfo | undefined {
   return COUNTRIES.find((c) => c.slug === slug);
 }
 
+function normalizeAreaName(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .trim();
+}
+
 export function getSimilarProperties(
   properties: Property[],
   property: Property,
   limit = 3
 ): Property[] {
-  return properties.filter(
-    (p) => p.country === property.country && p.id !== property.id
-  ).slice(0, limit);
+  const isOffice = property.propertyType === "commercial";
+  const targetNeighborhood = normalizeAreaName(property.neighborhood);
+  const targetCity = normalizeAreaName(property.city);
+
+  const matches = properties.filter((candidate) => {
+    if (candidate.id === property.id) return false;
+    if (candidate.country !== property.country) return false;
+    if (candidate.transactionType !== property.transactionType) return false;
+    if ((candidate.propertyType === "commercial") !== isOffice) return false;
+
+    const candNeighborhood = normalizeAreaName(candidate.neighborhood);
+    const candCity = normalizeAreaName(candidate.city);
+    const sameNeighborhood = Boolean(targetNeighborhood && candNeighborhood === targetNeighborhood);
+    const sameCity = Boolean(targetCity && candCity === targetCity);
+    return sameNeighborhood || sameCity;
+  });
+
+  return matches
+    .toSorted((a, b) => {
+      const aSameArea = normalizeAreaName(a.neighborhood) === targetNeighborhood ? 1 : 0;
+      const bSameArea = normalizeAreaName(b.neighborhood) === targetNeighborhood ? 1 : 0;
+      if (aSameArea !== bSameArea) return bSameArea - aSameArea;
+      return (
+        Math.abs(a.priceEur - property.priceEur) -
+        Math.abs(b.priceEur - property.priceEur)
+      );
+    })
+    .slice(0, limit);
 }
 
 export function getRelatedBlogPosts(

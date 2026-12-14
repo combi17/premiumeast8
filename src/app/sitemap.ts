@@ -9,7 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!isIndexable()) return [];
   const origin = siteOrigin();
   const [properties, articles] = await Promise.all([getPublishedProperties(), getPublishedArticles()]);
-  const paths = ["/", "/properties", "/news", "/about", "/contact", ...COUNTRIES.map((country) => `/destinations/${country.slug}`)];
+  const paths = ["/", "/properties", "/news", "/about", "/contact", "/legal/gdpr", "/legal/cookies", "/legal/anpc", ...COUNTRIES.map((country) => `/destinations/${country.slug}`)];
   return [
     ...paths.map((path) => ({ url: `${origin}${path}` })),
     ...properties.map(({ slug }) => ({ url: `${origin}${getPropertyHref(slug)}` })),

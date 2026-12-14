@@ -1,8 +1,17 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { ContentImage as Image } from "./ContentImage";
-import { ChevronLeft, ChevronRight, Images, X } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Images,
+  RotateCcw,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
 import { useLocale } from "./PreferencesProvider";
 import { MESSAGES } from "@/lib/i18n";
 
@@ -11,6 +20,10 @@ interface PropertyGalleryProps {
   title: string;
   statusLabel?: string | null;
 }
+
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 3;
+const ZOOM_STEP = 0.5;
 
 export function PropertyGallery({
   images,
@@ -21,19 +34,85 @@ export function PropertyGallery({
   const t = MESSAGES[locale].propertyDetail;
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [lightboxVisible, setLightboxVisible] = useState<boolean>(false);
+  const [zoom, setZoom] = useState<number>(MIN_ZOOM);
+  const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [dragging, setDragging] = useState<boolean>(false);
+
   const touchStartX = useRef<number | null>(null);
+  const dragOrigin = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    panX: number;
+    panY: number;
+    moved: boolean;
+  } | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+
+  const resetZoom = useCallback(() => {
+    setZoom(MIN_ZOOM);
+    setPan({ x: 0, y: 0 });
+    setDragging(false);
+    dragOrigin.current = null;
+  }, []);
+
+  const clampPan = useCallback(
+    (nextX: number, nextY: number, nextZoom: number) => {
+      if (nextZoom <= 1) return { x: 0, y: 0 };
+      const stage = stageRef.current;
+      const maxX = stage ? ((stage.clientWidth * (nextZoom - 1)) / 2) : 360;
+      const maxY = stage ? ((stage.clientHeight * (nextZoom - 1)) / 2) : 260;
+      return {
+        x: Math.max(-maxX, Math.min(maxX, nextX)),
+        y: Math.max(-maxY, Math.min(maxY, nextY)),
+      };
+    },
+    []
+  );
+
+  const applyZoom = useCallback(
+    (updater: (current: number) => number) => {
+      setZoom((prev) => {
+        const next = Math.max(
+          MIN_ZOOM,
+          Math.min(MAX_ZOOM, Number(updater(prev).toFixed(2)))
+        );
+        if (next <= MIN_ZOOM) {
+          setPan({ x: 0, y: 0 });
+        } else {
+          setPan((currentPan) => clampPan(currentPan.x, currentPan.y, next));
+        }
+        return next;
+      });
+    },
+    [clampPan]
+  );
+
+  const navigatePhoto = useCallback(
+    (delta: number) => {
+      resetZoom();
+      setLightboxIndex((prev) =>
+        prev === null ? null : (prev + delta + images.length) % images.length
+      );
+    },
+    [images.length, resetZoom]
+  );
 
   function openLightbox(index: number) {
+    resetZoom();
     setLightboxIndex(index);
     requestAnimationFrame(() => {
       requestAnimationFrame(() => setLightboxVisible(true));
     });
   }
 
-  function closeLightbox() {
+  const closeLightbox = useCallback(() => {
     setLightboxVisible(false);
-    setTimeout(() => setLightboxIndex(null), 160);
-  }
+    setTimeout(() => {
+      setLightboxIndex(null);
+      resetZoom();
+    }, 160);
+  }, [resetZoom]);
 
   useEffect(() => {
     if (lightboxIndex === null) return;
@@ -41,15 +120,19 @@ export function PropertyGallery({
     document.body.style.overflow = "hidden";
     function handleKey(e: KeyboardEvent) {
       if (e.key === "Escape") closeLightbox();
-      if (e.key === "ArrowRight") {
-        setLightboxIndex((prev) =>
-          prev === null ? null : (prev + 1) % images.length
-        );
+      if (e.key === "ArrowRight" && images.length > 1) navigatePhoto(1);
+      if (e.key === "ArrowLeft" && images.length > 1) navigatePhoto(-1);
+      if (e.key === "+" || e.key === "=") {
+        e.preventDefault();
+        applyZoom((z) => z + ZOOM_STEP);
       }
-      if (e.key === "ArrowLeft") {
-        setLightboxIndex((prev) =>
-          prev === null ? null : (prev - 1 + images.length) % images.length
-        );
+      if (e.key === "-") {
+        e.preventDefault();
+        applyZoom((z) => z - ZOOM_STEP);
+      }
+      if (e.key === "0") {
+        e.preventDefault();
+        resetZoom();
       }
     }
     document.addEventListener("keydown", handleKey);
@@ -57,10 +140,245 @@ export function PropertyGallery({
       document.body.style.overflow = prevOverflow;
       document.removeEventListener("keydown", handleKey);
     };
-  }, [lightboxIndex, images.length]);
+  }, [lightboxIndex, images.length, closeLightbox, navigatePhoto, applyZoom, resetZoom]);
 
   const primary = images[0];
   const secondary = images.slice(1, 3);
+
+  const lightboxNode =
+    lightboxIndex !== null && typeof document !== "undefined"
+      ? createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={t.photoGalleryAria(title)}
+            className={`fixed inset-0 z-[100] flex flex-col bg-surface transition-opacity ${
+              lightboxVisible
+                ? "opacity-100 duration-200 dossier-ease"
+                : "opacity-0 duration-150 ease-in"
+            }`}
+          >
+            {/* Top Bar: Counter left + Zoom Controls & Close X right */}
+            <div className="flex items-center justify-between gap-4 border-b border-rule bg-surface px-4 py-3.5 sm:px-8">
+              <p className="tabular-dossier min-w-0 truncate text-xs font-medium text-ink-muted">
+                <span className="text-ink">{title}</span> — {lightboxIndex + 1} /{" "}
+                {images.length}
+              </p>
+
+              <div className="flex shrink-0 items-center gap-2">
+                {/* Zoom controls */}
+                <div className="inline-flex items-center overflow-hidden rounded-[2px] border border-rule-strong bg-surface">
+                  <button
+                    type="button"
+                    onClick={() => applyZoom((z) => z - ZOOM_STEP)}
+                    disabled={zoom <= MIN_ZOOM}
+                    aria-label={t.zoomOut}
+                    title={t.zoomOut}
+                    className="inline-flex h-9 w-9 items-center justify-center border-r border-rule text-ink transition-colors hover:bg-canvas hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <ZoomOut className="h-4 w-4" strokeWidth={1.6} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={resetZoom}
+                    disabled={zoom <= MIN_ZOOM}
+                    aria-label={t.resetZoom}
+                    title={t.resetZoom}
+                    className="tabular-dossier inline-flex h-9 min-w-[3.5rem] items-center justify-center gap-1 border-r border-rule px-2 text-xs font-medium text-ink transition-colors hover:bg-canvas hover:text-accent disabled:cursor-default disabled:hover:bg-transparent disabled:hover:text-ink"
+                  >
+                    <span>{Math.round(zoom * 100)}%</span>
+                    {zoom > MIN_ZOOM && (
+                      <RotateCcw className="h-3 w-3 text-ink-muted" strokeWidth={1.6} />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => applyZoom((z) => z + ZOOM_STEP)}
+                    disabled={zoom >= MAX_ZOOM}
+                    aria-label={t.zoomIn}
+                    title={t.zoomIn}
+                    className="inline-flex h-9 w-9 items-center justify-center text-ink transition-colors hover:bg-canvas hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <ZoomIn className="h-4 w-4" strokeWidth={1.6} />
+                  </button>
+                </div>
+
+                {/* Close X button */}
+                <button
+                  type="button"
+                  onClick={closeLightbox}
+                  aria-label={t.closeGallery}
+                  title={t.closeGallery}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-[2px] border border-rule-strong bg-surface text-ink transition-colors hover:border-accent hover:text-accent"
+                >
+                  <X className="h-4 w-4" strokeWidth={1.75} />
+                </button>
+              </div>
+            </div>
+
+            {/* Interactive Stage: clicking outside the photo frame closes the gallery */}
+            <div
+              onClick={(e) => {
+                if (e.target === e.currentTarget) {
+                  closeLightbox();
+                }
+              }}
+              onWheel={(e) => {
+                e.preventDefault();
+                applyZoom((z) => z + (e.deltaY < 0 ? 0.25 : -0.25));
+              }}
+              onTouchStart={(e) => {
+                if (zoom > 1 || e.changedTouches.length !== 1) return;
+                touchStartX.current = e.changedTouches[0]?.clientX ?? null;
+              }}
+              onTouchEnd={(e) => {
+                if (zoom > 1 || touchStartX.current === null || images.length < 2) {
+                  touchStartX.current = null;
+                  return;
+                }
+                const deltaX =
+                  (e.changedTouches[0]?.clientX ?? 0) - touchStartX.current;
+                touchStartX.current = null;
+                if (Math.abs(deltaX) < 40) return;
+                navigatePhoto(deltaX < 0 ? 1 : -1);
+              }}
+              className="relative flex flex-1 items-center justify-center overflow-hidden bg-canvas px-4 py-6 sm:px-14"
+            >
+              {images.length > 1 && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigatePhoto(-1);
+                  }}
+                  aria-label={t.prevPhoto}
+                  className="absolute left-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-rule-strong bg-surface/95 text-ink transition-colors hover:border-accent hover:text-accent"
+                >
+                  <ChevronLeft className="h-5 w-5" strokeWidth={1.6} />
+                </button>
+              )}
+
+              <div
+                ref={stageRef}
+                key={lightboxIndex}
+                onClick={(e) => e.stopPropagation()}
+                onDoubleClick={() =>
+                  applyZoom((z) => (z > MIN_ZOOM ? MIN_ZOOM : 2))
+                }
+                onPointerDown={(e) => {
+                  if (zoom <= MIN_ZOOM) return;
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  setDragging(true);
+                  dragOrigin.current = {
+                    pointerId: e.pointerId,
+                    startX: e.clientX,
+                    startY: e.clientY,
+                    panX: pan.x,
+                    panY: pan.y,
+                    moved: false,
+                  };
+                }}
+                onPointerMove={(e) => {
+                  const origin = dragOrigin.current;
+                  if (!origin || origin.pointerId !== e.pointerId) return;
+                  const dx = e.clientX - origin.startX;
+                  const dy = e.clientY - origin.startY;
+                  if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+                    origin.moved = true;
+                  }
+                  setPan(clampPan(origin.panX + dx, origin.panY + dy, zoom));
+                }}
+                onPointerUp={(e) => {
+                  if (dragOrigin.current?.pointerId === e.pointerId) {
+                    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+                      e.currentTarget.releasePointerCapture(e.pointerId);
+                    }
+                    dragOrigin.current = null;
+                    setDragging(false);
+                  }
+                }}
+                onPointerCancel={() => {
+                  dragOrigin.current = null;
+                  setDragging(false);
+                }}
+                className={`animate-image-crossfade relative h-full max-h-[76vh] w-full max-w-5xl select-none overflow-hidden rounded-[2px] border border-rule bg-surface ${
+                  zoom > MIN_ZOOM
+                    ? dragging
+                      ? "cursor-grabbing"
+                      : "cursor-grab"
+                    : "cursor-zoom-in"
+                }`}
+                style={{ touchAction: zoom > MIN_ZOOM ? "none" : "pan-y" }}
+              >
+                <div
+                  className={`relative h-full w-full ${
+                    dragging
+                      ? ""
+                      : "transition-transform duration-200 dossier-ease"
+                  }`}
+                  style={{
+                    transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
+                  }}
+                >
+                  <Image
+                    src={images[lightboxIndex]}
+                    alt={`${title} — ${lightboxIndex + 1}`}
+                    fill
+                    sizes="90vw"
+                    draggable={false}
+                    className="pointer-events-none object-contain"
+                  />
+                </div>
+              </div>
+
+              {images.length > 1 && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigatePhoto(1);
+                  }}
+                  aria-label={t.nextPhoto}
+                  className="absolute right-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-rule-strong bg-surface/95 text-ink transition-colors hover:border-accent hover:text-accent"
+                >
+                  <ChevronRight className="h-5 w-5" strokeWidth={1.6} />
+                </button>
+              )}
+            </div>
+
+            {/* Thumbnail Strip (shown cleanly when there are multiple photos, or subtle single bar) */}
+            {images.length > 1 && (
+              <div className="no-scrollbar flex items-center justify-start gap-3 overflow-x-auto border-t border-rule bg-surface px-5 py-3.5 sm:justify-center">
+                {images.map((src, idx) => (
+                  <button
+                    key={`thumb-${idx}`}
+                    type="button"
+                    onClick={() => {
+                      resetZoom();
+                      setLightboxIndex(idx);
+                    }}
+                    aria-label={t.viewPhoto(idx + 1)}
+                    className={`relative h-14 w-20 shrink-0 overflow-hidden rounded-[2px] border transition-colors ${
+                      idx === lightboxIndex
+                        ? "border-accent ring-1 ring-accent"
+                        : "border-rule opacity-70 hover:opacity-100"
+                    }`}
+                  >
+                    <Image
+                      src={src}
+                      alt=""
+                      fill
+                      sizes="80px"
+                      className="object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>,
+          document.body
+        )
+      : null;
 
   return (
     <>
@@ -124,114 +442,7 @@ export function PropertyGallery({
         )}
       </div>
 
-      {lightboxIndex !== null && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={t.photoGalleryAria(title)}
-          className={`fixed inset-0 z-50 flex flex-col bg-surface transition-opacity ${
-            lightboxVisible
-              ? "opacity-100 duration-200 dossier-ease"
-              : "opacity-0 duration-150 ease-in"
-          }`}
-        >
-          <div className="flex items-center justify-between border-b border-rule px-5 py-4 sm:px-8">
-            <p className="tabular-dossier text-xs font-medium text-ink-muted">
-              {title} — {lightboxIndex + 1} / {images.length}
-            </p>
-            <button
-              type="button"
-              onClick={closeLightbox}
-              aria-label={t.closeGallery}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-rule-strong bg-surface text-ink transition-colors hover:border-ink"
-            >
-              <X className="h-4 w-4" strokeWidth={1.6} />
-            </button>
-          </div>
-
-          <div
-            onTouchStart={(e) => {
-              touchStartX.current = e.changedTouches[0]?.clientX ?? null;
-            }}
-            onTouchEnd={(e) => {
-              if (touchStartX.current === null || images.length < 2) return;
-              const deltaX =
-                (e.changedTouches[0]?.clientX ?? 0) - touchStartX.current;
-              touchStartX.current = null;
-              if (Math.abs(deltaX) < 40) return;
-              setLightboxIndex((prev) =>
-                prev === null
-                  ? null
-                  : deltaX < 0
-                    ? (prev + 1) % images.length
-                    : (prev - 1 + images.length) % images.length
-              );
-            }}
-            className="relative flex flex-1 items-center justify-center bg-canvas px-4 py-6 sm:px-14"
-          >
-            <button
-              type="button"
-              onClick={() =>
-                setLightboxIndex(
-                  (lightboxIndex - 1 + images.length) % images.length
-                )
-              }
-              aria-label={t.prevPhoto}
-              className="absolute left-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-rule-strong bg-surface text-ink transition-colors hover:border-ink"
-            >
-              <ChevronLeft className="h-5 w-5" strokeWidth={1.6} />
-            </button>
-
-            <div
-              key={lightboxIndex}
-              className="animate-image-crossfade relative h-full max-h-[72vh] w-full max-w-5xl overflow-hidden rounded-[2px] border border-rule bg-surface"
-            >
-              <Image
-                src={images[lightboxIndex]}
-                alt={`${title} — ${lightboxIndex + 1}`}
-                fill
-                sizes="90vw"
-                className="object-contain"
-              />
-            </div>
-
-            <button
-              type="button"
-              onClick={() =>
-                setLightboxIndex((lightboxIndex + 1) % images.length)
-              }
-              aria-label={t.nextPhoto}
-              className="absolute right-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-rule-strong bg-surface text-ink transition-colors hover:border-ink"
-            >
-              <ChevronRight className="h-5 w-5" strokeWidth={1.6} />
-            </button>
-          </div>
-
-          <div className="no-scrollbar flex items-center justify-start gap-3 overflow-x-auto border-t border-rule bg-surface px-5 py-4 sm:justify-center">
-            {images.map((src, idx) => (
-              <button
-                key={`thumb-${idx}`}
-                type="button"
-                onClick={() => setLightboxIndex(idx)}
-                aria-label={t.viewPhoto(idx + 1)}
-                className={`relative h-14 w-20 shrink-0 overflow-hidden rounded-[2px] border transition-colors ${
-                  idx === lightboxIndex
-                    ? "border-accent ring-1 ring-accent"
-                    : "border-rule opacity-70 hover:opacity-100"
-                }`}
-              >
-                <Image
-                  src={src}
-                  alt=""
-                  fill
-                  sizes="80px"
-                  className="object-cover"
-                />
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+      {lightboxNode}
     </>
   );
 }

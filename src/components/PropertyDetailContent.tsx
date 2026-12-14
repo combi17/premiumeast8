@@ -3,6 +3,7 @@
 import Link from "next/link";
 import {
   ArrowLeft,
+  ArrowRight,
   Bath,
   BedDouble,
   Building2,
@@ -126,66 +127,108 @@ export function PropertyDetailContent({
               </p>
             </div>
 
-            <div className="mt-7 flex flex-wrap gap-x-7 gap-y-4 border-y border-rule py-5 text-sm text-ink">
-              <div className="inline-flex items-center gap-2">
+            {/* 2-tier Architectural Specs Strip: crisp tabular value over quiet muted label */}
+            <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-rule py-5 sm:grid-cols-3 lg:flex lg:flex-wrap lg:gap-x-9 lg:gap-y-5">
+              <div className="flex items-start gap-2.5">
                 <BedDouble
-                  className="h-4 w-4 text-ink-muted"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted"
                   strokeWidth={1.5}
                 />
-                <span className="tabular-dossier">
-                  {property.rooms}{" "}
-                  {property.propertyType === "commercial" ? t.suites : t.rooms}
-                </span>
+                <div className="min-w-0">
+                  <dd className="tabular-dossier text-base font-medium leading-tight text-ink">
+                    {property.rooms}
+                  </dd>
+                  <dt className="mt-0.5 text-xs text-ink-muted">
+                    {property.propertyType === "commercial" ? t.suites : t.rooms}
+                  </dt>
+                </div>
               </div>
 
-              <div className="inline-flex items-center gap-2">
-                <Bath className="h-4 w-4 text-ink-muted" strokeWidth={1.5} />
-                <span className="tabular-dossier">
-                  {property.bathrooms} {t.bathrooms}
-                </span>
+              <div className="flex items-start gap-2.5">
+                <Bath
+                  className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted"
+                  strokeWidth={1.5}
+                />
+                <div className="min-w-0">
+                  <dd className="tabular-dossier text-base font-medium leading-tight text-ink">
+                    {property.bathrooms}
+                  </dd>
+                  <dt className="mt-0.5 text-xs text-ink-muted">
+                    {t.bathrooms}
+                  </dt>
+                </div>
               </div>
 
-              <div className="inline-flex items-center gap-2">
+              <div className="flex items-start gap-2.5">
                 <Maximize2
-                  className="h-4 w-4 text-ink-muted"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted"
                   strokeWidth={1.5}
                 />
-                <span className="tabular-dossier">
-                  {property.usableArea} m² {t.livingArea}
-                </span>
+                <div className="min-w-0">
+                  <dd className="tabular-dossier text-base font-medium leading-tight text-ink">
+                    {property.usableArea}
+                    <span className="ml-1 text-xs font-normal text-ink-secondary">
+                      m²
+                    </span>
+                  </dd>
+                  <dt className="mt-0.5 text-xs text-ink-muted">
+                    {t.livingArea}
+                  </dt>
+                </div>
               </div>
 
               {property.plotArea && (
-                <div className="inline-flex items-center gap-2">
-                  <Trees className="h-4 w-4 text-ink-muted" strokeWidth={1.5} />
-                  <span className="tabular-dossier">
-                    {property.plotArea} m² {t.plot}
-                  </span>
+                <div className="flex items-start gap-2.5">
+                  <Trees
+                    className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted"
+                    strokeWidth={1.5}
+                  />
+                  <div className="min-w-0">
+                    <dd className="tabular-dossier text-base font-medium leading-tight text-ink">
+                      {property.plotArea}
+                      <span className="ml-1 text-xs font-normal text-ink-secondary">
+                        m²
+                      </span>
+                    </dd>
+                    <dt className="mt-0.5 text-xs text-ink-muted">
+                      {t.plotArea}
+                    </dt>
+                  </div>
                 </div>
               )}
 
               {property.floor && (
-                <div className="inline-flex items-center gap-2">
+                <div className="flex items-start gap-2.5">
                   <Building2
-                    className="h-4 w-4 text-ink-muted"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted"
                     strokeWidth={1.5}
                   />
-                  <span>{property.floor}</span>
+                  <div className="min-w-0">
+                    <dd className="text-base font-medium leading-tight text-ink">
+                      {property.floor}
+                    </dd>
+                    <dt className="mt-0.5 text-xs text-ink-muted">{t.floor}</dt>
+                  </div>
                 </div>
               )}
 
               {property.yearBuilt && (
-                <div className="inline-flex items-center gap-2">
+                <div className="flex items-start gap-2.5">
                   <Calendar
-                    className="h-4 w-4 text-ink-muted"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted"
                     strokeWidth={1.5}
                   />
-                  <span className="tabular-dossier">
-                    {t.built} {property.yearBuilt}
-                  </span>
+                  <div className="min-w-0">
+                    <dd className="tabular-dossier text-base font-medium leading-tight text-ink">
+                      {property.yearBuilt}
+                    </dd>
+                    <dt className="mt-0.5 text-xs text-ink-muted">
+                      {t.yearBuilt}
+                    </dt>
+                  </div>
                 </div>
               )}
-            </div>
+            </dl>
 
             <section className="mt-10">
               <h2 className="font-serif text-2xl font-normal text-ink">
@@ -279,28 +322,67 @@ export function PropertyDetailContent({
             <PropertyAdvisorCard property={property} advisor={advisor} />
           </div>
         </div>
+      </div>
 
-        {similar.length > 0 && (
-          <section className="mt-20 border-t border-rule pt-14">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className="font-serif text-2xl font-normal text-ink sm:text-3xl">
-                {t.morePropertiesIn(country.shortLabel)}
-              </h2>
-              <Link
-                href={`/properties?country=${country.code}`}
-                className="text-xs font-semibold tracking-[0.1em] uppercase text-ink underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
-              >
-                {t.viewAllCountry(country.shortLabel)}
-              </Link>
-            </div>
-            <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-              {similar.map((item) => (
-                <PropertyCard key={item.id} property={item} />
-              ))}
+      {/* Similar Properties — rendered strictly when >= 1 matching property exists */}
+      {similar.length > 0 && (() => {
+        const isOffice = property.propertyType === "commercial";
+        const sameCityAndArea =
+          property.neighborhood.trim().toLowerCase() ===
+          property.city.trim().toLowerCase();
+        const locationLabel = sameCityAndArea
+          ? property.city
+          : locale === "ro"
+            ? `${property.neighborhood} și ${property.city}`
+            : `${property.neighborhood} & ${property.city}`;
+        const similarHref = `/properties?country=${property.country}&transaction=${property.transactionType}${
+          isOffice ? "&type=commercial" : ""
+        }`;
+
+        return (
+          <section
+            aria-labelledby="similar-properties-heading"
+            className="border-t border-rule bg-canvas py-16 sm:py-20"
+          >
+            <div className="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12">
+              <div className="flex flex-col justify-between gap-6 border-b border-rule pb-8 sm:flex-row sm:items-end">
+                <div>
+                  <h2
+                    id="similar-properties-heading"
+                    className="font-serif text-3xl font-normal leading-[1.12] tracking-[-0.02em] text-ink sm:text-4xl"
+                  >
+                    {isOffice ? t.similarOfficeHeading : t.similarHeading}
+                  </h2>
+                  <p className="mt-2.5 text-sm text-ink-muted">
+                    {t.similarSubtitle(
+                      isOffice,
+                      property.transactionType,
+                      locationLabel
+                    )}
+                  </p>
+                </div>
+
+                <Link
+                  href={similarHref}
+                  className="inline-flex w-fit shrink-0 items-center gap-2 rounded-[2px] border border-rule-strong bg-surface px-4 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors duration-200 hover:border-accent hover:text-accent"
+                >
+                  {t.viewAllSimilar}
+                  <ArrowRight
+                    className="h-3.5 w-3.5 text-accent"
+                    strokeWidth={1.75}
+                  />
+                </Link>
+              </div>
+
+              <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+                {similar.map((item) => (
+                  <PropertyCard key={item.id} property={item} />
+                ))}
+              </div>
             </div>
           </section>
-        )}
-      </div>
+        );
+      })()}
     </main>
   );
 }

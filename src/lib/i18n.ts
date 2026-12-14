@@ -240,6 +240,10 @@ export const MESSAGES = {
       insightsResearch: "Insights & Research",
       aboutBrand: "About Premium East8",
       privateConsultation: "Private Consultation",
+      legal: "Legal",
+      gdpr: "GDPR",
+      cookiePolicy: "Cookie Policy",
+      anpc: "ANPC",
       copyright:
         "© 2026 Premium East8 — Real Estate Since 2004. Buyer & corporate tenant advisory.",
     },
@@ -402,6 +406,18 @@ export const MESSAGES = {
       plotArea: "Plot Area",
       floor: "Floor",
       yearBuilt: "Year Built",
+      similarHeading: "Similar Properties",
+      similarOfficeHeading: "Similar Office Spaces",
+      similarSubtitle: (
+        isOffice: boolean,
+        transaction: "sale" | "rent",
+        location: string
+      ) => {
+        const subject = isOffice ? "Office spaces" : "Properties";
+        const purpose = transaction === "rent" ? "for rent" : "for sale";
+        return `${subject} ${purpose} in ${location}`;
+      },
+      viewAllSimilar: "Explore All Similar",
       morePropertiesIn: (shortLabel: string) => `More properties in ${shortLabel}`,
       viewAllCountry: (shortLabel: string) => `View all ${shortLabel} listings`,
       share: "Share",
@@ -412,6 +428,9 @@ export const MESSAGES = {
       allPhotos: (count: number) => `All photos (${count})`,
       photoGalleryAria: (title: string) => `${title} photo gallery`,
       closeGallery: "Close photo gallery",
+      zoomIn: "Zoom in",
+      zoomOut: "Zoom out",
+      resetZoom: "Reset zoom",
       prevPhoto: "Previous photo",
       nextPhoto: "Next photo",
       viewPhoto: (idx: number) => `View photo ${idx}`,
@@ -566,6 +585,10 @@ export const MESSAGES = {
       insightsResearch: "Analize & Cercetare",
       aboutBrand: "Despre Premium East8",
       privateConsultation: "Consultație privată",
+      legal: "Legal",
+      gdpr: "GDPR",
+      cookiePolicy: "Politica de cookie-uri",
+      anpc: "ANPC",
       copyright:
         "© 2026 Premium East8 — Imobiliare din 2004. Consultanță pentru cumpărători și chiriași corporate.",
     },
@@ -729,6 +752,18 @@ export const MESSAGES = {
       plotArea: "Suprafață teren",
       floor: "Etaj",
       yearBuilt: "An construcție",
+      similarHeading: "Proprietăți similare",
+      similarOfficeHeading: "Spații de birouri similare",
+      similarSubtitle: (
+        isOffice: boolean,
+        transaction: "sale" | "rent",
+        location: string
+      ) => {
+        const subject = isOffice ? "Spații de birouri" : "Proprietăți";
+        const purpose = transaction === "rent" ? "de închiriat" : "de vânzare";
+        return `${subject} ${purpose} în ${location}`;
+      },
+      viewAllSimilar: "Vezi toate similare",
       morePropertiesIn: (shortLabel: string) => `Mai multe proprietăți în ${shortLabel}`,
       viewAllCountry: (shortLabel: string) => `Vezi toate proprietățile din ${shortLabel}`,
       share: "Distribuie",
@@ -739,6 +774,9 @@ export const MESSAGES = {
       allPhotos: (count: number) => `Toate fotografiile (${count})`,
       photoGalleryAria: (title: string) => `Galerie foto ${title}`,
       closeGallery: "Închide galeria foto",
+      zoomIn: "Mărește",
+      zoomOut: "Micșorează",
+      resetZoom: "Resetează zoom-ul",
       prevPhoto: "Fotografia anterioară",
       nextPhoto: "Fotografia următoare",
       viewPhoto: (idx: number) => `Vezi fotografia ${idx}`,
