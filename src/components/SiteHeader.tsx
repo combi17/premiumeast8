@@ -222,64 +222,68 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-rule bg-surface/96 backdrop-blur-sm">
-      <div className="mx-auto flex h-20 max-w-[1360px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
-        <BrandLogo />
+      <div className="relative flex h-20 w-full items-center px-5 sm:px-8 lg:px-10 min-[1720px]:px-0">
+        {/* Main 1360px architectural bar keeping Brand, Nav, Saved & Contact aligned with page grid */}
+        <div className="mx-auto flex min-w-0 flex-1 max-w-[1360px] items-center justify-between gap-4 min-[1720px]:px-12">
+          <BrandLogo />
 
-        <Suspense fallback={<DesktopNav pathname={pathname} typeParam={null} />}>
-          <DesktopNavWithParams pathname={pathname} />
-        </Suspense>
+          <Suspense fallback={<DesktopNav pathname={pathname} typeParam={null} />}>
+            <DesktopNavWithParams pathname={pathname} />
+          </Suspense>
 
-        {/* Right utility actions */}
-        <div className="hidden items-center gap-2.5 lg:flex">
-          <div className="flex items-center gap-2 border-r border-rule pr-3">
-            <LanguageSwitcher size="sm" />
-            <ThemeSwitcher size="sm" />
+          {/* Saved + Contact (preserved in their original position) */}
+          <div className="hidden items-center gap-3 lg:flex">
+            <Link
+              href="/properties?saved=1"
+              aria-label={t.savedLabel(savedIds.length)}
+              className="inline-flex h-[34px] items-center gap-1.5 rounded-[2px] px-2.5 text-xs font-medium text-ink-secondary transition-colors duration-150 hover:bg-canvas hover:text-ink"
+            >
+              <Heart
+                className={`h-4 w-4 transition-colors duration-150 ${
+                  savedIds.length > 0 ? "fill-accent text-accent" : "text-ink-muted"
+                }`}
+                strokeWidth={1.6}
+              />
+              <span className="tabular-dossier">{savedIds.length}</span>
+            </Link>
+
+            <Link
+              href="/contact"
+              className={`inline-flex h-[34px] items-center justify-center rounded-[2px] border px-4 text-xs font-semibold tracking-[0.1em] uppercase transition-colors duration-200 ${
+                isContactActive
+                  ? "border-accent bg-surface text-accent"
+                  : "border-rule-strong bg-surface text-ink hover:border-ink"
+              }`}
+            >
+              {t.contact}
+            </Link>
           </div>
 
-          <Link
-            href="/properties?saved=1"
-            aria-label={t.savedLabel(savedIds.length)}
-            className="inline-flex h-[34px] items-center gap-1.5 rounded-[2px] px-2.5 text-xs font-medium text-ink-secondary transition-colors duration-150 hover:bg-canvas hover:text-ink"
-          >
-            <Heart
-              className={`h-4 w-4 transition-colors duration-150 ${
-                savedIds.length > 0 ? "fill-accent text-accent" : "text-ink-muted"
-              }`}
-              strokeWidth={1.6}
-            />
-            <span className="tabular-dossier">{savedIds.length}</span>
-          </Link>
-
-          <Link
-            href="/contact"
-            className={`inline-flex h-[34px] items-center justify-center rounded-[2px] border px-4 text-xs font-semibold tracking-[0.1em] uppercase transition-colors duration-200 ${
-              isContactActive
-                ? "border-accent bg-surface text-accent"
-                : "border-rule-strong bg-surface text-ink hover:border-ink"
-            }`}
-          >
-            {t.contact}
-          </Link>
+          {/* Mobile utility controls (Theme left of EN/RO) + menu trigger */}
+          <div className="flex items-center gap-2 lg:hidden">
+            <ThemeSwitcher size="md" />
+            <LanguageSwitcher size="md" />
+            <button
+              type="button"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-nav-panel"
+              aria-label={mobileOpen ? t.closeMenu : t.openMenu}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-rule-strong bg-surface text-ink transition-colors duration-150 hover:border-ink"
+            >
+              {mobileOpen ? (
+                <X className="h-5 w-5" strokeWidth={1.5} />
+              ) : (
+                <Menu className="h-5 w-5" strokeWidth={1.5} />
+              )}
+            </button>
+          </div>
         </div>
 
-        {/* Mobile utility controls + menu trigger */}
-        <div className="flex items-center gap-2 lg:hidden">
-          <LanguageSwitcher size="md" />
-          <ThemeSwitcher size="md" />
-          <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-nav-panel"
-            aria-label={mobileOpen ? t.closeMenu : t.openMenu}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-rule-strong bg-surface text-ink transition-colors duration-150 hover:border-ink"
-          >
-            {mobileOpen ? (
-              <X className="h-5 w-5" strokeWidth={1.5} />
-            ) : (
-              <Menu className="h-5 w-5" strokeWidth={1.5} />
-            )}
-          </button>
+        {/* Far-right navbar edge: generous separation after Contact → Theme toggle → EN/RO */}
+        <div className="hidden shrink-0 items-center gap-2 lg:flex lg:pl-10 xl:pl-16 min-[1720px]:absolute min-[1720px]:right-8 min-[1720px]:top-1/2 min-[1720px]:-translate-y-1/2 min-[1720px]:pl-0">
+          <ThemeSwitcher size="sm" />
+          <LanguageSwitcher size="sm" />
         </div>
       </div>
 

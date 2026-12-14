@@ -1,12 +1,20 @@
 "use client";
 
-import { useState, useMemo, useEffect, useOptimistic, startTransition } from "react";
+import {
+  useState,
+  useMemo,
+  useEffect,
+  useRef,
+  useOptimistic,
+  startTransition,
+} from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   Heart,
   LayoutGrid,
   List,
+  Map as MapIcon,
   Search,
   SlidersHorizontal,
   X,
@@ -18,7 +26,9 @@ import {
   type Property,
   type PropertyType,
 } from "@/data/content";
+import { getPropertyCoordinates } from "@/lib/geo";
 import { PropertyCard } from "./PropertyCard";
+import { PropertySplitMap, type MapBoundsBox } from "./PropertySplitMap";
 import { useSavedProperties } from "./SavedPropertiesProvider";
 import { useLocale } from "./PreferencesProvider";
 import {
@@ -30,6 +40,8 @@ import {
 } from "@/lib/i18n";
 
 type SortOption = "newest" | "price-asc" | "price-desc" | "area-desc";
+type ViewMode = "grid" | "list" | "split";
+
 const filterKeys = [
   "country",
   "transaction",
@@ -85,7 +97,16 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
     sortParam === "price-asc" || sortParam === "price-desc" || sortParam === "area-desc"
       ? sortParam
       : "newest";
-  const viewMode = params.get("view") === "list" ? "list" : "grid";
+  const viewParam = params.get("view");
+  const viewMode: ViewMode =
+    viewParam === "list" ? "list" : viewParam === "split" ? "split" : "grid";
+
+  // Split-view interactive state (hover sync, selection sync, map-bounds filter, mobile pane)
+  const [hoveredPropertyId, setHoveredPropertyId] = useState<string | null>(null);
+  const [selectedPropertyId, setSelectedPropertyId] = useState<string | null>(null);
+  const [mapBounds, setMapBounds] = useState<MapBoundsBox | null>(null);
+  const [mobileSplitPane, setMobileSplitPane] = useState<"map" | "list">("map");
+  const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
 
   function updateFilters(changes: Partial<Record<CatalogParam, string>>, replace = false) {
     const url = new URL(window.location.href);
@@ -130,6 +151,12 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
     };
   }, [drawerMounted]);
 
+  // Clear map bounds filter if user switches away from split view or changes country/area
+  useEffect(() => {
+    setMapBounds(null);
+    setSelectedPropertyId(null);
+  }, [country, selectedArea, viewMode]);
+
   const scopeProperties = useMemo(() => {
     return properties.filter((item) => {
       if (country !== "all" && item.country !== country) return false;
@@ -147,7 +174,7 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
     [scopeProperties]
   );
 
-  const filteredProperties = useMemo(() => {
+  const baseFilteredProperties = useMemo(() => {
     const q = query.trim().toLowerCase();
     const minP = minPrice ? Number(minPrice) : null;
     const maxP = maxPrice ? Number(maxPrice) : null;
@@ -198,6 +225,28 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
     sortBy,
   ]);
 
+  const filteredProperties = useMemo(() => {
+    if (viewMode !== "split" || !mapBounds) return baseFilteredProperties;
+    return baseFilteredProperties.filter((item) => {
+      const { lat, lng } = getPropertyCoordinates(item);
+      return (
+        lat >= mapBounds.south &&
+        lat <= mapBounds.north &&
+        lng >= mapBounds.west &&
+        lng <= mapBounds.east
+      );
+    });
+  }, [baseFilteredProperties, viewMode, mapBounds]);
+
+  function handlePinSelect(id: string | null) {
+    setSelectedPropertyId(id);
+    if (!id) return;
+    const node = cardRefs.current.get(id);
+    if (node) {
+      node.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+
   const advancedFilterCount = [
     minPrice !== "",
     maxPrice !== "",
@@ -214,13 +263,17 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
     selectedArea !== "" ||
     query.trim() !== "" ||
     savedOnly ||
-    advancedFilterCount > 0;
+    advancedFilterCount > 0 ||
+    mapBounds !== null;
 
   function resetAllFilters() {
+    setMapBounds(null);
+    setSelectedPropertyId(null);
     updateFilters(Object.fromEntries(filterKeys.map((key) => [key, ""])));
   }
 
   function handleCountryChange(next: string) {
+    setMapBounds(null);
     updateFilters({ country: next === "all" ? "" : next, area: "" });
   }
 
@@ -246,10 +299,218 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
             ? t.countryHeading(activeCountryName)
             : t.defaultHeading;
 
+  const viewToggle = (
+    <div
+      role="group"
+      aria-label={t.layoutView}
+      className="inline-flex items-center rounded-[2px] border border-rule bg-canvas p-0.5"
+    >
+      <button
+        type="button"
+        onClick={() => updateFilters({ view: "" })}
+        aria-pressed={viewMode === "grid"}
+        className={`inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-xs font-medium transition-colors ${
+          viewMode === "grid"
+            ? "bg-surface text-ink shadow-[0_1px_2px_rgba(20,20,20,0.06)]"
+            : "text-ink-muted hover:text-ink"
+        }`}
+      >
+        <LayoutGrid className="h-3.5 w-3.5" strokeWidth={1.6} />
+        {t.grid}
+      </button>
+      <button
+        type="button"
+        onClick={() => updateFilters({ view: "list" })}
+        aria-pressed={viewMode === "list"}
+        className={`inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-xs font-medium transition-colors ${
+          viewMode === "list"
+            ? "bg-surface text-ink shadow-[0_1px_2px_rgba(20,20,20,0.06)]"
+            : "text-ink-muted hover:text-ink"
+        }`}
+      >
+        <List className="h-3.5 w-3.5" strokeWidth={1.6} />
+        {t.list}
+      </button>
+      <button
+        type="button"
+        onClick={() => updateFilters({ view: "split" })}
+        aria-pressed={viewMode === "split"}
+        className={`inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-xs font-medium transition-colors ${
+          viewMode === "split"
+            ? "bg-surface text-ink shadow-[0_1px_2px_rgba(20,20,20,0.06)]"
+            : "text-ink-muted hover:text-ink"
+        }`}
+      >
+        <MapIcon
+          className={`h-3.5 w-3.5 ${viewMode === "split" ? "text-accent" : ""}`}
+          strokeWidth={1.6}
+        />
+        {t.split}
+      </button>
+    </div>
+  );
+
+  const resultsHeaderBlock = (
+    <>
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-4">
+          <h1
+            className={`font-serif font-normal tracking-[-0.02em] text-ink ${
+              viewMode === "split" ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl"
+            }`}
+          >
+            {resultsHeading}
+            <span className="tabular-dossier ml-3 font-sans text-sm font-normal text-ink-muted sm:text-base">
+              — {formatResultCount(filteredProperties.length, locale)}
+            </span>
+          </h1>
+
+          {hasAnyFilter && (
+            <button
+              type="button"
+              onClick={resetAllFilters}
+              className="text-xs font-semibold tracking-[0.1em] uppercase text-ink-secondary underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+            >
+              {t.resetAllFilters}
+            </button>
+          )}
+        </div>
+
+        {(selectedArea || mapBounds) && (
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+            {selectedArea && (
+              <button
+                type="button"
+                onClick={() => updateFilters({ area: "" })}
+                className="inline-flex items-center gap-1.5 rounded-[2px] border border-rule-strong bg-canvas px-2.5 py-1 text-ink transition-colors hover:border-ink"
+              >
+                <span>{t.enclaveChip(selectedArea)}</span>
+                <X className="h-3 w-3 text-ink-muted" strokeWidth={1.75} />
+              </button>
+            )}
+            {mapBounds && (
+              <button
+                type="button"
+                onClick={() => setMapBounds(null)}
+                className="inline-flex items-center gap-1.5 rounded-[2px] border border-accent bg-accent-soft px-2.5 py-1 text-accent transition-colors hover:border-ink"
+              >
+                <span>{t.mapAreaActive}</span>
+                <X className="h-3 w-3" strokeWidth={1.75} />
+              </button>
+            )}
+          </div>
+        )}
+
+        {enclaveCounts.length > 0 && (
+          <div
+            aria-label={t.filterByEnclave}
+            className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm"
+          >
+            {enclaveCounts.map((enclave) => {
+              const active = selectedArea === enclave.name;
+              return (
+                <button
+                  key={enclave.name}
+                  type="button"
+                  onClick={() =>
+                    updateFilters({
+                      area: selectedArea === enclave.name ? "" : enclave.name,
+                    })
+                  }
+                  className={`tabular-dossier underline underline-offset-4 transition-colors ${
+                    active
+                      ? "font-semibold text-accent decoration-accent"
+                      : "text-ink-secondary decoration-rule-strong hover:text-ink hover:decoration-ink"
+                  }`}
+                >
+                  {enclave.name} ({enclave.count})
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-y border-rule py-3.5">
+        <div className="flex items-center gap-2.5 text-sm">
+          <label htmlFor="sort-select" className="text-xs text-ink-muted">
+            {t.sortBy}
+          </label>
+          <select
+            id="sort-select"
+            value={sortBy}
+            onChange={(e) =>
+              updateFilters({
+                sort: e.target.value === "newest" ? "" : e.target.value,
+              })
+            }
+            className="bg-surface text-base font-medium text-ink focus:outline-none sm:text-sm"
+          >
+            <option value="newest">{t.sortNewest}</option>
+            <option value="price-asc">{t.sortPriceAsc}</option>
+            <option value="price-desc">{t.sortPriceDesc}</option>
+            <option value="area-desc">{t.sortAreaDesc}</option>
+          </select>
+        </div>
+
+        {viewToggle}
+      </div>
+    </>
+  );
+
+  const emptyStateBlock = (
+    <div className="mt-8 rounded-[2px] border border-rule bg-canvas p-8 text-center sm:p-12">
+      <h2 className="font-serif text-2xl font-normal text-ink">
+        {mapBounds
+          ? t.emptyMapArea
+          : savedOnly
+            ? t.emptySavedTitle
+            : t.emptyFilteredTitle}
+      </h2>
+      <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-ink-muted">
+        {mapBounds
+          ? t.emptyMapAreaBody
+          : savedOnly
+            ? t.emptySavedBody
+            : t.emptyFilteredBody}
+      </p>
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+        {mapBounds ? (
+          <button
+            type="button"
+            onClick={() => setMapBounds(null)}
+            className="rounded-[2px] border border-rule-strong bg-surface px-5 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:border-ink"
+          >
+            {t.clearMapArea}
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={resetAllFilters}
+            className="rounded-[2px] border border-rule-strong bg-surface px-5 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:border-ink"
+          >
+            {t.showAllProperties}
+          </button>
+        )}
+        <Link
+          href="/contact"
+          className="rounded-[2px] bg-accent px-5 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-white transition-colors hover:bg-accent-hover"
+        >
+          {t.requestPrivateSourcing}
+        </Link>
+      </div>
+    </div>
+  );
+
   return (
     <main className="flex-1 bg-surface">
+      {/* Sticky Filter Toolbar */}
       <div className="z-30 border-b border-rule bg-surface lg:sticky lg:top-20">
-        <div className="mx-auto max-w-[1360px] px-5 py-3.5 sm:px-8 lg:px-12">
+        <div
+          className={`mx-auto px-5 py-3.5 sm:px-8 lg:px-10 ${
+            viewMode === "split" ? "max-w-[1920px]" : "max-w-[1360px] lg:px-12"
+          }`}
+        >
           <div className="grid grid-cols-2 items-center gap-2.5 lg:flex lg:flex-wrap">
             <div className="relative col-span-2 lg:order-3 lg:min-w-[200px] lg:flex-1">
               <Search
@@ -349,170 +610,144 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
         </div>
       </div>
 
-      <section className="mx-auto max-w-[1360px] px-5 pb-20 pt-8 sm:px-8 lg:px-12">
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-4">
-            <h1 className="font-serif text-3xl font-normal tracking-[-0.02em] text-ink sm:text-4xl">
-              {resultsHeading}
-              <span className="tabular-dossier ml-3 font-sans text-base font-normal text-ink-muted">
-                — {formatResultCount(filteredProperties.length, locale)}
-              </span>
-            </h1>
+      {/* =================================================================
+          SPLIT VIEW: SIDE-BY-SIDE LISTINGS + LIVE VECTOR MAP
+      ================================================================== */}
+      {viewMode === "split" ? (
+        <section className="mx-auto max-w-[1920px] lg:flex lg:items-start">
+          {/* Left: Independently scrollable property feed on desktop */}
+          <div
+            className={`w-full px-5 pb-12 pt-6 sm:px-8 lg:h-[calc(100dvh-9.25rem)] lg:w-[48%] lg:overflow-y-auto lg:pl-10 lg:pr-6 xl:w-[50%] ${
+              mobileSplitPane === "map" ? "pb-6" : ""
+            }`}
+          >
+            {resultsHeaderBlock}
 
-            {hasAnyFilter && (
+            {/* Mobile Map / List quick switch inside Split mode */}
+            <div className="mt-4 flex items-center gap-2 lg:hidden">
               <button
                 type="button"
-                onClick={resetAllFilters}
-                className="text-xs font-semibold tracking-[0.1em] uppercase text-ink-secondary underline decoration-rule-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+                onClick={() => setMobileSplitPane("map")}
+                aria-pressed={mobileSplitPane === "map"}
+                className={`flex-1 rounded-[2px] border py-2 text-xs font-semibold tracking-[0.08em] uppercase transition-colors ${
+                  mobileSplitPane === "map"
+                    ? "border-accent bg-accent-soft text-accent"
+                    : "border-rule-strong bg-surface text-ink-secondary"
+                }`}
               >
-                {t.resetAllFilters}
+                {t.showMap}
               </button>
-            )}
-          </div>
-
-          {selectedArea && (
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
               <button
                 type="button"
-                onClick={() => updateFilters({ area: "" })}
-                className="inline-flex items-center gap-1.5 rounded-[2px] border border-rule-strong bg-canvas px-2.5 py-1 text-ink transition-colors hover:border-ink"
+                onClick={() => setMobileSplitPane("list")}
+                aria-pressed={mobileSplitPane === "list"}
+                className={`flex-1 rounded-[2px] border py-2 text-xs font-semibold tracking-[0.08em] uppercase transition-colors ${
+                  mobileSplitPane === "list"
+                    ? "border-accent bg-accent-soft text-accent"
+                    : "border-rule-strong bg-surface text-ink-secondary"
+                }`}
               >
-                <span>{t.enclaveChip(selectedArea)}</span>
-                <X className="h-3 w-3 text-ink-muted" strokeWidth={1.75} />
+                {t.showList} ({filteredProperties.length})
               </button>
             </div>
-          )}
 
-          {enclaveCounts.length > 0 && (
             <div
-              aria-label={t.filterByEnclave}
-              className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm"
-            >
-              {enclaveCounts.map((enclave) => {
-                const active = selectedArea === enclave.name;
-                return (
-                  <button
-                    key={enclave.name}
-                    type="button"
-                    onClick={() =>
-                      updateFilters({
-                        area: selectedArea === enclave.name ? "" : enclave.name,
-                      })
-                    }
-                    className={`tabular-dossier underline underline-offset-4 transition-colors ${
-                      active
-                        ? "font-semibold text-accent decoration-accent"
-                        : "text-ink-secondary decoration-rule-strong hover:text-ink hover:decoration-ink"
-                    }`}
-                  >
-                    {enclave.name} ({enclave.count})
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-y border-rule py-3.5">
-          <div className="flex items-center gap-2.5 text-sm">
-            <label htmlFor="sort-select" className="text-xs text-ink-muted">
-              {t.sortBy}
-            </label>
-            <select
-              id="sort-select"
-              value={sortBy}
-              onChange={(e) =>
-                updateFilters({
-                  sort: e.target.value === "newest" ? "" : e.target.value,
-                })
+              className={
+                mobileSplitPane === "map" ? "hidden lg:block" : "block"
               }
-              className="bg-surface text-base font-medium text-ink focus:outline-none sm:text-sm"
             >
-              <option value="newest">{t.sortNewest}</option>
-              <option value="price-asc">{t.sortPriceAsc}</option>
-              <option value="price-desc">{t.sortPriceDesc}</option>
-              <option value="area-desc">{t.sortAreaDesc}</option>
-            </select>
+              {filteredProperties.length === 0 ? (
+                emptyStateBlock
+              ) : (
+                <div className="mt-6 grid grid-cols-1 gap-5 xl:grid-cols-2">
+                  {filteredProperties.map((property) => {
+                    const isSelected = selectedPropertyId === property.id;
+                    const isHovered = hoveredPropertyId === property.id;
+                    return (
+                      <div
+                        key={property.id}
+                        ref={(node) => {
+                          if (node) cardRefs.current.set(property.id, node);
+                          else cardRefs.current.delete(property.id);
+                        }}
+                        onMouseEnter={() => setHoveredPropertyId(property.id)}
+                        onMouseLeave={() => setHoveredPropertyId(null)}
+                        className={`rounded-[2px] transition-shadow duration-200 ${
+                          isSelected
+                            ? "ring-2 ring-accent"
+                            : isHovered
+                              ? "ring-1 ring-rule-strong"
+                              : ""
+                        }`}
+                      >
+                        <PropertyCard property={property} view="grid" />
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
+
+          {/* Right: Sticky interactive vector map pane */}
+          <div
+            className={`w-full border-t border-rule lg:sticky lg:top-[9.25rem] lg:block lg:h-[calc(100dvh-9.25rem)] lg:w-[52%] lg:border-l lg:border-t-0 xl:w-[50%] ${
+              mobileSplitPane === "map"
+                ? "block h-[64dvh] min-h-[420px]"
+                : "hidden"
+            }`}
+          >
+            <PropertySplitMap
+              properties={filteredProperties}
+              activeCountry={country}
+              hoveredId={hoveredPropertyId}
+              selectedId={selectedPropertyId}
+              boundsFilterActive={mapBounds !== null}
+              onHover={setHoveredPropertyId}
+              onSelect={handlePinSelect}
+              onSearchBounds={setMapBounds}
+            />
+          </div>
+        </section>
+      ) : (
+        /* =================================================================
+           STANDARD GRID / LIST VIEW
+        ================================================================== */
+        <section className="mx-auto max-w-[1360px] px-5 pb-20 pt-8 sm:px-8 lg:px-12">
+          {resultsHeaderBlock}
 
           <div
-            role="group"
-            aria-label={t.layoutView}
-            className="inline-flex items-center rounded-[2px] border border-rule bg-canvas p-0.5"
+            key={`${country}-${transaction}-${propertyType}-${selectedArea}-${savedOnly}-${sortBy}-${viewMode}`}
+            className="animate-content-swap"
           >
-            <button
-              type="button"
-              onClick={() => updateFilters({ view: "" })}
-              aria-pressed={viewMode === "grid"}
-              className={`inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                viewMode === "grid"
-                  ? "bg-surface text-ink shadow-[0_1px_2px_rgba(20,20,20,0.06)]"
-                  : "text-ink-muted hover:text-ink"
-              }`}
-            >
-              <LayoutGrid className="h-3.5 w-3.5" strokeWidth={1.6} />
-              {t.grid}
-            </button>
-            <button
-              type="button"
-              onClick={() => updateFilters({ view: "list" })}
-              aria-pressed={viewMode === "list"}
-              className={`inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                viewMode === "list"
-                  ? "bg-surface text-ink shadow-[0_1px_2px_rgba(20,20,20,0.06)]"
-                  : "text-ink-muted hover:text-ink"
-              }`}
-            >
-              <List className="h-3.5 w-3.5" strokeWidth={1.6} />
-              {t.list}
-            </button>
-          </div>
-        </div>
-
-        <div
-          key={`${country}-${transaction}-${propertyType}-${selectedArea}-${savedOnly}-${sortBy}-${viewMode}`}
-          className="animate-content-swap"
-        >
-          {filteredProperties.length === 0 ? (
-            <div className="mt-10 rounded-[2px] border border-rule bg-canvas p-10 text-center sm:p-14">
-              <h2 className="font-serif text-2xl font-normal text-ink">
-                {savedOnly ? t.emptySavedTitle : t.emptyFilteredTitle}
-              </h2>
-              <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-ink-muted">
-                {savedOnly ? t.emptySavedBody : t.emptyFilteredBody}
-              </p>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={resetAllFilters}
-                  className="rounded-[2px] border border-rule-strong bg-surface px-5 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:border-ink"
-                >
-                  {t.showAllProperties}
-                </button>
-                <Link
-                  href="/contact"
-                  className="rounded-[2px] bg-accent px-5 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-white transition-colors hover:bg-accent-hover"
-                >
-                  {t.requestPrivateSourcing}
-                </Link>
+            {filteredProperties.length === 0 ? (
+              emptyStateBlock
+            ) : viewMode === "list" ? (
+              <div className="mt-8 flex flex-col gap-6">
+                {filteredProperties.map((property) => (
+                  <PropertyCard
+                    key={property.id}
+                    property={property}
+                    view="list"
+                  />
+                ))}
               </div>
-            </div>
-          ) : viewMode === "list" ? (
-            <div className="mt-8 flex flex-col gap-6">
-              {filteredProperties.map((property) => (
-                <PropertyCard key={property.id} property={property} view="list" />
-              ))}
-            </div>
-          ) : (
-            <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-              {filteredProperties.map((property) => (
-                <PropertyCard key={property.id} property={property} view="grid" />
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
+            ) : (
+              <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+                {filteredProperties.map((property) => (
+                  <PropertyCard
+                    key={property.id}
+                    property={property}
+                    view="grid"
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
+      {/* Slide-over Filters Drawer */}
       {drawerMounted && (
         <div
           role="dialog"

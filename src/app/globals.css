@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
 
 :root {
   /* Gallery White & White-Grey Grounds (95%+ of viewport) */
@@ -286,4 +287,205 @@ a {
   .animate-heart-pop {
     animation: none;
   }
+
+  .pe-map-pin-ping {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* =========================================================================
+   ARCHITECTURAL MAPLIBRE GL CHROME & BESPOKE HOUSE/PRICE PINS
+========================================================================= */
+
+.maplibregl-canvas {
+  outline: none;
+}
+
+.maplibregl-ctrl-attrib {
+  font-family: var(--font-sans) !important;
+  font-size: 10px !important;
+  background-color: color-mix(in srgb, var(--surface) 88%, transparent) !important;
+  color: var(--ink-muted) !important;
+  border: 1px solid var(--rule);
+  border-radius: 2px !important;
+  margin: 0 8px 8px 0 !important;
+}
+
+.maplibregl-ctrl-attrib a {
+  color: var(--ink-secondary) !important;
+}
+
+.maplibregl-ctrl-attrib-button {
+  background-color: transparent !important;
+}
+
+html[data-theme="dark"] .maplibregl-ctrl-attrib-button {
+  filter: invert(0.85);
+}
+
+@keyframes pe-pin-pulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.7);
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.35);
+    opacity: 0;
+  }
+}
+
+.pe-map-pin-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.pe-map-pin-wrap.is-hovered {
+  z-index: 25 !important;
+}
+
+.pe-map-pin-wrap.is-selected {
+  z-index: 35 !important;
+}
+
+.pe-map-pin {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 9px 0 7px;
+  border-radius: 2px;
+  border: 1px solid var(--rule-strong);
+  background-color: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(20, 20, 20, 0.12);
+  transform-origin: bottom center;
+  transition: transform 180ms var(--ease-editorial), background-color 160ms ease,
+    border-color 160ms ease, color 160ms ease, box-shadow 180ms ease;
+}
+
+html[data-theme="dark"] .pe-map-pin {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+.pe-map-pin::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 7px;
+  height: 7px;
+  background-color: inherit;
+  border-right: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule-strong);
+  transform: translateX(-50%) rotate(45deg);
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.pe-map-pin-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  transition: color 160ms ease;
+}
+
+.pe-map-pin-wrap.is-exclusive .pe-map-pin {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--rule-strong));
+}
+
+.pe-map-pin-wrap.is-exclusive .pe-map-pin::after {
+  border-right-color: color-mix(in srgb, var(--accent) 55%, var(--rule-strong));
+  border-bottom-color: color-mix(in srgb, var(--accent) 55%, var(--rule-strong));
+}
+
+.pe-map-pin-wrap:hover .pe-map-pin,
+.pe-map-pin-wrap.is-hovered .pe-map-pin,
+.pe-map-pin-wrap.is-selected .pe-map-pin,
+.pe-map-pin:focus-visible {
+  background-color: #0f766e;
+  border-color: #0f766e;
+  color: #f7fafa;
+  transform: translateY(-2px) scale(1.07);
+  box-shadow: 0 8px 20px rgba(15, 118, 110, 0.28);
+}
+
+.pe-map-pin-wrap:hover .pe-map-pin::after,
+.pe-map-pin-wrap.is-hovered .pe-map-pin::after,
+.pe-map-pin-wrap.is-selected .pe-map-pin::after,
+.pe-map-pin:focus-visible::after {
+  border-right-color: #0f766e;
+  border-bottom-color: #0f766e;
+}
+
+.pe-map-pin-wrap:hover .pe-map-pin-icon,
+.pe-map-pin-wrap.is-hovered .pe-map-pin-icon,
+.pe-map-pin-wrap.is-selected .pe-map-pin-icon,
+.pe-map-pin:focus-visible .pe-map-pin-icon {
+  color: #f7fafa;
+}
+
+.pe-map-pin-anchor {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  margin-top: 4px;
+  border-radius: 9999px;
+  background-color: var(--accent);
+  border: 1.5px solid var(--surface);
+  box-shadow: 0 1px 4px rgba(20, 20, 20, 0.24);
+}
+
+.pe-map-pin-ping {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pe-map-pin-wrap.is-selected .pe-map-pin-ping,
+.pe-map-pin-wrap.is-hovered .pe-map-pin-ping {
+  animation: pe-pin-pulse 1.5s var(--ease-editorial) infinite;
+}
+
+/* Admin coordinate picker pin */
+.pe-admin-pin {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+}
+
+.pe-admin-pin:active {
+  cursor: grabbing;
+}
+
+.pe-admin-pin-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
+  background-color: #0f766e;
+  border: 2px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.45);
+  transform: rotate(45deg);
 }

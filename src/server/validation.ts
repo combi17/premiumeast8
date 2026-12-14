@@ -32,6 +32,8 @@ export const propertyInput = z.object({
   bathrooms: roomCount,
   floor: shortText.optional(),
   yearBuilt: z.number().int().min(1).max(9999).optional(),
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
   featured: z.boolean(),
   description: paragraph,
   fullDescription: z.array(paragraph).min(1).max(40),

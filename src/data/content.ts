@@ -46,6 +46,8 @@ export interface Property {
   bathrooms: number;
   floor?: string;
   yearBuilt?: number;
+  latitude?: number;
+  longitude?: number;
   featured: boolean;
   description: string;
   fullDescription: string[];

@@ -8,6 +8,7 @@ import {
 } from "@/data/content";
 
 import { ContentImage } from "@/components/ContentImage";
+import { AdminMapPicker } from "@/components/AdminMapPicker";
 import { MAX_IMAGE_BYTES, MAX_PROPERTY_IMAGES } from "@/lib/media";
 
 const categories: BlogPost["category"][] = ["Romania", "Dubai & UAE", "Spain", "Investment Guides"];
@@ -277,6 +278,13 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
 }) {
   const [images, setImages] = useState(property?.images ?? []);
   const [uploading, setUploading] = useState(false);
+  const [countryValue, setCountryValue] = useState<AdminProperty["country"]>(property?.country ?? "romania");
+  const [cityValue, setCityValue] = useState(property?.city ?? "");
+  const [neighborhoodValue, setNeighborhoodValue] = useState(property?.neighborhood ?? "");
+  const [coords, setCoords] = useState<{ latitude?: number; longitude?: number }>({
+    latitude: property?.latitude,
+    longitude: property?.longitude,
+  });
   const [error, setError] = useState("");
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -308,6 +316,8 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
       bathrooms: number(data, "bathrooms") ?? 0,
       floor: value(data, "floor") || undefined,
       yearBuilt: number(data, "yearBuilt"),
+      latitude: coords.latitude,
+      longitude: coords.longitude,
       featured: data.has("featured"),
       fullDescription: paragraphs.length ? paragraphs : [description],
       features: lines(value(data, "features")),
@@ -322,9 +332,34 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
         <PublicationField published={property?.published} />
         <TextField name="slug" label="URL slug (optional)" initial={property?.slug} />
         <TextField name="reference" label="Reference code (optional)" initial={property?.referenceCode} />
-        <Field label="Country"><select name="country" defaultValue={property?.country ?? "romania"} className={control}><CountryOptions /></select></Field>
-        <TextField name="city" label="City" initial={property?.city} required />
-        <TextField name="neighborhood" label="Neighborhood" initial={property?.neighborhood} required />
+        <Field label="Country">
+          <select
+            name="country"
+            value={countryValue}
+            onChange={(e) => setCountryValue(e.target.value as AdminProperty["country"])}
+            className={control}
+          >
+            <CountryOptions />
+          </select>
+        </Field>
+        <Field label="City">
+          <input
+            name="city"
+            value={cityValue}
+            onChange={(e) => setCityValue(e.target.value)}
+            required
+            className={control}
+          />
+        </Field>
+        <Field label="Neighborhood">
+          <input
+            name="neighborhood"
+            value={neighborhoodValue}
+            onChange={(e) => setNeighborhoodValue(e.target.value)}
+            required
+            className={control}
+          />
+        </Field>
         <Field label="Transaction"><select name="transaction" defaultValue={property?.transactionType ?? "sale"} className={control}><option value="sale">Sale</option><option value="rent">Rent</option></select></Field>
         <Field label="Property type"><select name="propertyType" defaultValue={property?.propertyType ?? "apartment"} className={control}>{Object.entries(PROPERTY_TYPE_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></Field>
         <Field label="Status"><select name="status" defaultValue={property?.status ?? "available"} className={control}>{Object.entries(STATUS_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></Field>
@@ -342,6 +377,16 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
           <NumberField name="yearBuilt" label="Year built (optional)" initial={property?.yearBuilt} whole minimum={1} />
         </div>
         <label className="flex items-center gap-2 text-sm text-ink"><input type="checkbox" name="featured" defaultChecked={property?.featured} className="accent-accent" /> Feature on the country page</label>
+      </section>
+      <section className={sectionClass}>
+        <AdminMapPicker
+          country={countryValue}
+          city={cityValue}
+          neighborhood={neighborhoodValue}
+          latitude={coords.latitude}
+          longitude={coords.longitude}
+          onChange={setCoords}
+        />
       </section>
       <section className={sectionClass}>
         <h2 className={labelClass}>Description and photos</h2>
