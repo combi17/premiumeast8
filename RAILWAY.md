@@ -1,5 +1,11 @@
 # Railway deployment
 
+## Current production status
+
+The production site is live on Railway at `https://premium-east8.com` with PostgreSQL, private S3 storage, and admin accounts already provisioned. DNS is managed through **Cloudflare Free DNS** (keeping registration at Hostico):
+- `@` (`premium-east8.com`) `CNAME` → Railway target, set to **DNS only (grey cloud)** so Cloudflare flattens the root `CNAME`, Railway manages HTTPS directly, and `x-real-ip` rate limiting receives real visitor IPs.
+- `www` (`www.premium-east8.com`) **Proxied (orange cloud)** with a 301 Redirect Rule forwarding to `https://premium-east8.com`, ensuring all form and upload requests match `SITE_URL=https://premium-east8.com`.
+
 ## Set up staging and production
 
 Create separate Railway environments. In each, provision a Next.js web service from this repository, a PostgreSQL service, and a private Railway storage bucket. Start with one web replica per environment so the in-process published content cache is invalidated immediately across requests.
@@ -39,9 +45,11 @@ Use the Railway dashboard's variable references and secret fields. If the bucket
 
 Run the bootstrap in each environment after the first successful deployment. On the Railway project canvas, use **Copy SSH Command** on the web service and run it in a terminal with the Railway CLI installed and signed in. If the project is already linked locally, use `railway ssh --environment staging --service web` with the actual environment and service names. [Railway SSH documentation](https://docs.railway.com/cli/ssh)
 
-Run this in the remote shell, then enter the admin email and a unique password of at least 14 characters at the prompts. The password stays out of command history and is never stored in the repository or service variables.
+Run this in the remote shell (prepends Railpack's `/mise/shims` to `PATH` since login SSH shells reset `PATH`), then enter the admin email and a unique password of at least 14 characters at the prompts. The password stays out of command history and is never stored in the repository or service variables.
 
 ```sh
+export PATH="/mise/shims:/root/.local/share/mise/shims:$PATH"
+command -v node >/dev/null || export PATH="$(dirname "$(find /mise /root /usr /opt -name node -type f -executable 2>/dev/null | head -n 1)"):$PATH"
 (
   trap 'stty echo' EXIT
   printf 'Admin email: '
@@ -52,11 +60,11 @@ Run this in the remote shell, then enter the admin email and a unique password o
   stty echo
   printf '\n'
   export ADMIN_EMAIL ADMIN_PASSWORD
-  npm run db:create-admin
+  node scripts/create-admin.mjs
 )
 ```
 
-To rotate an existing account's password and revoke its sessions, use the same procedure with `npm run db:create-admin -- --reset`. For local development, set these variables temporarily in your shell and run the same command after migrating the local database.
+To rotate an existing account's password and revoke its sessions, use the same procedure with `node scripts/create-admin.mjs --reset`. For local development, set these variables temporarily in your shell and run `npm run db:create-admin` after migrating the local database.
 
 ## Verify staging before connecting the production domain
 

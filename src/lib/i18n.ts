@@ -406,6 +406,11 @@ export const MESSAGES = {
       plotArea: "Plot Area",
       floor: "Floor",
       yearBuilt: "Year Built",
+      locationHeading: "Location",
+      openInMaps: "Open in Google Maps",
+      recenterMap: "Center on property",
+      approximateLocationNote:
+        "Approximate neighborhood location shown. Exact address is shared upon private inquiry.",
       similarHeading: "Similar Properties",
       similarOfficeHeading: "Similar Office Spaces",
       similarSubtitle: (
@@ -752,6 +757,11 @@ export const MESSAGES = {
       plotArea: "Suprafață teren",
       floor: "Etaj",
       yearBuilt: "An construcție",
+      locationHeading: "Localizare",
+      openInMaps: "Deschide în Google Maps",
+      recenterMap: "Centrează pe proprietate",
+      approximateLocationNote:
+        "Locație orientativă în zonă. Adresa exactă este comunicată la solicitarea unei vizionări.",
       similarHeading: "Proprietăți similare",
       similarOfficeHeading: "Spații de birouri similare",
       similarSubtitle: (

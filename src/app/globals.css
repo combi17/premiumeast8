@@ -498,3 +498,35 @@ html[data-theme="dark"] .pe-map-pin {
 html[data-theme="dark"] .pe-select-menu {
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52);
 }
+
+/* Property detail page location pin & optional approximate neighborhood halo */
+.pe-location-marker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.pe-location-halo {
+  position: absolute;
+  width: 92px;
+  height: 92px;
+  border-radius: 9999px;
+  background-color: color-mix(in srgb, var(--accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+}
+
+.pe-location-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 2px;
+  background-color: #0f766e;
+  border: 2px solid var(--surface);
+  color: #f7fafa;
+  box-shadow: 0 8px 22px rgba(15, 118, 110, 0.34);
+}

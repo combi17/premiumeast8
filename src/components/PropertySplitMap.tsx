@@ -97,6 +97,7 @@ export function PropertySplitMap({
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const libRef = useRef<typeof maplibregl | null>(null);
+  const popupRef = useRef<HTMLDivElement>(null);
   const markersRef = useRef<
     Map<string, { marker: maplibregl.Marker; wrap: HTMLDivElement }>
   >(new Map());
@@ -118,10 +119,11 @@ export function PropertySplitMap({
     [properties]
   );
 
-  const selectedProperty = useMemo(
-    () => properties.find((item) => item.id === selectedId) ?? null,
-    [properties, selectedId]
+  const selectedEntry = useMemo(
+    () => pinnedProperties.find((item) => item.property.id === selectedId) ?? null,
+    [pinnedProperties, selectedId]
   );
+  const selectedProperty = selectedEntry?.property ?? null;
 
   // Initialize MapLibre GL map once
   useEffect(() => {
@@ -316,21 +318,96 @@ export function PropertySplitMap({
     }
   }, [hoveredId, selectedId]);
 
-  // Gently pan selected pin into clear view
+  // Position the hard-edged Airbnb-style popup directly above the clicked pin (60fps on pan/zoom)
   useEffect(() => {
-    if (!selectedId || !mapRef.current) return;
-    const match = pinnedProperties.find((p) => p.property.id === selectedId);
-    if (!match) return;
     const map = mapRef.current;
-    const bounds = map.getBounds();
-    if (!bounds.contains([match.coords.lng, match.coords.lat])) {
-      programmaticMoveRef.current = true;
-      map.easeTo({
-        center: [match.coords.lng, match.coords.lat],
-        duration: 420,
-      });
+    const container = containerRef.current;
+    if (!map || !container || !selectedEntry) return;
+
+    const { lng, lat } = selectedEntry.coords;
+
+    function updatePopupPosition() {
+      const popup = popupRef.current;
+      if (!popup || !map || !container) return;
+
+      const mapW = container.clientWidth;
+      const mapH = container.clientHeight;
+      const popW = popup.offsetWidth || 312;
+      const popH = popup.offsetHeight || 290;
+      const margin = 12;
+
+      // On narrow mobile screens, dock cleanly along the bottom edge
+      if (mapW < 460) {
+        popup.style.left = `${margin}px`;
+        popup.style.right = `${margin}px`;
+        popup.style.bottom = `${margin}px`;
+        popup.style.top = "auto";
+        popup.style.transform = "none";
+        popup.style.opacity = "1";
+        return;
+      }
+
+      const pt = map.project([lng, lat]);
+
+      // Hide gracefully if pin is panned completely off-screen
+      if (pt.x < -60 || pt.x > mapW + 60 || pt.y < -60 || pt.y > mapH + 60) {
+        popup.style.opacity = "0";
+        popup.style.pointerEvents = "none";
+        return;
+      }
+
+      popup.style.pointerEvents = "auto";
+      popup.style.right = "auto";
+      popup.style.bottom = "auto";
+      popup.style.left = "0px";
+      popup.style.top = "0px";
+
+      // Center horizontally over the pin, clamped gently within map edges
+      const rawLeft = pt.x - popW / 2;
+      const clampedLeft = Math.max(margin, Math.min(mapW - popW - margin, rawLeft));
+
+      // Place cleanly above the active turquoise price pin (~46px tall); flip below if near top edge
+      const aboveTop = pt.y - 46 - popH;
+      const belowTop = pt.y + 14;
+      const finalTop =
+        aboveTop >= margin
+          ? aboveTop
+          : Math.min(mapH - popH - margin, belowTop);
+
+      popup.style.transform = `translate3d(${Math.round(clampedLeft)}px, ${Math.round(Math.max(margin, finalTop))}px, 0)`;
+      popup.style.opacity = "1";
     }
-  }, [selectedId, pinnedProperties]);
+
+    // Gently pan map on click if the popup wouldn't comfortably fit above the pin
+    const mapW = container.clientWidth;
+    const mapH = container.clientHeight;
+    if (mapW >= 460) {
+      const pt = map.project([lng, lat]);
+      const neededTop = 345;
+      const neededSide = 180;
+      let offsetX = 0;
+      let offsetY = 0;
+      if (pt.y < neededTop) offsetY = neededTop - pt.y;
+      else if (pt.y > mapH - 60) offsetY = mapH - 60 - pt.y;
+      if (pt.x < neededSide) offsetX = neededSide - pt.x;
+      else if (pt.x > mapW - neededSide) offsetX = mapW - neededSide - pt.x;
+
+      if (offsetX !== 0 || offsetY !== 0) {
+        programmaticMoveRef.current = true;
+        map.panBy([-offsetX, -offsetY], { duration: 360 });
+      }
+    }
+
+    // Position immediately & keep synced on every map frame
+    const rafId = requestAnimationFrame(updatePopupPosition);
+    map.on("move", updatePopupPosition);
+    map.on("resize", updatePopupPosition);
+    return () => {
+      cancelAnimationFrame(rafId);
+      map.off("move", updatePopupPosition);
+      map.off("resize", updatePopupPosition);
+    };
+  }, [selectedEntry]);
 
   function applyCurrentBounds() {
     const map = mapRef.current;
@@ -453,10 +530,15 @@ export function PropertySplitMap({
         </div>
       )}
 
-      {/* Floating architectural preview card when a pin is clicked */}
+      {/* Hard-edged architectural preview popup anchored directly above the clicked pin */}
       {selectedProperty && (
-        <div className="animate-content-swap absolute bottom-4 left-4 right-4 z-30 max-w-md sm:right-auto sm:w-[360px]">
-          <article className="overflow-hidden rounded-[2px] border border-rule-strong bg-surface shadow-[0_14px_36px_rgba(20,20,20,0.16)]">
+        <div
+          ref={popupRef}
+          onClick={(e) => e.stopPropagation()}
+          style={{ opacity: 0 }}
+          className="absolute z-30 w-auto transition-opacity duration-150 sm:w-[312px]"
+        >
+          <article className="overflow-hidden rounded-[2px] border border-rule-strong bg-surface shadow-[0_14px_36px_rgba(20,20,20,0.18)]">
             <div className="relative aspect-[16/9] w-full overflow-hidden bg-surface-subtle">
               <Link
                 href={getPropertyHref(selectedProperty.slug)}

@@ -21,6 +21,7 @@ import {
   type Property,
 } from "@/data/content";
 import { PropertyGallery } from "@/components/PropertyGallery";
+import { PropertyLocationMap } from "@/components/PropertyLocationMap";
 import {
   PropertyAdvisorCard,
   PropertyUtilityActions,
@@ -316,6 +317,9 @@ export function PropertyDetailContent({
                 ))}
               </dl>
             </section>
+
+            {/* Interactive Location Map */}
+            <PropertyLocationMap property={property} />
           </div>
 
           <div className="lg:sticky lg:top-28 lg:col-span-4">
