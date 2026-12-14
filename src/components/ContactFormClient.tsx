@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { AdvisorProfile, CountryCode } from "@/data/content";
 import { ContentImage } from "./ContentImage";
+import { SelectMenu } from "./SelectMenu";
 import { useInquiry } from "./useInquiry";
 import { useLocale } from "./PreferencesProvider";
 import { getLocalizedCountries, getLocalizedCountryByCode, MESSAGES } from "@/lib/i18n";
@@ -290,20 +291,18 @@ export function ContactFormClient({ advisor }: { advisor: AdvisorProfile }) {
                   >
                     {t.targetCountry}
                   </label>
-                  <select
+                  <SelectMenu
                     id="contact-country"
+                    ariaLabel={t.targetCountry}
                     value={country}
-                    onChange={(e) =>
-                      setCountry(e.target.value as CountryCode)
-                    }
-                    className="mt-2 w-full rounded-[2px] border border-rule-strong bg-surface px-3.5 py-2.5 text-base text-ink focus:border-accent focus:outline-none sm:text-sm"
-                  >
-                    {countries.map((item) => (
-                      <option key={item.code} value={item.code}>
-                        {item.name}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(next) => setCountry(next as CountryCode)}
+                    className="mt-2"
+                    triggerClassName="h-11 sm:h-10"
+                    options={countries.map((item) => ({
+                      value: item.code,
+                      label: item.name,
+                    }))}
+                  />
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

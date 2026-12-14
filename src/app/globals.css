@@ -489,3 +489,12 @@ html[data-theme="dark"] .pe-map-pin {
   box-shadow: 0 4px 12px rgba(15, 118, 110, 0.45);
   transform: rotate(45deg);
 }
+
+/* Custom architectural SelectMenu dropdown elevation */
+.pe-select-menu {
+  box-shadow: 0 12px 32px rgba(20, 20, 20, 0.10);
+}
+
+html[data-theme="dark"] .pe-select-menu {
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52);
+}

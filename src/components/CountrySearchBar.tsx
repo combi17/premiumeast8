@@ -6,6 +6,7 @@ import { Search } from "lucide-react";
 import type { CountryCode, PropertyType } from "@/data/content";
 import { useSlidingIndicator } from "./useSlidingIndicator";
 import { useLocale } from "./PreferencesProvider";
+import { SelectMenu } from "./SelectMenu";
 import { LOCALIZED_PROPERTY_TYPES, MESSAGES } from "@/lib/i18n";
 
 interface CountrySearchBarProps {
@@ -65,6 +66,22 @@ export function CountrySearchBar({
     router.push(`/properties?${params.toString()}`);
   }
 
+  const areaOptions = [
+    {
+      value: "all",
+      label: tab === "office" ? t.allBusinessDistricts : t.allEnclaves,
+    },
+    ...popularAreas.map((district) => ({ value: district, label: district })),
+  ];
+
+  const propertyTypeOptions = [
+    { value: "all", label: t.allPropertyTypes },
+    { value: "villa", label: typeLabels.villa },
+    { value: "penthouse", label: typeLabels.penthouse },
+    { value: "apartment", label: typeLabels.apartment },
+    { value: "commercial", label: typeLabels.commercial },
+  ];
+
   return (
     <form onSubmit={handleSubmit} className="w-full max-w-xl">
       <div
@@ -107,58 +124,42 @@ export function CountrySearchBar({
         />
       </div>
 
-      <div className="mt-3 flex flex-col gap-2 rounded-[2px] border border-rule-strong bg-surface p-1.5 transition-colors duration-150 focus-within:border-ink sm:flex-row sm:items-center sm:gap-0">
-        <div
-          className={`flex-1 ${
-            tab !== "office" ? "sm:border-r sm:border-rule" : ""
-          }`}
-        >
+      {/* Separated architectural dropdowns + search button: zero overlapping borders or chevrons */}
+      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-stretch">
+        <div className="min-w-0 flex-1">
           <label htmlFor="country-area" className="sr-only">
             {t.areaLabel}
           </label>
-          <select
+          <SelectMenu
             id="country-area"
+            ariaLabel={t.areaLabel}
             value={area}
-            onChange={(e) => setArea(e.target.value)}
-            className="w-full bg-surface px-3 py-2.5 text-base text-ink focus:outline-none sm:text-sm"
-          >
-            <option value="all">
-              {tab === "office" ? t.allBusinessDistricts : t.allEnclaves}
-            </option>
-            {popularAreas.map((district) => (
-              <option key={district} value={district}>
-                {district}
-              </option>
-            ))}
-          </select>
+            onChange={setArea}
+            options={areaOptions}
+            triggerClassName="h-11"
+          />
         </div>
 
         {tab !== "office" && (
-          <div className="animate-content-swap sm:w-44">
+          <div className="animate-content-swap sm:w-[196px] sm:shrink-0">
             <label htmlFor="country-type" className="sr-only">
               {t.propertyTypeLabel}
             </label>
-            <select
+            <SelectMenu
               id="country-type"
+              ariaLabel={t.propertyTypeLabel}
               value={propertyType}
-              onChange={(e) =>
-                setPropertyType(e.target.value as PropertyType | "all")
-              }
-              className="w-full bg-surface px-3 py-2.5 text-base text-ink focus:outline-none sm:text-sm"
-            >
-              <option value="all">{t.allPropertyTypes}</option>
-              <option value="villa">{typeLabels.villa}</option>
-              <option value="penthouse">{typeLabels.penthouse}</option>
-              <option value="apartment">{typeLabels.apartment}</option>
-              <option value="commercial">{typeLabels.commercial}</option>
-            </select>
+              onChange={(next) => setPropertyType(next as PropertyType | "all")}
+              options={propertyTypeOptions}
+              triggerClassName="h-11"
+            />
           </div>
         )}
 
         <button
           type="submit"
           aria-label={t.searchProperties}
-          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-[2px] bg-accent px-4 text-xs font-semibold tracking-[0.1em] uppercase text-white transition-colors duration-150 hover:bg-accent-hover sm:w-11 sm:px-0"
+          className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[2px] bg-accent px-4 text-xs font-semibold tracking-[0.1em] uppercase text-white transition-colors duration-150 hover:bg-accent-hover sm:w-11 sm:px-0"
         >
           <Search className="h-4 w-4" strokeWidth={1.75} />
           <span className="sm:hidden">{t.search}</span>

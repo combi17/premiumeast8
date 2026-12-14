@@ -29,6 +29,7 @@ import {
 import { getPropertyCoordinates } from "@/lib/geo";
 import { PropertyCard } from "./PropertyCard";
 import { PropertySplitMap, type MapBoundsBox } from "./PropertySplitMap";
+import { SelectMenu } from "./SelectMenu";
 import { useSavedProperties } from "./SavedPropertiesProvider";
 import { useLocale } from "./PreferencesProvider";
 import {
@@ -432,25 +433,27 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
       </div>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-y border-rule py-3.5">
-        <div className="flex items-center gap-2.5 text-sm">
+        <div className="flex items-center gap-2 text-sm">
           <label htmlFor="sort-select" className="text-xs text-ink-muted">
             {t.sortBy}
           </label>
-          <select
+          <SelectMenu
             id="sort-select"
+            ariaLabel={t.sortBy}
+            variant="inline"
             value={sortBy}
-            onChange={(e) =>
+            onChange={(next) =>
               updateFilters({
-                sort: e.target.value === "newest" ? "" : e.target.value,
+                sort: next === "newest" ? "" : next,
               })
             }
-            className="bg-surface text-base font-medium text-ink focus:outline-none sm:text-sm"
-          >
-            <option value="newest">{t.sortNewest}</option>
-            <option value="price-asc">{t.sortPriceAsc}</option>
-            <option value="price-desc">{t.sortPriceDesc}</option>
-            <option value="area-desc">{t.sortAreaDesc}</option>
-          </select>
+            options={[
+              { value: "newest", label: t.sortNewest },
+              { value: "price-asc", label: t.sortPriceAsc },
+              { value: "price-desc", label: t.sortPriceDesc },
+              { value: "area-desc", label: t.sortAreaDesc },
+            ]}
+          />
         </div>
 
         {viewToggle}
@@ -512,7 +515,7 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
           }`}
         >
           <div className="grid grid-cols-2 items-center gap-2.5 lg:flex lg:flex-wrap">
-            <div className="relative col-span-2 lg:order-3 lg:min-w-[200px] lg:flex-1">
+            <div className="relative col-span-2 lg:order-3 lg:min-w-[180px] lg:flex-1">
               <Search
                 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
                 strokeWidth={1.6}
@@ -523,52 +526,54 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
                 onChange={(e) => updateFilters({ q: e.target.value }, true)}
                 placeholder={t.searchPlaceholder}
                 aria-label={t.searchAria}
-                className="h-11 w-full rounded-[2px] border border-rule-strong bg-surface pl-9 pr-3 text-base text-ink placeholder:text-ink-muted transition-colors hover:border-ink focus:border-accent focus:outline-none sm:text-sm lg:h-10"
+                className="h-11 w-full rounded-[2px] border border-rule-strong bg-surface pl-9 pr-3 text-base text-ink placeholder:text-ink-muted transition-colors duration-200 hover:border-accent focus:border-accent focus:outline-none sm:text-sm lg:h-10"
               />
             </div>
 
-            <select
-              aria-label={t.filterByCountry}
+            <SelectMenu
+              ariaLabel={t.filterByCountry}
               value={country}
-              onChange={(e) => handleCountryChange(e.target.value)}
-              className="h-11 w-full rounded-[2px] border border-rule-strong bg-surface px-3 text-base text-ink transition-colors hover:border-ink focus:border-accent focus:outline-none sm:text-sm lg:order-1 lg:h-10 lg:w-auto"
-            >
-              <option value="all">{t.allCountries}</option>
-              {countries.map((item) => (
-                <option key={item.code} value={item.code}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
+              onChange={handleCountryChange}
+              className="w-full lg:order-1 lg:w-auto lg:min-w-[144px]"
+              triggerClassName="h-11 lg:h-10"
+              options={[
+                { value: "all", label: t.allCountries },
+                ...countries.map((item) => ({ value: item.code, label: item.name })),
+              ]}
+            />
 
-            <select
-              aria-label={t.filterByMandate}
+            <SelectMenu
+              ariaLabel={t.filterByMandate}
               value={transaction}
-              onChange={(e) =>
+              onChange={(next) =>
                 updateFilters({
-                  transaction: e.target.value === "all" ? "" : e.target.value,
+                  transaction: next === "all" ? "" : next,
                 })
               }
-              className="h-11 w-full rounded-[2px] border border-rule-strong bg-surface px-3 text-base text-ink transition-colors hover:border-ink focus:border-accent focus:outline-none sm:text-sm lg:order-2 lg:h-10 lg:w-auto"
-            >
-              <option value="all">{t.buyAndRent}</option>
-              <option value="sale">{t.buy}</option>
-              <option value="rent">{t.rent}</option>
-            </select>
+              className="w-full lg:order-2 lg:w-auto lg:min-w-[148px]"
+              triggerClassName="h-11 lg:h-10"
+              options={[
+                { value: "all", label: t.buyAndRent },
+                { value: "sale", label: t.buy },
+                { value: "rent", label: t.rent },
+              ]}
+            />
 
-            <select
-              aria-label={t.filterByType}
+            <SelectMenu
+              ariaLabel={t.filterByType}
               value={propertyType}
-              onChange={(e) => handlePropertyTypeChange(e.target.value)}
-              className="col-span-2 h-11 w-full rounded-[2px] border border-rule-strong bg-surface px-3 text-base text-ink transition-colors hover:border-ink focus:border-accent focus:outline-none sm:text-sm lg:order-4 lg:h-10 lg:w-auto"
-            >
-              <option value="all">{t.allTypesSelect}</option>
-              <option value="villa">{typeLabels.villa}</option>
-              <option value="penthouse">{typeLabels.penthouse}</option>
-              <option value="apartment">{typeLabels.apartment}</option>
-              <option value="commercial">{typeLabels.commercial}</option>
-              <option value="land">{typeLabels.land}</option>
-            </select>
+              onChange={handlePropertyTypeChange}
+              className="col-span-2 w-full lg:order-4 lg:w-auto lg:min-w-[164px]"
+              triggerClassName="h-11 lg:h-10"
+              options={[
+                { value: "all", label: t.allTypesSelect },
+                { value: "villa", label: typeLabels.villa },
+                { value: "penthouse", label: typeLabels.penthouse },
+                { value: "apartment", label: typeLabels.apartment },
+                { value: "commercial", label: typeLabels.commercial },
+                { value: "land", label: typeLabels.land },
+              ]}
+            />
 
             <button
               type="button"

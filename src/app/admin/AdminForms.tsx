@@ -9,6 +9,7 @@ import {
 
 import { ContentImage } from "@/components/ContentImage";
 import { AdminMapPicker } from "@/components/AdminMapPicker";
+import { SelectMenu, type SelectOption } from "@/components/SelectMenu";
 import { MAX_IMAGE_BYTES, MAX_PROPERTY_IMAGES } from "@/lib/media";
 
 const categories: BlogPost["category"][] = ["Romania", "Dubai & UAE", "Spain", "Investment Guides"];
@@ -246,20 +247,68 @@ function PhotoField({ images, label, limit, uploadKind, aspect = "landscape", hi
   );
 }
 
-function PublicationField({ published }: { published?: boolean }) {
+function SelectField({
+  label,
+  name,
+  value,
+  defaultValue,
+  onChange,
+  options,
+}: {
+  label: string;
+  name?: string;
+  value?: string;
+  defaultValue?: string;
+  onChange?: (next: string) => void;
+  options: readonly SelectOption[];
+}) {
   return (
-    <Field label="Visibility">
-      <select name="publication" defaultValue={published ? "published" : "draft"} className={control}>
-        <option value="draft">Draft</option>
-        <option value="published">Published</option>
-      </select>
-    </Field>
+    <div className="grid min-w-0 gap-1.5">
+      <span className="text-sm font-semibold text-ink">{label}</span>
+      <SelectMenu
+        name={name}
+        value={value}
+        defaultValue={defaultValue}
+        onChange={onChange}
+        ariaLabel={label}
+        options={options}
+        triggerClassName="h-11 sm:h-10"
+      />
+    </div>
   );
 }
 
-function CountryOptions() {
-  return COUNTRIES.map(({ code, name }) => <option key={code} value={code}>{name}</option>);
+function PublicationField({ published }: { published?: boolean }) {
+  return (
+    <SelectField
+      label="Visibility"
+      name="publication"
+      defaultValue={published ? "published" : "draft"}
+      options={[
+        { value: "draft", label: "Draft" },
+        { value: "published", label: "Published" },
+      ]}
+    />
+  );
 }
+
+const countrySelectOptions: SelectOption[] = COUNTRIES.map(({ code, name }) => ({
+  value: code,
+  label: name,
+}));
+
+const propertyTypeSelectOptions: SelectOption[] = Object.entries(
+  PROPERTY_TYPE_LABELS
+).map(([key, label]) => ({ value: key, label }));
+
+const statusSelectOptions: SelectOption[] = Object.entries(STATUS_LABELS).map(
+  ([key, label]) => ({ value: key, label })
+);
+
+const categorySelectOptions: SelectOption[] = categories.map((category) => ({
+  value: category,
+  label: category,
+}));
 
 function Actions({ label, onCancel, disabled }: { label: string; onCancel: () => void; disabled?: boolean }) {
   return (
@@ -332,16 +381,13 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
         <PublicationField published={property?.published} />
         <TextField name="slug" label="URL slug (optional)" initial={property?.slug} />
         <TextField name="reference" label="Reference code (optional)" initial={property?.referenceCode} />
-        <Field label="Country">
-          <select
-            name="country"
-            value={countryValue}
-            onChange={(e) => setCountryValue(e.target.value as AdminProperty["country"])}
-            className={control}
-          >
-            <CountryOptions />
-          </select>
-        </Field>
+        <SelectField
+          label="Country"
+          name="country"
+          value={countryValue}
+          onChange={(next) => setCountryValue(next as AdminProperty["country"])}
+          options={countrySelectOptions}
+        />
         <Field label="City">
           <input
             name="city"
@@ -360,9 +406,27 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
             className={control}
           />
         </Field>
-        <Field label="Transaction"><select name="transaction" defaultValue={property?.transactionType ?? "sale"} className={control}><option value="sale">Sale</option><option value="rent">Rent</option></select></Field>
-        <Field label="Property type"><select name="propertyType" defaultValue={property?.propertyType ?? "apartment"} className={control}>{Object.entries(PROPERTY_TYPE_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></Field>
-        <Field label="Status"><select name="status" defaultValue={property?.status ?? "available"} className={control}>{Object.entries(STATUS_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></Field>
+        <SelectField
+          label="Transaction"
+          name="transaction"
+          defaultValue={property?.transactionType ?? "sale"}
+          options={[
+            { value: "sale", label: "Sale" },
+            { value: "rent", label: "Rent" },
+          ]}
+        />
+        <SelectField
+          label="Property type"
+          name="propertyType"
+          defaultValue={property?.propertyType ?? "apartment"}
+          options={propertyTypeSelectOptions}
+        />
+        <SelectField
+          label="Status"
+          name="status"
+          defaultValue={property?.status ?? "available"}
+          options={statusSelectOptions}
+        />
       </div>
       <section className={sectionClass}>
         <h2 className={labelClass}>Price and specifications</h2>
@@ -452,8 +516,18 @@ export function ArticleForm({ article, onSave, onCancel, pending }: {
         <PublicationField published={article?.published} />
         <TextField name="slug" label="URL slug (optional)" initial={article?.slug} />
         <TextField name="author" label="Author" initial={article?.author ?? "Premium East8 Insights"} required />
-        <Field label="Category"><select name="category" defaultValue={article?.category ?? "Investment Guides"} className={control}>{categories.map((category) => <option key={category}>{category}</option>)}</select></Field>
-        <Field label="Related country (optional)"><select name="relatedCountry" defaultValue={article?.relatedCountry ?? ""} className={control}><option value="">None</option><CountryOptions /></select></Field>
+        <SelectField
+          label="Category"
+          name="category"
+          defaultValue={article?.category ?? "Investment Guides"}
+          options={categorySelectOptions}
+        />
+        <SelectField
+          label="Related country (optional)"
+          name="relatedCountry"
+          defaultValue={article?.relatedCountry ?? ""}
+          options={[{ value: "", label: "None" }, ...countrySelectOptions]}
+        />
         <Field label="Publication date"><input name="publishedAt" type="date" defaultValue={article?.publishedAt.slice(0, 10) ?? new Date().toISOString().slice(0, 10)} required className={control} /></Field>
         <NumberField name="readingTime" label="Reading time (minutes, optional)" initial={article?.readingTimeMinutes} minimum={1} whole />
       </div>

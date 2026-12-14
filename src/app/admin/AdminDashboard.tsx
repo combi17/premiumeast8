@@ -8,6 +8,7 @@ import {
   Inbox, LockKeyhole, LogOut, Pencil, Plus, Search, Trash2, UserRound, X,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
+import { SelectMenu } from "@/components/SelectMenu";
 import { useSlidingIndicator } from "@/components/useSlidingIndicator";
 import {
   COUNTRIES, INQUIRY_STATUSES, STATUS_LABELS, formatDate, formatPriceEur,
@@ -472,16 +473,21 @@ function InquiryItem({ inquiry }: { inquiry: Inquiry }) {
         {inquiry.message && <p className="whitespace-pre-wrap break-words text-sm text-ink-secondary">{inquiry.message}</p>}
       </div>
       <div className="space-y-2">
-        <label className="grid gap-1 text-xs text-ink-muted">
-          Status
-          <select className={inputClass} value={inquiry.status} disabled={pending}
-            onChange={(event) => {
-              const status = event.target.value;
-              submit(() => setInquiryStatus(inquiry.id, status));
-            }}>
-            {INQUIRY_STATUSES.map((status) => <option key={status} value={status}>{status[0].toUpperCase() + status.slice(1)}</option>)}
-          </select>
-        </label>
+        <div className="grid gap-1 text-xs text-ink-muted">
+          <span>Status</span>
+          <SelectMenu
+            ariaLabel="Inquiry status"
+            value={inquiry.status}
+            disabled={pending}
+            align="right"
+            triggerClassName="h-10 min-w-[132px]"
+            onChange={(status) => submit(() => setInquiryStatus(inquiry.id, status))}
+            options={INQUIRY_STATUSES.map((status) => ({
+              value: status,
+              label: status[0].toUpperCase() + status.slice(1),
+            }))}
+          />
+        </div>
         <p className="text-xs text-ink-muted">{notificationLabels[inquiry.notification]}</p>
         {(inquiry.notification === "failed" || inquiry.notification === "pending" || inquiry.notification === "unconfigured") && (
           <button type="button" className={outlineButton} disabled={pending}
