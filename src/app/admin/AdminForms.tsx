@@ -358,7 +358,6 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
       propertyType: value(data, "propertyType"),
       status: value(data, "status"),
       priceEur: number(data, "priceEur") ?? 0,
-      priceAed: number(data, "priceAed"),
       usableArea: number(data, "usableArea") ?? 0,
       plotArea: number(data, "plotArea"),
       rooms: number(data, "rooms") ?? 0,
@@ -429,10 +428,14 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
         />
       </div>
       <section className={sectionClass}>
-        <h2 className={labelClass}>Price and specifications</h2>
+        <div className="space-y-1">
+          <h2 className={labelClass}>Price and specifications</h2>
+          <p className="text-xs text-ink-muted">
+            EUR is required. Indicative AED (Dubai) and RON (Romania) equivalents are converted automatically every 12 hours.
+          </p>
+        </div>
         <div className={grid}>
           <NumberField name="priceEur" label="Price (EUR)" initial={property?.priceEur} required minimum={1} />
-          <NumberField name="priceAed" label="Price (AED, optional)" initial={property?.priceAed} />
           <NumberField name="usableArea" label="Usable area (m²)" initial={property?.usableArea} required minimum={1} />
           <NumberField name="plotArea" label="Plot area (m², optional)" initial={property?.plotArea} />
           <NumberField name="rooms" label="Rooms" initial={property?.rooms ?? 0} required whole />

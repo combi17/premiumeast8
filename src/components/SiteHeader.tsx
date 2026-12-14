@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState, useRef, useEffect } from "react";
+import { Suspense, useState, useRef, useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { ChevronDown, Heart, Menu, X, ArrowRight } from "lucide-react";
@@ -83,7 +83,7 @@ function DesktopNav({
       aria-label={t.primaryNav}
       className="hidden items-center lg:flex"
     >
-      <div ref={containerRef} className="relative flex items-center gap-7 xl:gap-8">
+      <div ref={containerRef} className="relative flex items-center gap-5 xl:gap-8">
         <div ref={dropdownRef} className="relative flex h-20 items-center">
           <button
             ref={registerItem(`countries:${locale}`)}
@@ -190,7 +190,13 @@ function DesktopNavWithParams({ pathname }: { pathname: string }) {
   return <DesktopNav pathname={pathname} typeParam={searchParams.get("type")} />;
 }
 
-export function SiteHeader() {
+export function SiteHeader({
+  adminBar,
+  adminDrawer,
+}: {
+  adminBar?: ReactNode;
+  adminDrawer?: ReactNode;
+} = {}) {
   const pathname = usePathname();
   const locale = useLocale();
   const t = MESSAGES[locale].nav;
@@ -222,7 +228,10 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-rule bg-surface/96 backdrop-blur-sm">
-      <div className="relative flex h-20 w-full items-center px-5 sm:px-8 lg:px-10 min-[1720px]:px-0">
+      <div className="relative flex h-20 w-full items-center px-5 sm:px-8 lg:px-6 xl:px-10 min-[1720px]:px-0">
+        {/* Far-left navbar edge: signed-in Admin shortcut */}
+        {adminBar}
+
         {/* Main 1360px architectural bar keeping Brand, Nav, Saved & Contact aligned with page grid */}
         <div className="mx-auto flex min-w-0 flex-1 max-w-[1360px] items-center justify-between gap-4 min-[1720px]:px-12">
           <BrandLogo />
@@ -281,7 +290,7 @@ export function SiteHeader() {
         </div>
 
         {/* Far-right navbar edge: generous separation after Contact → Theme toggle → EN/RO */}
-        <div className="hidden shrink-0 items-center gap-2 lg:flex lg:pl-10 xl:pl-16 min-[1720px]:absolute min-[1720px]:right-8 min-[1720px]:top-1/2 min-[1720px]:-translate-y-1/2 min-[1720px]:pl-0">
+        <div className="hidden shrink-0 items-center gap-2 lg:flex lg:pl-5 xl:pl-12 2xl:pl-16 min-[1720px]:absolute min-[1720px]:right-8 min-[1720px]:top-1/2 min-[1720px]:-translate-y-1/2 min-[1720px]:pl-0">
           <ThemeSwitcher size="sm" />
           <LanguageSwitcher size="sm" />
         </div>
@@ -294,6 +303,7 @@ export function SiteHeader() {
           className="animate-dropdown-in max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-rule bg-surface px-5 py-6 sm:px-8 lg:hidden"
         >
           <nav aria-label={t.mobileNav} className="flex flex-col">
+            {adminDrawer}
             <p className="pb-2 text-xs font-medium tracking-[0.12em] uppercase text-ink-muted">
               {t.selectCountry}
             </p>

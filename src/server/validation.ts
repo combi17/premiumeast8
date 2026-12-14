@@ -25,7 +25,6 @@ export const propertyInput = z.object({
   propertyType: z.enum(["apartment", "villa", "penthouse", "land", "commercial"]),
   status: z.enum(["available", "exclusive", "reserved"]),
   priceEur: positive,
-  priceAed: positive.optional(),
   usableArea: positive,
   plotArea: positive.optional(),
   rooms: roomCount,

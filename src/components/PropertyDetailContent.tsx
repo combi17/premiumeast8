@@ -13,8 +13,8 @@ import {
   Trees,
 } from "lucide-react";
 import {
-  formatPriceAed,
   formatPriceEur,
+  formatSecondaryPrice,
   formatPricePerSqm,
   getSimilarProperties,
   type AdvisorProfile,
@@ -118,9 +118,9 @@ export function PropertyDetailContent({
               <p className="tabular-dossier font-serif text-3xl font-normal text-ink">
                 {formatPriceEur(property.priceEur, property.transactionType, locale)}
               </p>
-              {property.priceAed && (
+              {property.secondaryPrice && (
                 <p className="tabular-dossier text-sm text-ink-muted">
-                  ≈ {formatPriceAed(property.priceAed, property.transactionType, locale)}
+                  ≈ {formatSecondaryPrice(property.secondaryPrice, property.transactionType, locale)}
                 </p>
               )}
               <p className="tabular-dossier text-xs text-ink-muted">

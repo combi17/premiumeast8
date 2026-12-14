@@ -3,6 +3,7 @@ import { Bodoni_Moda, Manrope } from "next/font/google";
 import { Suspense } from "react";
 import { SITE_CONFIG } from "@/lib/site-config";
 import { SiteHeader } from "@/components/SiteHeader";
+import { AdminNavSlot } from "@/components/AdminNavSlot";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SavedPropertiesProvider } from "@/components/SavedPropertiesProvider";
 import { PreferencesProvider } from "@/components/PreferencesProvider";
@@ -53,7 +54,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <PreferencesProvider>
           <SavedPropertiesProvider>
             <Suspense fallback={<div className="flex-1" aria-busy="true" />}>
-              <RouteTransition header={<SiteHeader />} footer={<SiteFooter />}>
+              <RouteTransition
+                header={
+                  <SiteHeader
+                    adminBar={<AdminNavSlot variant="bar" />}
+                    adminDrawer={<AdminNavSlot variant="drawer" />}
+                  />
+                }
+                footer={<SiteFooter />}
+              >
                 {children}
               </RouteTransition>
             </Suspense>

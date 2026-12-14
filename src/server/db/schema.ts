@@ -28,7 +28,7 @@ export const properties = pgTable("properties", {
   id: uuid().primaryKey(),
   slug: text().notNull().unique(),
   published: boolean().notNull().default(false),
-  content: jsonb().$type<Omit<Property, "id" | "slug" | "createdAt">>().notNull(),
+  content: jsonb().$type<Omit<Property, "id" | "slug" | "createdAt" | "secondaryPrice">>().notNull(),
   ...dates(),
 }, (table) => [index("properties_published_created_idx").on(table.createdAt).where(sql`${table.published}`)]);
 

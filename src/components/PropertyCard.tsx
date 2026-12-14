@@ -4,8 +4,8 @@ import { ContentImage as Image } from "./ContentImage";
 import Link from "next/link";
 import { Heart } from "lucide-react";
 import {
-  formatPriceAed,
   formatPriceEur,
+  formatSecondaryPrice,
   getPropertyHref,
   type Property,
 } from "@/data/content";
@@ -105,9 +105,9 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
               <p className="tabular-dossier mt-0.5 font-serif text-2xl font-normal text-ink">
                 {formatPriceEur(property.priceEur, property.transactionType, locale)}
               </p>
-              {property.priceAed && (
+              {property.secondaryPrice && (
                 <p className="tabular-dossier text-xs text-ink-muted">
-                  ≈ {formatPriceAed(property.priceAed, property.transactionType, locale)}
+                  ≈ {formatSecondaryPrice(property.secondaryPrice, property.transactionType, locale)}
                 </p>
               )}
             </div>
@@ -196,9 +196,9 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
               {typeLabels[property.propertyType]}
             </span>
           </div>
-          {property.priceAed && (
+          {property.secondaryPrice && (
             <p className="tabular-dossier mt-0.5 text-xs text-ink-muted">
-              ≈ {formatPriceAed(property.priceAed, property.transactionType, locale)}
+              ≈ {formatSecondaryPrice(property.secondaryPrice, property.transactionType, locale)}
             </p>
           )}
           <p className="tabular-dossier mt-2.5 text-xs text-ink-muted">

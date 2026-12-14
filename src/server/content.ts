@@ -4,13 +4,16 @@ import { cacheLife, cacheTag, io } from "next/cache";
 import { DEFAULT_ADVISOR } from "@/data/content";
 import { db } from "./db";
 import { advisorProfile, articles, properties } from "./db/schema";
+import { computeSecondaryPrice, getExchangeRates } from "./exchange-rates";
 
 export const PROPERTY_TAG = "published-properties";
 export const ARTICLE_TAG = "published-articles";
 export const ADVISOR_TAG = "advisor-profile";
 
 export function propertyRecord(row: typeof properties.$inferSelect) {
-  return { ...row.content, id: row.id, slug: row.slug, createdAt: row.createdAt.toISOString() };
+  const content = { ...row.content } as typeof row.content & { priceAed?: unknown };
+  delete content.priceAed;
+  return { ...content, id: row.id, slug: row.slug, createdAt: row.createdAt.toISOString() };
 }
 
 export function articleRecord(row: typeof articles.$inferSelect) {
@@ -46,10 +49,14 @@ async function advisorDetails() {
   return advisor ?? DEFAULT_ADVISOR;
 }
 
-// Keep database reads out of builds and prefetches, then reuse the results at request time.
+// Keep database reads and FX fetches out of builds and prefetches, then reuse cached results at request time.
 export async function getPublishedProperties() {
   await io();
-  return publishedProperties();
+  const [items, rates] = await Promise.all([publishedProperties(), getExchangeRates()]);
+  return items.map((item) => ({
+    ...item,
+    secondaryPrice: computeSecondaryPrice(item.priceEur, item.country, rates),
+  }));
 }
 
 export async function getPublishedArticles() {

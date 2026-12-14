@@ -27,6 +27,13 @@ export interface CountryInfo {
   popularAreas: string[];
 }
 
+export type SecondaryCurrency = "AED" | "RON";
+
+export interface SecondaryPrice {
+  currency: SecondaryCurrency;
+  amount: number;
+}
+
 export interface Property {
   id: string;
   referenceCode: string;
@@ -39,7 +46,7 @@ export interface Property {
   propertyType: PropertyType;
   status: PropertyStatus;
   priceEur: number;
-  priceAed?: number;
+  secondaryPrice?: SecondaryPrice;
   usableArea: number;
   plotArea?: number;
   rooms: number;
@@ -355,14 +362,18 @@ export function formatPriceEur(
   return transactionType === "rent" ? `${formatted} ${perMonth}` : formatted;
 }
 
-export function formatPriceAed(
-  amount: number,
+export function formatSecondaryPrice(
+  secondary: SecondaryPrice,
   transactionType?: TransactionType,
   locale: "en" | "ro" = "en"
 ): string {
-  const base = `AED ${new Intl.NumberFormat(locale === "ro" ? "ro-RO" : "en-US", {
+  const formatted = new Intl.NumberFormat(locale === "ro" ? "ro-RO" : "en-US", {
     maximumFractionDigits: 0,
-  }).format(amount)}`;
+  }).format(secondary.amount);
+  const base =
+    secondary.currency === "RON" && locale === "ro"
+      ? `${formatted} RON`
+      : `${secondary.currency} ${formatted}`;
   const perMonth = locale === "ro" ? "/ lună" : "/ mo";
   return transactionType === "rent" ? `${base} ${perMonth}` : base;
 }

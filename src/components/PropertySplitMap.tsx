@@ -13,8 +13,8 @@ import {
 } from "lucide-react";
 import type * as maplibregl from "maplibre-gl";
 import {
-  formatPriceAed,
   formatPriceEur,
+  formatSecondaryPrice,
   getPropertyHref,
   type CountryCode,
   type Property,
@@ -614,11 +614,11 @@ export function PropertySplitMap({
                       locale
                     )}
                   </p>
-                  {selectedProperty.priceAed && (
+                  {selectedProperty.secondaryPrice && (
                     <p className="tabular-dossier text-[0.7rem] text-ink-muted">
                       ≈{" "}
-                      {formatPriceAed(
-                        selectedProperty.priceAed,
+                      {formatSecondaryPrice(
+                        selectedProperty.secondaryPrice,
                         selectedProperty.transactionType,
                         locale
                       )}

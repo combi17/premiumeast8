@@ -356,7 +356,7 @@ const EN_DOCS: Record<LegalSlug, LegalDocument> = {
         id: "transparency",
         heading: "2. Consumer transparency & amicable resolution",
         paragraphs: [
-          "All property prices displayed on premium-east8.com are presented transparently in EUR (with indicative AED equivalents for UAE properties where applicable). Any brokerage mandate, advisory fee, or contractual term is always communicated clearly in writing prior to signing.",
+          "All property prices displayed on premium-east8.com are presented transparently in EUR (with indicative auto-converted AED equivalents for UAE properties and RON equivalents for Romanian properties). Any brokerage mandate, advisory fee, or contractual term is always communicated clearly in writing prior to signing.",
           "If you have any dissatisfaction or question regarding our real estate advisory services, we encourage you to contact us first at contact@east8.ro or via our Contact page so we can address and resolve the matter promptly and amicably.",
         ],
       },
@@ -676,7 +676,7 @@ const RO_DOCS: Record<LegalSlug, LegalDocument> = {
         id: "transparency",
         heading: "2. Transparență și soluționare amiabilă",
         paragraphs: [
-          "Prețurile afișate pe premium-east8.com sunt exprimate transparent în EUR (cu echivalent informativ în AED pentru proprietățile din EAU, unde este cazul). Condițiile de colaborare, comisioanele și termenii contractuali sunt prezentați clar, în scris, înainte de semnarea oricărui contract de intermediere sau consultanță.",
+          "Prețurile afișate pe premium-east8.com sunt exprimate transparent în EUR (cu echivalent informativ convertit automat în AED pentru proprietățile din EAU și în RON pentru proprietățile din România). Condițiile de colaborare, comisioanele și termenii contractuali sunt prezentați clar, în scris, înainte de semnarea oricărui contract de intermediere sau consultanță.",
           "Pentru orice sesizare sau nelămurire legată de serviciile noastre, te rugăm să ne contactezi mai întâi la contact@east8.ro sau prin pagina de Contact pentru o rezolvare rapidă și amiabilă.",
         ],
       },
