@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
-import { Upload } from "lucide-react";
+import { Plus, Trash2, Upload } from "lucide-react";
 import {
   COUNTRIES, PROPERTY_TYPE_LABELS, STATUS_LABELS,
   type AdminArticle, type AdminProperty, type AdvisorProfile, type BlogPost,
@@ -56,15 +56,17 @@ function TextField({ name, label, initial, required, multiline }: {
   );
 }
 
-function NumberField({ name, label, initial, required, whole, minimum = 0 }: {
+function NumberField({ name, label, initial, required, whole, step, placeholder, minimum = 0 }: {
   name: string;
   label: string;
   initial?: number;
   required?: boolean;
   whole?: boolean;
+  step?: number | "any";
+  placeholder?: string;
   minimum?: number;
 }) {
-  return <Field label={label}><input name={name} type="number" step={whole ? 1 : "any"} min={minimum} defaultValue={initial} required={required} className={control} /></Field>;
+  return <Field label={label}><input name={name} type="number" step={step ?? (whole ? 1 : "any")} min={minimum} placeholder={placeholder} defaultValue={initial} required={required} className={control} /></Field>;
 }
 
 function PhotoField({ images, label, limit, uploadKind, aspect = "landscape", hint, onChange, onBusy }: {
@@ -330,52 +332,139 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
   const [countryValue, setCountryValue] = useState<AdminProperty["country"]>(property?.country ?? "romania");
   const [cityValue, setCityValue] = useState(property?.city ?? "");
   const [neighborhoodValue, setNeighborhoodValue] = useState(property?.neighborhood ?? "");
+  const [transactionTypeValue, setTransactionTypeValue] = useState<AdminProperty["transactionType"]>(
+    property?.transactionType ?? "sale"
+  );
+  const [propertyTypeValue, setPropertyTypeValue] = useState<AdminProperty["propertyType"]>(
+    property?.propertyType ?? "apartment"
+  );
+  const [variableSize, setVariableSize] = useState<boolean>(
+    Boolean(property?.propertyType === "commercial" && property?.variableSize)
+  );
+  const [sizeOptions, setSizeOptions] = useState<string[]>(() => {
+    if (
+      property?.propertyType === "commercial" &&
+      property.variableSize &&
+      property.usableAreaOptions?.length
+    ) {
+      return property.usableAreaOptions.map((size) => String(size));
+    }
+    return [property?.usableArea ? String(property.usableArea) : ""];
+  });
+  const [titleEn, setTitleEn] = useState(property?.title ?? "");
+  const [titleRo, setTitleRo] = useState(property?.titleRo ?? "");
+  const [descriptionEn, setDescriptionEn] = useState(property?.description ?? "");
+  const [descriptionRo, setDescriptionRo] = useState(property?.descriptionRo ?? "");
+  const [fullDescriptionEn, setFullDescriptionEn] = useState(property?.fullDescription.join("\n\n") ?? "");
+  const [fullDescriptionRo, setFullDescriptionRo] = useState(property?.fullDescriptionRo?.join("\n\n") ?? "");
+  const [featuresEn, setFeaturesEn] = useState(property?.features.join("\n") ?? "");
+  const [featuresRo, setFeaturesRo] = useState(property?.featuresRo?.join("\n") ?? "");
+  const [copyLang, setCopyLang] = useState<"en" | "ro">("en");
   const [coords, setCoords] = useState<{ latitude?: number; longitude?: number }>({
     latitude: property?.latitude,
     longitude: property?.longitude,
   });
   const [error, setError] = useState("");
+  const isOffice = propertyTypeValue === "commercial";
+  const isPerSqmMonthly = isOffice && transactionTypeValue === "rent";
+  const hasRomanianCopy = Boolean(
+    titleRo.trim() || descriptionRo.trim() || fullDescriptionRo.trim() || featuresRo.trim()
+  );
+
+  function handleVariableSizeToggle(checked: boolean) {
+    setVariableSize(checked);
+    if (checked && sizeOptions.length === 0) {
+      setSizeOptions([""]);
+    }
+  }
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending || uploading) return;
     const data = new FormData(event.currentTarget);
-    const title = value(data, "title");
+    const title = titleEn.trim();
     const city = value(data, "city");
     const neighborhood = value(data, "neighborhood");
-    const description = value(data, "description");
+    const description = descriptionEn.trim();
     if (!title || !city || !neighborhood || !description) {
-      setError("Enter a title, city, neighborhood, and summary.");
+      if (!description) setCopyLang("en");
+      setError("Enter a title, city, neighborhood, and English summary.");
       return;
     }
+
+    let usableArea = number(data, "usableArea") ?? 0;
+    let usableAreaOptions: number[] | undefined;
+
+    if (isOffice && variableSize) {
+      const parsedOptions: number[] = [];
+      for (const rawOption of sizeOptions) {
+        const trimmed = rawOption.trim();
+        if (!trimmed) continue;
+        const parsed = Number(trimmed);
+        if (!Number.isFinite(parsed) || parsed <= 0) {
+          setError("Enter valid positive numbers for all usable area options.");
+          return;
+        }
+        parsedOptions.push(parsed);
+      }
+      if (!parsedOptions.length) {
+        setError("Add at least one usable area option (m²).");
+        return;
+      }
+      usableAreaOptions = parsedOptions;
+      usableArea = parsedOptions[0];
+    }
+
     const country = value(data, "country");
-    const paragraphs = lines(value(data, "fullDescription"));
+    const paragraphs = lines(fullDescriptionEn);
+    const roParagraphs = lines(fullDescriptionRo);
+    const roFeatures = lines(featuresRo);
     onSave({
-      id: property?.id, title, country, city, neighborhood, description,
+      id: property?.id,
+      title,
+      titleRo: titleRo.trim() || undefined,
+      country,
+      city,
+      neighborhood,
+      description,
+      descriptionRo: descriptionRo.trim() || undefined,
       published: value(data, "publication") === "published",
       slug: value(data, "slug") || slugFrom(title),
       referenceCode: value(data, "reference"),
-      transactionType: value(data, "transaction"),
-      propertyType: value(data, "propertyType"),
+      transactionType: transactionTypeValue,
+      propertyType: propertyTypeValue,
       status: value(data, "status"),
       priceEur: number(data, "priceEur") ?? 0,
-      usableArea: number(data, "usableArea") ?? 0,
+      usableArea,
+      variableSize: isOffice && variableSize ? true : undefined,
+      usableAreaOptions,
       plotArea: number(data, "plotArea"),
-      rooms: number(data, "rooms") ?? 0,
-      bathrooms: number(data, "bathrooms") ?? 0,
+      rooms: isOffice ? 0 : (number(data, "rooms") ?? 0),
+      bathrooms: isOffice ? 0 : (number(data, "bathrooms") ?? 0),
       floor: value(data, "floor") || undefined,
       yearBuilt: number(data, "yearBuilt"),
       latitude: coords.latitude,
       longitude: coords.longitude,
       featured: data.has("featured"),
       fullDescription: paragraphs.length ? paragraphs : [description],
-      features: lines(value(data, "features")),
+      fullDescriptionRo: roParagraphs.length ? roParagraphs : undefined,
+      features: lines(featuresEn),
+      featuresRo: roFeatures.length ? roFeatures : undefined,
       images,
     });
   }
 
   return (
     <form onSubmit={submit} onChange={() => setError("")} className="space-y-5">
-      <TextField name="title" label="Property title" initial={property?.title} required />
+      <Field label="Property title (English)">
+        <input
+          name="title"
+          value={titleEn}
+          onChange={(e) => setTitleEn(e.target.value)}
+          required
+          className={control}
+        />
+      </Field>
       <div className={grid}>
         <PublicationField published={property?.published} />
         <TextField name="slug" label="URL slug (optional)" initial={property?.slug} />
@@ -408,7 +497,8 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
         <SelectField
           label="Transaction"
           name="transaction"
-          defaultValue={property?.transactionType ?? "sale"}
+          value={transactionTypeValue}
+          onChange={(next) => setTransactionTypeValue(next as AdminProperty["transactionType"])}
           options={[
             { value: "sale", label: "Sale" },
             { value: "rent", label: "Rent" },
@@ -417,7 +507,8 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
         <SelectField
           label="Property type"
           name="propertyType"
-          defaultValue={property?.propertyType ?? "apartment"}
+          value={propertyTypeValue}
+          onChange={(next) => setPropertyTypeValue(next as AdminProperty["propertyType"])}
           options={propertyTypeSelectOptions}
         />
         <SelectField
@@ -431,18 +522,101 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
         <div className="space-y-1">
           <h2 className={labelClass}>Price and specifications</h2>
           <p className="text-xs text-ink-muted">
-            EUR is required. Indicative AED (Dubai) and RON (Romania) equivalents are converted automatically every 12 hours.
+            {isPerSqmMonthly
+              ? "Office rentals are priced in EUR / m² / month (1 decimal, e.g. 16.5). Indicative AED and RON equivalents per m² / month are converted automatically."
+              : "EUR is required. Indicative AED (Dubai) and RON (Romania) equivalents are converted automatically every 12 hours."}
           </p>
         </div>
+        {isOffice && (
+          <label className="flex items-center gap-2 text-sm font-medium text-ink">
+            <input
+              type="checkbox"
+              checked={variableSize}
+              onChange={(event) => handleVariableSizeToggle(event.target.checked)}
+              className="accent-accent"
+            />
+            Variable size
+            <span className="text-xs font-normal text-ink-muted">
+              (multiple leasable area options, e.g. 500, 750, 1000 m²)
+            </span>
+          </label>
+        )}
         <div className={grid}>
-          <NumberField name="priceEur" label="Price (EUR)" initial={property?.priceEur} required minimum={1} />
-          <NumberField name="usableArea" label="Usable area (m²)" initial={property?.usableArea} required minimum={1} />
+          <NumberField
+            name="priceEur"
+            label={isPerSqmMonthly ? "Rate (EUR / m² / mo)" : "Price (EUR)"}
+            initial={property?.priceEur}
+            required
+            step={isPerSqmMonthly ? 0.1 : "any"}
+            placeholder={isPerSqmMonthly ? "e.g. 16.5" : undefined}
+            minimum={isPerSqmMonthly ? 0.1 : 1}
+          />
+          {!(isOffice && variableSize) && (
+            <NumberField name="usableArea" label="Usable area (m²)" initial={property?.usableArea} required minimum={1} />
+          )}
           <NumberField name="plotArea" label="Plot area (m², optional)" initial={property?.plotArea} />
-          <NumberField name="rooms" label="Rooms" initial={property?.rooms ?? 0} required whole />
-          <NumberField name="bathrooms" label="Bathrooms" initial={property?.bathrooms ?? 0} required whole />
+          {!isOffice && (
+            <>
+              <NumberField name="rooms" label="Rooms" initial={property?.rooms ?? 0} required whole />
+              <NumberField name="bathrooms" label="Bathrooms" initial={property?.bathrooms ?? 0} required whole />
+            </>
+          )}
           <TextField name="floor" label="Floor (optional)" initial={property?.floor} />
           <NumberField name="yearBuilt" label="Year built (optional)" initial={property?.yearBuilt} whole minimum={1} />
         </div>
+        {isOffice && variableSize && (
+          <fieldset className="space-y-2.5 rounded-[2px] border border-rule bg-canvas p-4">
+            <legend className="px-1 text-sm font-semibold text-ink">Usable area options (m²)</legend>
+            <div className="space-y-2">
+              {sizeOptions.map((optionValue, index) => (
+                <div key={index} className="flex items-center gap-2">
+                  <div className="relative flex-1">
+                    <input
+                      type="number"
+                      min={1}
+                      step="any"
+                      required={index === 0}
+                      value={optionValue}
+                      placeholder={index === 0 ? "e.g. 500" : index === 1 ? "e.g. 750" : "e.g. 1000"}
+                      aria-label={`Usable area option ${index + 1} (m²)`}
+                      onChange={(event) => {
+                        const next = [...sizeOptions];
+                        next[index] = event.target.value;
+                        setSizeOptions(next);
+                        setError("");
+                      }}
+                      className={control + " pr-11"}
+                    />
+                    <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-ink-muted">
+                      m²
+                    </span>
+                  </div>
+                  {sizeOptions.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSizeOptions(sizeOptions.filter((_, idx) => idx !== index));
+                        setError("");
+                      }}
+                      aria-label={`Remove option ${index + 1}`}
+                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[2px] border border-rule-strong bg-surface text-ink-secondary transition-colors hover:border-red-800 hover:text-red-800"
+                    >
+                      <Trash2 size={15} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={() => setSizeOptions([...sizeOptions, ""])}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-[2px] border border-dashed border-rule-strong bg-surface px-3 py-2 text-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent"
+              >
+                <Plus size={15} aria-hidden="true" />
+                Add option
+              </button>
+            </div>
+          </fieldset>
+        )}
         <label className="flex items-center gap-2 text-sm text-ink"><input type="checkbox" name="featured" defaultChecked={property?.featured} className="accent-accent" /> Feature on the country page</label>
       </section>
       <section className={sectionClass}>
@@ -456,10 +630,128 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
         />
       </section>
       <section className={sectionClass}>
-        <h2 className={labelClass}>Description and photos</h2>
-        <TextField name="description" label="Summary" initial={property?.description} required multiline={2} />
-        <TextField name="fullDescription" label="Full description (one paragraph per line)" initial={property?.fullDescription.join("\n\n")} multiline={4} />
-        <TextField name="features" label="Amenities (one per line)" initial={property?.features.join("\n")} multiline={3} />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className={labelClass}>Description, amenities and photos</h2>
+            <p className="mt-0.5 text-xs text-ink-muted">
+              Add English copy (required) and optional Romanian translations. Blank Romanian fields fall back to English.
+            </p>
+          </div>
+          <div
+            role="tablist"
+            aria-label="Listing copy language"
+            className="inline-flex rounded-[2px] border border-rule-strong bg-canvas p-0.5"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={copyLang === "en"}
+              onClick={() => setCopyLang("en")}
+              className={`rounded-[2px] px-3 py-1.5 text-xs font-semibold transition-colors ${
+                copyLang === "en"
+                  ? "bg-surface text-ink shadow-[0_1px_2px_rgba(20,20,20,0.06)]"
+                  : "text-ink-muted hover:text-ink"
+              }`}
+            >
+              English
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={copyLang === "ro"}
+              onClick={() => setCopyLang("ro")}
+              className={`inline-flex items-center gap-1.5 rounded-[2px] px-3 py-1.5 text-xs font-semibold transition-colors ${
+                copyLang === "ro"
+                  ? "bg-surface text-ink shadow-[0_1px_2px_rgba(20,20,20,0.06)]"
+                  : "text-ink-muted hover:text-ink"
+              }`}
+            >
+              Română
+              {hasRomanianCopy && (
+                <span
+                  aria-label="Romanian translation added"
+                  className="h-1.5 w-1.5 rounded-full bg-accent"
+                />
+              )}
+            </button>
+          </div>
+        </div>
+
+        {copyLang === "en" ? (
+          <div className="space-y-4">
+            <Field label="Summary (English)">
+              <textarea
+                name="description"
+                value={descriptionEn}
+                onChange={(e) => setDescriptionEn(e.target.value)}
+                required
+                rows={2}
+                className={control}
+              />
+            </Field>
+            <Field label="Full description — English (one paragraph per line)">
+              <textarea
+                name="fullDescription"
+                value={fullDescriptionEn}
+                onChange={(e) => setFullDescriptionEn(e.target.value)}
+                rows={4}
+                className={control}
+              />
+            </Field>
+            <Field label="Amenities — English (one per line)">
+              <textarea
+                name="features"
+                value={featuresEn}
+                onChange={(e) => setFeaturesEn(e.target.value)}
+                rows={3}
+                className={control}
+              />
+            </Field>
+          </div>
+        ) : (
+          <div className="space-y-4 rounded-[2px] border border-rule bg-canvas p-4">
+            <Field label="Property title — Romanian (optional)">
+              <input
+                name="titleRo"
+                value={titleRo}
+                onChange={(e) => setTitleRo(e.target.value)}
+                placeholder={titleEn || "Romanian title"}
+                className={control}
+              />
+            </Field>
+            <Field label="Summary — Romanian (optional)">
+              <textarea
+                name="descriptionRo"
+                value={descriptionRo}
+                onChange={(e) => setDescriptionRo(e.target.value)}
+                placeholder={descriptionEn || "Romanian summary"}
+                rows={2}
+                className={control}
+              />
+            </Field>
+            <Field label="Full description — Romanian (one paragraph per line, optional)">
+              <textarea
+                name="fullDescriptionRo"
+                value={fullDescriptionRo}
+                onChange={(e) => setFullDescriptionRo(e.target.value)}
+                placeholder="Enter Romanian paragraphs (leave blank to show English)"
+                rows={4}
+                className={control}
+              />
+            </Field>
+            <Field label="Amenities — Romanian (one per line, optional)">
+              <textarea
+                name="featuresRo"
+                value={featuresRo}
+                onChange={(e) => setFeaturesRo(e.target.value)}
+                placeholder="Enter Romanian amenities, one per line (leave blank to show English)"
+                rows={3}
+                className={control}
+              />
+            </Field>
+          </div>
+        )}
+
         <PhotoField
           label="Property photos"
           images={images}

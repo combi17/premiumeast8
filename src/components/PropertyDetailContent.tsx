@@ -13,10 +13,15 @@ import {
   Trees,
 } from "lucide-react";
 import {
+  formatAreaOptions,
   formatPriceEur,
   formatSecondaryPrice,
   formatPricePerSqm,
+  getLocalizedPropertyCopy,
   getSimilarProperties,
+  getUsableAreaOptions,
+  isOfficeSpace,
+  isPerSqmMonthlyRate,
   type AdvisorProfile,
   type Property,
 } from "@/data/content";
@@ -49,16 +54,22 @@ export function PropertyDetailContent({
   const typeLabels = LOCALIZED_PROPERTY_TYPES[locale];
   const statusLabels = LOCALIZED_STATUS_LABELS[locale];
   const country = getLocalizedCountryByCode(property.country, locale);
+  const copy = getLocalizedPropertyCopy(property, locale);
   const similar = getSimilarProperties(properties, property);
-  const pricePerSqm = formatPricePerSqm(
-    property.priceEur,
-    property.usableArea,
-    property.transactionType,
-    locale
-  );
+  const isOffice = isOfficeSpace(property);
+  const perSqmMonthly = isPerSqmMonthlyRate(property);
+  const areaOptions = getUsableAreaOptions(property);
+  const pricePerSqm = perSqmMonthly
+    ? ""
+    : formatPricePerSqm(
+        property.priceEur,
+        property.usableArea,
+        property.transactionType,
+        locale
+      );
 
   const badgeText =
-    property.propertyType === "commercial"
+    isOffice
       ? t.corporateOfficeLease
       : property.status === "exclusive"
         ? statusLabels.exclusive
@@ -81,7 +92,7 @@ export function PropertyDetailContent({
 
         <PropertyGallery
           images={property.images}
-          title={property.title}
+          title={copy.title}
           statusLabel={badgeText}
         />
 
@@ -110,70 +121,86 @@ export function PropertyDetailContent({
               <span className="text-ink-secondary">{property.city}</span>
             </nav>
 
-            <h1 className="mt-4 font-serif text-3xl font-normal leading-[1.12] tracking-[-0.02em] text-ink sm:text-4xl lg:text-[2.6rem]">
-              {property.title}
+            <h1 className="mt-4 font-serif text-2xl font-normal leading-[1.14] tracking-[-0.02em] text-ink sm:text-3xl lg:text-[2.15rem]">
+              {copy.title}
             </h1>
 
             <div className="mt-5 flex flex-wrap items-baseline gap-x-6 gap-y-1">
               <p className="tabular-dossier font-serif text-3xl font-normal text-ink">
-                {formatPriceEur(property.priceEur, property.transactionType, locale)}
+                {formatPriceEur(property.priceEur, property.transactionType, locale, perSqmMonthly)}
               </p>
               {property.secondaryPrice && (
                 <p className="tabular-dossier text-sm text-ink-muted">
-                  ≈ {formatSecondaryPrice(property.secondaryPrice, property.transactionType, locale)}
+                  ≈ {formatSecondaryPrice(property.secondaryPrice, property.transactionType, locale, perSqmMonthly)}
                 </p>
               )}
-              <p className="tabular-dossier text-xs text-ink-muted">
-                {pricePerSqm}
-              </p>
+              {pricePerSqm && (
+                <p className="tabular-dossier text-xs text-ink-muted">
+                  {pricePerSqm}
+                </p>
+              )}
             </div>
 
             {/* 2-tier Architectural Specs Strip: crisp tabular value over quiet muted label */}
             <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-rule py-5 sm:grid-cols-3 lg:flex lg:flex-wrap lg:gap-x-9 lg:gap-y-5">
-              <div className="flex items-start gap-2.5">
-                <BedDouble
-                  className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted"
-                  strokeWidth={1.5}
-                />
-                <div className="min-w-0">
-                  <dd className="tabular-dossier text-base font-medium leading-tight text-ink">
-                    {property.rooms}
-                  </dd>
-                  <dt className="mt-0.5 text-xs text-ink-muted">
-                    {property.propertyType === "commercial" ? t.suites : t.rooms}
-                  </dt>
-                </div>
-              </div>
+              {!isOffice && (
+                <>
+                  <div className="flex items-start gap-2.5">
+                    <BedDouble
+                      className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted"
+                      strokeWidth={1.5}
+                    />
+                    <div className="min-w-0">
+                      <dd className="tabular-dossier text-base font-medium leading-tight text-ink">
+                        {property.rooms}
+                      </dd>
+                      <dt className="mt-0.5 text-xs text-ink-muted">
+                        {t.rooms}
+                      </dt>
+                    </div>
+                  </div>
 
-              <div className="flex items-start gap-2.5">
-                <Bath
-                  className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted"
-                  strokeWidth={1.5}
-                />
-                <div className="min-w-0">
-                  <dd className="tabular-dossier text-base font-medium leading-tight text-ink">
-                    {property.bathrooms}
-                  </dd>
-                  <dt className="mt-0.5 text-xs text-ink-muted">
-                    {t.bathrooms}
-                  </dt>
-                </div>
-              </div>
+                  <div className="flex items-start gap-2.5">
+                    <Bath
+                      className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted"
+                      strokeWidth={1.5}
+                    />
+                    <div className="min-w-0">
+                      <dd className="tabular-dossier text-base font-medium leading-tight text-ink">
+                        {property.bathrooms}
+                      </dd>
+                      <dt className="mt-0.5 text-xs text-ink-muted">
+                        {t.bathrooms}
+                      </dt>
+                    </div>
+                  </div>
+                </>
+              )}
 
-              <div className="flex items-start gap-2.5">
+              <div
+                className={`flex items-start gap-2.5 ${
+                  isOffice && areaOptions.length > 1 ? "col-span-2 sm:col-span-2" : ""
+                }`}
+              >
                 <Maximize2
                   className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted"
                   strokeWidth={1.5}
                 />
                 <div className="min-w-0">
                   <dd className="tabular-dossier text-base font-medium leading-tight text-ink">
-                    {property.usableArea}
+                    {isOffice && areaOptions.length > 0
+                      ? formatAreaOptions(areaOptions)
+                      : property.usableArea}
                     <span className="ml-1 text-xs font-normal text-ink-secondary">
                       m²
                     </span>
                   </dd>
                   <dt className="mt-0.5 text-xs text-ink-muted">
-                    {t.livingArea}
+                    {isOffice
+                      ? areaOptions.length > 0
+                        ? t.usableAreaOptions
+                        : t.usableAreaSpec
+                      : t.livingArea}
                   </dt>
                 </div>
               </div>
@@ -236,22 +263,19 @@ export function PropertyDetailContent({
                 {t.description}
               </h2>
               <div className="mt-4 max-w-[68ch] space-y-4 text-sm leading-relaxed text-ink-secondary sm:text-[0.96rem]">
-                {(property.fullDescription.length
-                  ? property.fullDescription
-                  : [property.description]
-                ).map((para, idx) => (
+                {copy.fullDescription.map((para, idx) => (
                   <p key={idx}>{para}</p>
                 ))}
               </div>
             </section>
 
-            {property.features.length > 0 && (
+            {copy.features.length > 0 && (
               <section className="mt-12 border-t border-rule pt-10">
                 <h2 className="font-serif text-2xl font-normal text-ink">
                   {t.featuresAmenities}
                 </h2>
                 <ul className="mt-5 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
-                  {property.features.map((feature, idx) => (
+                  {copy.features.map((feature, idx) => (
                     <li
                       key={`${feature}-${idx}`}
                       className="flex items-center gap-2.5 text-sm text-ink-secondary"
@@ -292,8 +316,14 @@ export function PropertyDetailContent({
                     value: `${property.neighborhood}, ${property.city}`,
                   },
                   {
-                    label: t.usableArea,
-                    value: `${property.usableArea} m²`,
+                    label:
+                      isOffice && areaOptions.length > 0
+                        ? t.usableAreaOptions
+                        : t.usableArea,
+                    value:
+                      isOffice && areaOptions.length > 0
+                        ? `${formatAreaOptions(areaOptions)} m²`
+                        : `${property.usableArea} m²`,
                   },
                   ...(property.plotArea
                     ? [{ label: t.plotArea, value: `${property.plotArea} m²` }]

@@ -1,7 +1,7 @@
 import "server-only";
 import { desc, eq } from "drizzle-orm";
 import { cacheLife, cacheTag, io } from "next/cache";
-import { DEFAULT_ADVISOR } from "@/data/content";
+import { DEFAULT_ADVISOR, isPerSqmMonthlyRate } from "@/data/content";
 import { db } from "./db";
 import { advisorProfile, articles, properties } from "./db/schema";
 import { computeSecondaryPrice, getExchangeRates } from "./exchange-rates";
@@ -55,7 +55,12 @@ export async function getPublishedProperties() {
   const [items, rates] = await Promise.all([publishedProperties(), getExchangeRates()]);
   return items.map((item) => ({
     ...item,
-    secondaryPrice: computeSecondaryPrice(item.priceEur, item.country, rates),
+    secondaryPrice: computeSecondaryPrice(
+      item.priceEur,
+      item.country,
+      rates,
+      isPerSqmMonthlyRate(item)
+    ),
   }));
 }
 

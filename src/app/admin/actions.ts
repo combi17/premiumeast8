@@ -76,7 +76,27 @@ export async function saveProperty(input: unknown) {
   const form = propertyInput.safeParse(input);
   if (!form.success) return validationError(form.error);
 
-  const { id, slug, published, referenceCode, ...content } = form.data;
+  const { id, slug, published, referenceCode, ...rawContent } = form.data;
+  const isOffice = rawContent.propertyType === "commercial";
+  const isVariableOffice = isOffice && Boolean(rawContent.variableSize);
+  const usableAreaOptions = isVariableOffice ? rawContent.usableAreaOptions : undefined;
+  const priceEur =
+    isOffice && rawContent.transactionType === "rent"
+      ? Math.round(rawContent.priceEur * 10) / 10
+      : rawContent.priceEur;
+  const content = {
+    ...rawContent,
+    titleRo: rawContent.titleRo || undefined,
+    descriptionRo: rawContent.descriptionRo || undefined,
+    fullDescriptionRo: rawContent.fullDescriptionRo?.length ? rawContent.fullDescriptionRo : undefined,
+    featuresRo: rawContent.featuresRo?.length ? rawContent.featuresRo : undefined,
+    priceEur,
+    rooms: isOffice ? 0 : rawContent.rooms,
+    bathrooms: isOffice ? 0 : rawContent.bathrooms,
+    usableArea: usableAreaOptions?.length ? usableAreaOptions[0] : rawContent.usableArea,
+    variableSize: isVariableOffice ? true : undefined,
+    usableAreaOptions,
+  };
   try {
     if (!await knownImages(content.images)) return { error: "One of these photos is missing. Upload it again." };
     const recordId = id ?? randomUUID();

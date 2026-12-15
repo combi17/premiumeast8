@@ -162,8 +162,17 @@ export function getPropertyCoordinates(
 export function formatCompactPriceEur(
   amount: number,
   transactionType: TransactionType,
-  locale: Locale = "en"
+  locale: Locale = "en",
+  perSqmMonthly = false
 ): string {
+  if (perSqmMonthly) {
+    const formatted =
+      locale === "ro"
+        ? amount.toFixed(1).replace(".", ",")
+        : amount.toFixed(1);
+    return locale === "ro" ? `€${formatted}/m²/l` : `€${formatted}/m²/mo`;
+  }
+
   let core: string;
   if (amount >= 1_000_000) {
     const millions = amount / 1_000_000;

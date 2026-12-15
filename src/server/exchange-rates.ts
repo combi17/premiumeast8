@@ -133,7 +133,8 @@ export async function getExchangeRates(): Promise<ExchangeRates> {
   return cachedExchangeRates();
 }
 
-function roundIndicativeAmount(raw: number): number {
+function roundIndicativeAmount(raw: number, perSqmMonthly = false): number {
+  if (perSqmMonthly) return Math.round(raw * 10) / 10;
   if (raw >= 100_000) return Math.round(raw / 1000) * 1000;
   if (raw >= 10_000) return Math.round(raw / 100) * 100;
   if (raw >= 500) return Math.round(raw / 50) * 50;
@@ -143,19 +144,20 @@ function roundIndicativeAmount(raw: number): number {
 export function computeSecondaryPrice(
   priceEur: number,
   country: CountryCode,
-  rates: ExchangeRates
+  rates: ExchangeRates,
+  perSqmMonthly = false
 ): SecondaryPrice | undefined {
   if (!Number.isFinite(priceEur) || priceEur <= 0) return undefined;
   if (country === "uae") {
     return {
       currency: "AED",
-      amount: roundIndicativeAmount(priceEur * rates.aed),
+      amount: roundIndicativeAmount(priceEur * rates.aed, perSqmMonthly),
     };
   }
   if (country === "romania") {
     return {
       currency: "RON",
-      amount: roundIndicativeAmount(priceEur * rates.ron),
+      amount: roundIndicativeAmount(priceEur * rates.ron, perSqmMonthly),
     };
   }
   return undefined;

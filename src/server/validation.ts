@@ -18,6 +18,7 @@ export const propertyInput = z.object({
   ...publication,
   referenceCode: z.string().trim().max(70).optional(),
   title: shortText,
+  titleRo: shortText.optional(),
   country,
   city: shortText,
   neighborhood: shortText,
@@ -26,6 +27,8 @@ export const propertyInput = z.object({
   status: z.enum(["available", "exclusive", "reserved"]),
   priceEur: positive,
   usableArea: positive,
+  variableSize: z.boolean().optional(),
+  usableAreaOptions: z.array(positive).max(30).optional(),
   plotArea: positive.optional(),
   rooms: roomCount,
   bathrooms: roomCount,
@@ -35,12 +38,24 @@ export const propertyInput = z.object({
   longitude: z.number().min(-180).max(180).optional(),
   featured: z.boolean(),
   description: paragraph,
+  descriptionRo: paragraph.optional(),
   fullDescription: z.array(paragraph).min(1).max(40),
+  fullDescriptionRo: z.array(paragraph).max(40).optional(),
   features: z.array(shortText).max(100),
+  featuresRo: z.array(shortText).max(100).optional(),
   images: z.array(mediaUrl).max(MAX_PROPERTY_IMAGES),
 }).refine((record) => !record.published || record.images.length > 0, {
   path: ["images"], message: "Upload at least one photo before publishing.",
-});
+}).refine(
+  (record) =>
+    record.propertyType !== "commercial" ||
+    !record.variableSize ||
+    (record.usableAreaOptions?.length ?? 0) > 0,
+  {
+    path: ["usableAreaOptions"],
+    message: "Add at least one usable area option when Variable size is enabled.",
+  }
+);
 
 export const articleInput = z.object({
   ...publication,

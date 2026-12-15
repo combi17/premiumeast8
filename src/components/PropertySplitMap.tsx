@@ -15,7 +15,9 @@ import type * as maplibregl from "maplibre-gl";
 import {
   formatPriceEur,
   formatSecondaryPrice,
+  getLocalizedPropertyCopy,
   getPropertyHref,
+  isPerSqmMonthlyRate,
   type CountryCode,
   type Property,
   type PropertyType,
@@ -266,12 +268,14 @@ export function PropertySplitMap({
       }`;
       wrap.dataset.propertyId = property.id;
 
+      const perSqmMonthly = isPerSqmMonthlyRate(property);
+      const localizedTitle = getLocalizedPropertyCopy(property, locale).title;
       const button = document.createElement("button");
       button.type = "button";
       button.className = "pe-map-pin";
       button.setAttribute(
         "aria-label",
-        `${property.title} — ${formatPriceEur(property.priceEur, property.transactionType, locale)}`
+        `${localizedTitle} — ${formatPriceEur(property.priceEur, property.transactionType, locale, perSqmMonthly)}`
       );
 
       const iconSpan = document.createElement("span");
@@ -282,7 +286,8 @@ export function PropertySplitMap({
       priceSpan.textContent = formatCompactPriceEur(
         property.priceEur,
         property.transactionType,
-        locale
+        locale,
+        perSqmMonthly
       );
 
       button.append(iconSpan, priceSpan);
@@ -531,7 +536,9 @@ export function PropertySplitMap({
       )}
 
       {/* Hard-edged architectural preview popup anchored directly above the clicked pin */}
-      {selectedProperty && (
+      {selectedProperty && (() => {
+        const selectedTitle = getLocalizedPropertyCopy(selectedProperty, locale).title;
+        return (
         <div
           ref={popupRef}
           onClick={(e) => e.stopPropagation()}
@@ -546,7 +553,7 @@ export function PropertySplitMap({
               >
                 <ContentImage
                   src={selectedProperty.images[0]}
-                  alt={selectedProperty.title}
+                  alt={selectedTitle}
                   fill
                   sizes="360px"
                   className="object-cover"
@@ -601,7 +608,7 @@ export function PropertySplitMap({
                   href={getPropertyHref(selectedProperty.slug)}
                   className="transition-colors hover:text-accent"
                 >
-                  {selectedProperty.title}
+                  {selectedTitle}
                 </Link>
               </h3>
 
@@ -611,7 +618,8 @@ export function PropertySplitMap({
                     {formatPriceEur(
                       selectedProperty.priceEur,
                       selectedProperty.transactionType,
-                      locale
+                      locale,
+                      isPerSqmMonthlyRate(selectedProperty)
                     )}
                   </p>
                   {selectedProperty.secondaryPrice && (
@@ -620,7 +628,8 @@ export function PropertySplitMap({
                       {formatSecondaryPrice(
                         selectedProperty.secondaryPrice,
                         selectedProperty.transactionType,
-                        locale
+                        locale,
+                        isPerSqmMonthlyRate(selectedProperty)
                       )}
                     </p>
                   )}
@@ -637,7 +646,8 @@ export function PropertySplitMap({
             </div>
           </article>
         </div>
-      )}
+        );
+      })()}
     </div>
   );
 }

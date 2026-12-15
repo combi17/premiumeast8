@@ -39,6 +39,7 @@ export interface Property {
   referenceCode: string;
   slug: string;
   title: string;
+  titleRo?: string;
   country: CountryCode;
   city: string;
   neighborhood: string;
@@ -48,6 +49,8 @@ export interface Property {
   priceEur: number;
   secondaryPrice?: SecondaryPrice;
   usableArea: number;
+  variableSize?: boolean;
+  usableAreaOptions?: number[];
   plotArea?: number;
   rooms: number;
   bathrooms: number;
@@ -57,8 +60,11 @@ export interface Property {
   longitude?: number;
   featured: boolean;
   description: string;
+  descriptionRo?: string;
   fullDescription: string[];
+  fullDescriptionRo?: string[];
   features: string[];
+  featuresRo?: string[];
   images: string[];
   createdAt: string;
 }
@@ -348,11 +354,105 @@ export function getEnclaveCounts(
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
 
+export function isOfficeSpace(
+  property: Pick<Property, "propertyType">
+): boolean {
+  return property.propertyType === "commercial";
+}
+
+export function isPerSqmMonthlyRate(
+  property: Pick<Property, "propertyType" | "transactionType">
+): boolean {
+  return property.propertyType === "commercial" && property.transactionType === "rent";
+}
+
+export function getUsableAreaOptions(
+  property: Pick<Property, "propertyType" | "variableSize" | "usableAreaOptions">
+): number[] {
+  if (
+    property.propertyType !== "commercial" ||
+    !property.variableSize ||
+    !Array.isArray(property.usableAreaOptions)
+  ) {
+    return [];
+  }
+  return property.usableAreaOptions.filter(
+    (size) => typeof size === "number" && Number.isFinite(size) && size > 0
+  );
+}
+
+export function getMaxUsableArea(
+  property: Pick<Property, "propertyType" | "variableSize" | "usableAreaOptions" | "usableArea">
+): number {
+  const options = getUsableAreaOptions(property);
+  return options.length > 0 ? Math.max(...options) : property.usableArea;
+}
+
+export function formatAreaOptions(options: number[]): string {
+  return options.map((size) => String(size)).join(", ");
+}
+
+export function getLocalizedPropertyCopy(
+  property: Pick<
+    Property,
+    | "title"
+    | "titleRo"
+    | "description"
+    | "descriptionRo"
+    | "fullDescription"
+    | "fullDescriptionRo"
+    | "features"
+    | "featuresRo"
+  >,
+  locale: "en" | "ro"
+) {
+  if (locale !== "ro") {
+    return {
+      title: property.title,
+      description: property.description,
+      fullDescription: property.fullDescription.length
+        ? property.fullDescription
+        : [property.description],
+      features: property.features,
+    };
+  }
+
+  const roDescription = property.descriptionRo?.trim() || "";
+  const roFullDescription =
+    property.fullDescriptionRo?.map((p) => p.trim()).filter(Boolean) ?? [];
+  const roFeatures =
+    property.featuresRo?.map((f) => f.trim()).filter(Boolean) ?? [];
+
+  return {
+    title: property.titleRo?.trim() || property.title,
+    description: roDescription || property.description,
+    fullDescription: roFullDescription.length
+      ? roFullDescription
+      : roDescription
+        ? [roDescription]
+        : property.fullDescription.length
+          ? property.fullDescription
+          : [property.description],
+    features: roFeatures.length ? roFeatures : property.features,
+  };
+}
+
 export function formatPriceEur(
   amount: number,
   transactionType: TransactionType,
-  locale: "en" | "ro" = "en"
+  locale: "en" | "ro" = "en",
+  perSqmMonthly = false
 ): string {
+  if (perSqmMonthly) {
+    const formatted = new Intl.NumberFormat(locale === "ro" ? "ro-RO" : "en-IE", {
+      style: "currency",
+      currency: "EUR",
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    }).format(amount);
+    const suffix = locale === "ro" ? "/ m² / lună" : "/ m² / mo";
+    return `${formatted} ${suffix}`;
+  }
   const formatted = new Intl.NumberFormat(locale === "ro" ? "ro-RO" : "en-IE", {
     style: "currency",
     currency: "EUR",
@@ -365,15 +465,21 @@ export function formatPriceEur(
 export function formatSecondaryPrice(
   secondary: SecondaryPrice,
   transactionType?: TransactionType,
-  locale: "en" | "ro" = "en"
+  locale: "en" | "ro" = "en",
+  perSqmMonthly = false
 ): string {
   const formatted = new Intl.NumberFormat(locale === "ro" ? "ro-RO" : "en-US", {
-    maximumFractionDigits: 0,
+    minimumFractionDigits: perSqmMonthly ? 1 : 0,
+    maximumFractionDigits: perSqmMonthly ? 1 : 0,
   }).format(secondary.amount);
   const base =
     secondary.currency === "RON" && locale === "ro"
       ? `${formatted} RON`
       : `${secondary.currency} ${formatted}`;
+  if (perSqmMonthly) {
+    const suffix = locale === "ro" ? "/ m² / lună" : "/ m² / mo";
+    return `${base} ${suffix}`;
+  }
   const perMonth = locale === "ro" ? "/ lună" : "/ mo";
   return transactionType === "rent" ? `${base} ${perMonth}` : base;
 }

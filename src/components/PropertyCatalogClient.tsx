@@ -23,6 +23,7 @@ import {
   COUNTRIES,
   PROPERTY_TYPE_LABELS,
   getEnclaveCounts,
+  getMaxUsableArea,
   type Property,
   type PropertyType,
 } from "@/data/content";
@@ -185,14 +186,14 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
       if (selectedArea && item.neighborhood !== selectedArea) return false;
       if (q) {
         const haystack =
-          `${item.title} ${item.city} ${item.neighborhood} ${item.referenceCode}`.toLowerCase();
+          `${item.title} ${item.titleRo ?? ""} ${item.city} ${item.neighborhood} ${item.referenceCode}`.toLowerCase();
         if (!haystack.includes(q)) return false;
       }
       if (minP !== null && Number.isFinite(minP) && item.priceEur < minP)
         return false;
       if (maxP !== null && Number.isFinite(maxP) && item.priceEur > maxP)
         return false;
-      if (minA !== null && Number.isFinite(minA) && item.usableArea < minA)
+      if (minA !== null && Number.isFinite(minA) && getMaxUsableArea(item) < minA)
         return false;
       if (minRooms > 0 && item.rooms < minRooms) return false;
       if (minBathrooms > 0 && item.bathrooms < minBathrooms) return false;
@@ -207,7 +208,7 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
         case "price-desc":
           return b.priceEur - a.priceEur;
         case "area-desc":
-          return b.usableArea - a.usableArea;
+          return getMaxUsableArea(b) - getMaxUsableArea(a);
         case "newest":
         default:
           return b.createdAt.localeCompare(a.createdAt);
