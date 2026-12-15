@@ -59,6 +59,9 @@ export function PropertyDetailContent({
   const isOffice = isOfficeSpace(property);
   const perSqmMonthly = isPerSqmMonthlyRate(property);
   const areaOptions = getUsableAreaOptions(property);
+  const hasTrailingSpecs = Boolean(
+    property.plotArea || property.floor || property.yearBuilt
+  );
   const pricePerSqm = perSqmMonthly
     ? ""
     : formatPricePerSqm(
@@ -92,6 +95,7 @@ export function PropertyDetailContent({
 
         <PropertyGallery
           images={property.images}
+          videos={property.videos}
           title={copy.title}
           statusLabel={badgeText}
         />
@@ -154,7 +158,7 @@ export function PropertyDetailContent({
                       <dd className="tabular-dossier text-base font-medium leading-tight text-ink">
                         {property.rooms}
                       </dd>
-                      <dt className="mt-0.5 text-xs text-ink-muted">
+                      <dt className="mt-1 text-xs text-ink-muted">
                         {t.rooms}
                       </dt>
                     </div>
@@ -169,7 +173,7 @@ export function PropertyDetailContent({
                       <dd className="tabular-dossier text-base font-medium leading-tight text-ink">
                         {property.bathrooms}
                       </dd>
-                      <dt className="mt-0.5 text-xs text-ink-muted">
+                      <dt className="mt-1 text-xs text-ink-muted">
                         {t.bathrooms}
                       </dt>
                     </div>
@@ -178,24 +182,50 @@ export function PropertyDetailContent({
               )}
 
               <div
-                className={`flex items-start gap-2.5 ${
-                  isOffice && areaOptions.length > 1 ? "col-span-2 sm:col-span-2" : ""
+                className={`flex items-start gap-3 ${
+                  isOffice && areaOptions.length > 1
+                    ? `col-span-2 sm:col-span-3 lg:col-span-1${
+                        hasTrailingSpecs ? " lg:border-r lg:border-rule lg:pr-9" : ""
+                      }`
+                    : ""
                 }`}
               >
                 <Maximize2
-                  className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted"
+                  className="mt-[3px] h-4 w-4 shrink-0 text-ink-muted"
                   strokeWidth={1.5}
                 />
                 <div className="min-w-0">
-                  <dd className="tabular-dossier text-base font-medium leading-tight text-ink">
-                    {isOffice && areaOptions.length > 0
-                      ? formatAreaOptions(areaOptions)
-                      : property.usableArea}
-                    <span className="ml-1 text-xs font-normal text-ink-secondary">
-                      m²
-                    </span>
-                  </dd>
-                  <dt className="mt-0.5 text-xs text-ink-muted">
+                  {isOffice && areaOptions.length > 0 ? (
+                    <dd className="tabular-dossier flex flex-wrap items-center gap-x-3 gap-y-1 text-base font-medium leading-tight tracking-[-0.01em] text-ink">
+                      {areaOptions.map((size, idx) => (
+                        <span
+                          key={`${size}-${idx}`}
+                          className="inline-flex items-baseline gap-x-3"
+                        >
+                          {idx > 0 && (
+                            <span
+                              aria-hidden="true"
+                              className="h-1 w-1 shrink-0 self-center rounded-full bg-ink-muted/60"
+                            />
+                          )}
+                          <span className="inline-flex items-baseline whitespace-nowrap">
+                            <span>{size}</span>
+                            <span className="ml-1 text-[0.75rem] font-normal text-ink-muted">
+                              m²
+                            </span>
+                          </span>
+                        </span>
+                      ))}
+                    </dd>
+                  ) : (
+                    <dd className="tabular-dossier text-base font-medium leading-tight text-ink">
+                      {property.usableArea}
+                      <span className="ml-1 text-xs font-normal text-ink-secondary">
+                        m²
+                      </span>
+                    </dd>
+                  )}
+                  <dt className="mt-1 text-xs text-ink-muted">
                     {isOffice
                       ? areaOptions.length > 0
                         ? t.usableAreaOptions
@@ -218,7 +248,7 @@ export function PropertyDetailContent({
                         m²
                       </span>
                     </dd>
-                    <dt className="mt-0.5 text-xs text-ink-muted">
+                    <dt className="mt-1 text-xs text-ink-muted">
                       {t.plotArea}
                     </dt>
                   </div>
@@ -235,7 +265,7 @@ export function PropertyDetailContent({
                     <dd className="text-base font-medium leading-tight text-ink">
                       {property.floor}
                     </dd>
-                    <dt className="mt-0.5 text-xs text-ink-muted">{t.floor}</dt>
+                    <dt className="mt-1 text-xs text-ink-muted">{t.floor}</dt>
                   </div>
                 </div>
               )}
@@ -250,7 +280,7 @@ export function PropertyDetailContent({
                     <dd className="tabular-dossier text-base font-medium leading-tight text-ink">
                       {property.yearBuilt}
                     </dd>
-                    <dt className="mt-0.5 text-xs text-ink-muted">
+                    <dt className="mt-1 text-xs text-ink-muted">
                       {t.yearBuilt}
                     </dt>
                   </div>
@@ -322,7 +352,7 @@ export function PropertyDetailContent({
                         : t.usableArea,
                     value:
                       isOffice && areaOptions.length > 0
-                        ? `${formatAreaOptions(areaOptions)} m²`
+                        ? formatAreaOptions(areaOptions)
                         : `${property.usableArea} m²`,
                   },
                   ...(property.plotArea

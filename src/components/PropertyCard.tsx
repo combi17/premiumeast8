@@ -45,7 +45,7 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
   const specsLine = isOffice
     ? `${
         areaOptions.length > 0
-          ? `${formatAreaOptions(areaOptions)} m² ${t.usableAreaOptions}`
+          ? `${formatAreaOptions(areaOptions)} — ${t.usableAreaOptions}`
           : `${property.usableArea} m² ${t.usableArea}`
       }${property.plotArea ? ` · ${t.plot} ${property.plotArea} m²` : ""}`
     : `${property.rooms} ${t.rooms} · ${property.bathrooms} ${t.baths} · ${property.usableArea} m²${

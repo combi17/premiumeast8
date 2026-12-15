@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
-import { Plus, Trash2, Upload } from "lucide-react";
+import { Film, Plus, Trash2, Upload } from "lucide-react";
 import {
   COUNTRIES, PROPERTY_TYPE_LABELS, STATUS_LABELS,
   type AdminArticle, type AdminProperty, type AdvisorProfile, type BlogPost,
@@ -10,7 +10,12 @@ import {
 import { ContentImage } from "@/components/ContentImage";
 import { AdminMapPicker } from "@/components/AdminMapPicker";
 import { SelectMenu, type SelectOption } from "@/components/SelectMenu";
-import { MAX_IMAGE_BYTES, MAX_PROPERTY_IMAGES } from "@/lib/media";
+import {
+  MAX_IMAGE_BYTES,
+  MAX_PROPERTY_IMAGES,
+  MAX_PROPERTY_VIDEOS,
+  MAX_VIDEO_BYTES,
+} from "@/lib/media";
 
 const categories: BlogPost["category"][] = ["Romania", "Dubai & UAE", "Spain", "Investment Guides"];
 const control = "min-w-0 w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2.5 text-base font-normal text-ink focus:border-accent sm:text-sm";
@@ -249,6 +254,176 @@ function PhotoField({ images, label, limit, uploadKind, aspect = "landscape", hi
   );
 }
 
+function VideoField({ videos, limit, onChange, onBusy }: {
+  videos: string[];
+  limit: number;
+  onChange: (videos: string[]) => void;
+  onBusy: (busy: boolean) => void;
+}) {
+  const [uploading, setUploading] = useState(false);
+  const [dragActive, setDragActive] = useState(false);
+  const [error, setError] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  async function upload(files: File[]) {
+    if (!files.length) return;
+    if (files.length > limit - videos.length) {
+      setError(`You can add up to ${limit} videos.`);
+      return;
+    }
+    if (files.some((file) => file.size > MAX_VIDEO_BYTES)) {
+      setError("Each video must be under 80 MB.");
+      return;
+    }
+    setError("");
+    setUploading(true);
+    onBusy(true);
+    const next = [...videos];
+    try {
+      for (const file of files) {
+        const response = await fetch("/api/admin/upload?kind=property-video", { method: "POST", body: file });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error);
+        next.push(result.url);
+      }
+    } catch (uploadError) {
+      setError(uploadError instanceof Error ? uploadError.message : "Video upload failed. Try again.");
+    } finally {
+      onChange(next);
+      setUploading(false);
+      onBusy(false);
+    }
+  }
+
+  function handleDrag(event: DragEvent<HTMLElement>) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (uploading) return;
+    if (event.type === "dragenter" || event.type === "dragover") {
+      setDragActive(true);
+    } else if (event.type === "dragleave") {
+      const nextTarget = event.relatedTarget as Node | null;
+      if (!event.currentTarget.contains(nextTarget)) {
+        setDragActive(false);
+      }
+    }
+  }
+
+  function handleDrop(event: DragEvent<HTMLElement>) {
+    event.preventDefault();
+    event.stopPropagation();
+    setDragActive(false);
+    if (uploading) return;
+    const dropped = Array.from(event.dataTransfer.files ?? []).filter((file) =>
+      file.type.startsWith("video/") || /\.(mp4|mov|webm|m4v)$/i.test(file.name)
+    );
+    if (!dropped.length) {
+      setError("Drop an MP4, MOV, or WebM video.");
+      return;
+    }
+    void upload(dropped);
+  }
+
+  return (
+    <div role="group" aria-labelledby="property-videos-label" className="space-y-3 rounded-[2px] border border-rule bg-canvas p-4">
+      <div className="flex items-center justify-between gap-2">
+        <p id="property-videos-label" className="text-sm font-semibold text-ink">
+          Property videos
+        </p>
+        <span className="text-xs text-ink-muted">Shown last in gallery</span>
+      </div>
+      {videos.length > 0 && (
+        <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {videos.map((url, index) => (
+            <li key={url} className="min-w-0 overflow-hidden rounded-[2px] border border-rule bg-surface">
+              <video
+                src={url}
+                controls
+                playsInline
+                preload="metadata"
+                className="aspect-[16/10] w-full bg-black object-contain"
+              />
+              <div className="flex items-center justify-between gap-2 p-2 text-xs">
+                <span className="text-ink-muted">Video {index + 1}</span>
+                <button
+                  type="button"
+                  disabled={uploading}
+                  className="text-red-800 underline disabled:opacity-50"
+                  aria-label={`Remove video ${index + 1}`}
+                  onClick={() => onChange(videos.filter((video) => video !== url))}
+                >
+                  Remove
+                </button>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+      {videos.length < limit && (
+        <div
+          onDragEnter={handleDrag}
+          onDragOver={handleDrag}
+          onDragLeave={handleDrag}
+          onDrop={handleDrop}
+          onClick={() => !uploading && inputRef.current?.click()}
+          onKeyDown={(event) => {
+            if ((event.key === "Enter" || event.key === " ") && !uploading) {
+              event.preventDefault();
+              inputRef.current?.click();
+            }
+          }}
+          role="button"
+          tabIndex={0}
+          aria-label="Upload property videos"
+          className={`group flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[2px] border border-dashed px-5 py-7 text-center transition-colors duration-200 ${
+            uploading
+              ? "cursor-wait border-rule bg-surface-subtle opacity-70"
+              : dragActive
+                ? "border-accent bg-accent-soft"
+                : "border-rule-strong bg-surface hover:border-ink"
+          }`}
+        >
+          <span
+            className={`inline-flex h-10 w-10 items-center justify-center rounded-[2px] border transition-colors ${
+              dragActive
+                ? "border-accent bg-surface text-accent"
+                : "border-rule bg-canvas text-ink-secondary group-hover:border-rule-strong group-hover:text-ink"
+            }`}
+          >
+            <Film className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+          </span>
+          <p className="text-sm font-medium text-ink">
+            {dragActive ? "Drop videos to upload" : "Drag & drop videos here, or click to browse"}
+          </p>
+          <p className="text-xs text-ink-muted">
+            MP4, MOV or WebM · up to 80 MB each · automatically watermarked
+          </p>
+          <input
+            ref={inputRef}
+            type="file"
+            accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm,.m4v"
+            multiple
+            disabled={uploading}
+            tabIndex={-1}
+            className="sr-only"
+            onChange={(event) => {
+              const files = Array.from(event.currentTarget.files ?? []);
+              event.currentTarget.value = "";
+              void upload(files);
+            }}
+          />
+        </div>
+      )}
+      {uploading && (
+        <p role="status" className="text-xs text-ink-muted">
+          Uploading and watermarking video… (this may take a moment)
+        </p>
+      )}
+      {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
+    </div>
+  );
+}
+
 function SelectField({
   label,
   name,
@@ -328,6 +503,8 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
   pending: boolean;
 }) {
   const [images, setImages] = useState(property?.images ?? []);
+  const [hasVideos, setHasVideos] = useState(Boolean(property?.videos?.length));
+  const [videos, setVideos] = useState(property?.videos ?? []);
   const [uploading, setUploading] = useState(false);
   const [countryValue, setCountryValue] = useState<AdminProperty["country"]>(property?.country ?? "romania");
   const [cityValue, setCityValue] = useState(property?.city ?? "");
@@ -451,6 +628,7 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
       features: lines(featuresEn),
       featuresRo: roFeatures.length ? roFeatures : undefined,
       images,
+      videos: hasVideos && videos.length ? videos : undefined,
     });
   }
 
@@ -565,8 +743,14 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
           <NumberField name="yearBuilt" label="Year built (optional)" initial={property?.yearBuilt} whole minimum={1} />
         </div>
         {isOffice && variableSize && (
-          <fieldset className="space-y-2.5 rounded-[2px] border border-rule bg-canvas p-4">
-            <legend className="px-1 text-sm font-semibold text-ink">Usable area options (m²)</legend>
+          <div
+            role="group"
+            aria-labelledby="usable-area-options-label"
+            className="space-y-3 rounded-[2px] border border-rule bg-canvas p-4"
+          >
+            <p id="usable-area-options-label" className="text-sm font-semibold text-ink">
+              Usable area options (m²)
+            </p>
             <div className="space-y-2">
               {sizeOptions.map((optionValue, index) => (
                 <div key={index} className="flex items-center gap-2">
@@ -615,7 +799,7 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
                 Add option
               </button>
             </div>
-          </fieldset>
+          </div>
         )}
         <label className="flex items-center gap-2 text-sm text-ink"><input type="checkbox" name="featured" defaultChecked={property?.featured} className="accent-accent" /> Feature on the country page</label>
       </section>
@@ -761,6 +945,28 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
           onChange={setImages}
           onBusy={setUploading}
         />
+        <div className="space-y-3 pt-1">
+          <label className="flex items-center gap-2 text-sm font-medium text-ink">
+            <input
+              type="checkbox"
+              checked={hasVideos}
+              onChange={(event) => setHasVideos(event.target.checked)}
+              className="accent-accent"
+            />
+            Include property videos
+            <span className="text-xs font-normal text-ink-muted">
+              (watermarked · always shown last in the photo gallery)
+            </span>
+          </label>
+          {hasVideos && (
+            <VideoField
+              videos={videos}
+              limit={MAX_PROPERTY_VIDEOS}
+              onChange={setVideos}
+              onBusy={setUploading}
+            />
+          )}
+        </div>
       </section>
       {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
       <Actions label={pending ? "Saving…" : "Save property"} onCancel={onCancel} disabled={pending || uploading} />

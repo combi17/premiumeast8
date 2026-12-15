@@ -96,9 +96,12 @@ export async function saveProperty(input: unknown) {
     usableArea: usableAreaOptions?.length ? usableAreaOptions[0] : rawContent.usableArea,
     variableSize: isVariableOffice ? true : undefined,
     usableAreaOptions,
+    videos: rawContent.videos?.length ? rawContent.videos : undefined,
   };
   try {
-    if (!await knownImages(content.images)) return { error: "One of these photos is missing. Upload it again." };
+    if (!await knownImages([...content.images, ...(content.videos ?? [])])) {
+      return { error: "One of these media files is missing. Upload it again." };
+    }
     const recordId = id ?? randomUUID();
     const values = {
       slug, published, updatedAt: new Date(),

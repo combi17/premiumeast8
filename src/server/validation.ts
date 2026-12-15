@@ -1,8 +1,15 @@
 import { z } from "zod";
-import { MAX_PROPERTY_IMAGES, MEDIA_KEY, MEDIA_PREFIX } from "@/lib/media";
+import {
+  IMAGE_MEDIA_KEY,
+  MAX_PROPERTY_IMAGES,
+  MAX_PROPERTY_VIDEOS,
+  MEDIA_PREFIX,
+  VIDEO_MEDIA_KEY,
+} from "@/lib/media";
 
 const slug = z.string().trim().min(1).max(140).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, digits, and hyphens for the URL slug.");
-const mediaUrl = z.string().refine((url) => url.startsWith(MEDIA_PREFIX) && MEDIA_KEY.test(url.slice(MEDIA_PREFIX.length)), "Use an uploaded image.");
+const mediaUrl = z.string().refine((url) => url.startsWith(MEDIA_PREFIX) && IMAGE_MEDIA_KEY.test(url.slice(MEDIA_PREFIX.length)), "Use an uploaded image.");
+const videoMediaUrl = z.string().refine((url) => url.startsWith(MEDIA_PREFIX) && VIDEO_MEDIA_KEY.test(url.slice(MEDIA_PREFIX.length)), "Use an uploaded video.");
 const country = z.enum(["romania", "uae", "spain"]);
 const shortText = z.string().trim().min(1).max(200);
 const paragraph = z.string().trim().min(1).max(6000);
@@ -44,6 +51,7 @@ export const propertyInput = z.object({
   features: z.array(shortText).max(100),
   featuresRo: z.array(shortText).max(100).optional(),
   images: z.array(mediaUrl).max(MAX_PROPERTY_IMAGES),
+  videos: z.array(videoMediaUrl).max(MAX_PROPERTY_VIDEOS).optional(),
 }).refine((record) => !record.published || record.images.length > 0, {
   path: ["images"], message: "Upload at least one photo before publishing.",
 }).refine(

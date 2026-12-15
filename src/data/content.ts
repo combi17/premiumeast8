@@ -66,6 +66,7 @@ export interface Property {
   features: string[];
   featuresRo?: string[];
   images: string[];
+  videos?: string[];
   createdAt: string;
 }
 
@@ -376,9 +377,9 @@ export function getUsableAreaOptions(
   ) {
     return [];
   }
-  return property.usableAreaOptions.filter(
-    (size) => typeof size === "number" && Number.isFinite(size) && size > 0
-  );
+  return property.usableAreaOptions
+    .filter((size) => typeof size === "number" && Number.isFinite(size) && size > 0)
+    .toSorted((a, b) => b - a);
 }
 
 export function getMaxUsableArea(
@@ -389,7 +390,10 @@ export function getMaxUsableArea(
 }
 
 export function formatAreaOptions(options: number[]): string {
-  return options.map((size) => String(size)).join(", ");
+  return options
+    .toSorted((a, b) => b - a)
+    .map((size) => `${size} m²`)
+    .join(" · ");
 }
 
 export function getLocalizedPropertyCopy(
