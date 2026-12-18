@@ -7,6 +7,10 @@ export type PropertyType =
   | "land"
   | "commercial";
 export type PropertyStatus = "available" | "exclusive" | "reserved";
+export type AreaUnit = "sqft" | "m²";
+export type PriceBasis = "total" | "per_unit";
+
+export const SQFT_PER_SQM = 10.7639104;
 
 export interface CountryInfo {
   code: CountryCode;
@@ -47,6 +51,7 @@ export interface Property {
   propertyType: PropertyType;
   status: PropertyStatus;
   priceEur: number;
+  priceBasis?: PriceBasis;
   secondaryPrice?: SecondaryPrice;
   usableArea: number;
   variableSize?: boolean;
@@ -355,6 +360,14 @@ export function getEnclaveCounts(
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
 
+export function getAreaUnit(country: CountryCode): AreaUnit {
+  return country === "uae" ? "sqft" : "m²";
+}
+
+export function toSquareMeters(area: number, country: CountryCode): number {
+  return country === "uae" ? area / SQFT_PER_SQM : area;
+}
+
 export function isOfficeSpace(
   property: Pick<Property, "propertyType">
 ): boolean {
@@ -365,6 +378,13 @@ export function isPerSqmMonthlyRate(
   property: Pick<Property, "propertyType" | "transactionType">
 ): boolean {
   return property.propertyType === "commercial" && property.transactionType === "rent";
+}
+
+export function isPerAreaUnitPrice(
+  property: Pick<Property, "propertyType" | "transactionType" | "priceBasis">
+): boolean {
+  if (isPerSqmMonthlyRate(property)) return true;
+  return property.priceBasis === "per_unit";
 }
 
 export function getUsableAreaOptions(
@@ -389,10 +409,14 @@ export function getMaxUsableArea(
   return options.length > 0 ? Math.max(...options) : property.usableArea;
 }
 
-export function formatAreaOptions(options: number[]): string {
+export function formatAreaOptions(
+  options: number[],
+  country: CountryCode = "romania"
+): string {
+  const unit = getAreaUnit(country);
   return options
     .toSorted((a, b) => b - a)
-    .map((size) => `${size} m²`)
+    .map((size) => `${size} ${unit}`)
     .join(" · ");
 }
 
@@ -441,22 +465,43 @@ export function getLocalizedPropertyCopy(
   };
 }
 
+export interface PriceFormatOptions {
+  country?: CountryCode;
+  perUnit?: boolean;
+}
+
 export function formatPriceEur(
   amount: number,
   transactionType: TransactionType,
   locale: "en" | "ro" = "en",
-  perSqmMonthly = false
+  options: boolean | PriceFormatOptions = {}
 ): string {
-  if (perSqmMonthly) {
+  const perUnit = typeof options === "boolean" ? options : (options.perUnit ?? false);
+  const country = typeof options === "boolean" ? "romania" : (options.country ?? "romania");
+  const unit = getAreaUnit(country);
+
+  if (perUnit && transactionType === "rent") {
     const formatted = new Intl.NumberFormat(locale === "ro" ? "ro-RO" : "en-IE", {
       style: "currency",
       currency: "EUR",
       minimumFractionDigits: 1,
       maximumFractionDigits: 1,
     }).format(amount);
-    const suffix = locale === "ro" ? "/ m² / lună" : "/ m² / mo";
+    const suffix = locale === "ro" ? `/ ${unit} / lună` : `/ ${unit} / mo`;
     return `${formatted} ${suffix}`;
   }
+
+  if (perUnit) {
+    const hasDecimals = Math.abs(amount - Math.round(amount)) > 1e-6;
+    const formatted = new Intl.NumberFormat(locale === "ro" ? "ro-RO" : "en-IE", {
+      style: "currency",
+      currency: "EUR",
+      minimumFractionDigits: hasDecimals ? 1 : 0,
+      maximumFractionDigits: hasDecimals ? 2 : 0,
+    }).format(amount);
+    return `${formatted} / ${unit}`;
+  }
+
   const formatted = new Intl.NumberFormat(locale === "ro" ? "ro-RO" : "en-IE", {
     style: "currency",
     currency: "EUR",
@@ -470,19 +515,29 @@ export function formatSecondaryPrice(
   secondary: SecondaryPrice,
   transactionType?: TransactionType,
   locale: "en" | "ro" = "en",
-  perSqmMonthly = false
+  options: boolean | PriceFormatOptions = {}
 ): string {
+  const perUnit = typeof options === "boolean" ? options : (options.perUnit ?? false);
+  const defaultCountry: CountryCode = secondary.currency === "AED" ? "uae" : "romania";
+  const country = typeof options === "boolean" ? defaultCountry : (options.country ?? defaultCountry);
+  const unit = getAreaUnit(country);
+  const isPerUnitRent = perUnit && transactionType === "rent";
+
   const formatted = new Intl.NumberFormat(locale === "ro" ? "ro-RO" : "en-US", {
-    minimumFractionDigits: perSqmMonthly ? 1 : 0,
-    maximumFractionDigits: perSqmMonthly ? 1 : 0,
+    minimumFractionDigits: isPerUnitRent ? 1 : 0,
+    maximumFractionDigits: isPerUnitRent ? 1 : 0,
   }).format(secondary.amount);
   const base =
     secondary.currency === "RON" && locale === "ro"
       ? `${formatted} RON`
       : `${secondary.currency} ${formatted}`;
-  if (perSqmMonthly) {
-    const suffix = locale === "ro" ? "/ m² / lună" : "/ m² / mo";
+
+  if (isPerUnitRent) {
+    const suffix = locale === "ro" ? `/ ${unit} / lună` : `/ ${unit} / mo`;
     return `${base} ${suffix}`;
+  }
+  if (perUnit) {
+    return `${base} / ${unit}`;
   }
   const perMonth = locale === "ro" ? "/ lună" : "/ mo";
   return transactionType === "rent" ? `${base} ${perMonth}` : base;
@@ -492,23 +547,25 @@ export function formatPricePerSqm(
   priceEur: number,
   usableArea: number,
   transactionType: TransactionType,
-  locale: "en" | "ro" = "en"
+  locale: "en" | "ro" = "en",
+  country: CountryCode = "romania"
 ): string {
   if (!usableArea) return "";
-  const perSqm = Math.round(priceEur / usableArea);
+  const unit = getAreaUnit(country);
+  const perUnit = Math.round(priceEur / usableArea);
   const formatted = new Intl.NumberFormat(locale === "ro" ? "ro-RO" : "en-IE", {
     style: "currency",
     currency: "EUR",
     maximumFractionDigits: 0,
-  }).format(perSqm);
+  }).format(perUnit);
   if (locale === "ro") {
     return transactionType === "rent"
-      ? `${formatted} / m² / lună`
-      : `${formatted} / m²`;
+      ? `${formatted} / ${unit} / lună`
+      : `${formatted} / ${unit}`;
   }
   return transactionType === "rent"
-    ? `${formatted} / m² / mo`
-    : `${formatted} / m²`;
+    ? `${formatted} / ${unit} / mo`
+    : `${formatted} / ${unit}`;
 }
 
 export function formatDate(isoDate: string, locale: "en" | "ro" = "en"): string {

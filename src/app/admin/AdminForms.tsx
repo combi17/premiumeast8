@@ -3,8 +3,8 @@
 import { useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
 import { Film, Plus, Trash2, Upload } from "lucide-react";
 import {
-  COUNTRIES, PROPERTY_TYPE_LABELS, STATUS_LABELS,
-  type AdminArticle, type AdminProperty, type AdvisorProfile, type BlogPost,
+  COUNTRIES, PROPERTY_TYPE_LABELS, STATUS_LABELS, getAreaUnit, isPerAreaUnitPrice,
+  type AdminArticle, type AdminProperty, type AdvisorProfile, type BlogPost, type PriceBasis,
 } from "@/data/content";
 
 import { ContentImage } from "@/components/ContentImage";
@@ -515,6 +515,9 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
   const [propertyTypeValue, setPropertyTypeValue] = useState<AdminProperty["propertyType"]>(
     property?.propertyType ?? "apartment"
   );
+  const [priceBasis, setPriceBasis] = useState<PriceBasis>(() =>
+    property && isPerAreaUnitPrice(property) ? "per_unit" : "total"
+  );
   const [variableSize, setVariableSize] = useState<boolean>(
     Boolean(property?.propertyType === "commercial" && property?.variableSize)
   );
@@ -542,16 +545,34 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
     longitude: property?.longitude,
   });
   const [error, setError] = useState("");
+  const areaUnit = getAreaUnit(countryValue);
   const isOffice = propertyTypeValue === "commercial";
-  const isPerSqmMonthly = isOffice && transactionTypeValue === "rent";
+  const isSale = transactionTypeValue === "sale";
+  const isPerUnitMonthly = isOffice && transactionTypeValue === "rent";
+  const effectivePriceBasis: PriceBasis = isPerUnitMonthly
+    ? "per_unit"
+    : isSale
+      ? priceBasis
+      : "total";
+  const isPerUnitSale = isSale && effectivePriceBasis === "per_unit";
   const hasRomanianCopy = Boolean(
     titleRo.trim() || descriptionRo.trim() || fullDescriptionRo.trim() || featuresRo.trim()
   );
+
+  function handleTransactionTypeChange(next: AdminProperty["transactionType"]) {
+    setTransactionTypeValue(next);
+    if (next === "sale" && isOffice && variableSize) {
+      setPriceBasis("per_unit");
+    }
+  }
 
   function handleVariableSizeToggle(checked: boolean) {
     setVariableSize(checked);
     if (checked && sizeOptions.length === 0) {
       setSizeOptions([""]);
+    }
+    if (checked && transactionTypeValue === "sale") {
+      setPriceBasis("per_unit");
     }
   }
 
@@ -585,7 +606,7 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
         parsedOptions.push(parsed);
       }
       if (!parsedOptions.length) {
-        setError("Add at least one usable area option (m²).");
+        setError(`Add at least one usable area option (${areaUnit}).`);
         return;
       }
       usableAreaOptions = parsedOptions;
@@ -612,6 +633,7 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
       propertyType: propertyTypeValue,
       status: value(data, "status"),
       priceEur: number(data, "priceEur") ?? 0,
+      priceBasis: effectivePriceBasis,
       usableArea,
       variableSize: isOffice && variableSize ? true : undefined,
       usableAreaOptions,
@@ -676,7 +698,7 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
           label="Transaction"
           name="transaction"
           value={transactionTypeValue}
-          onChange={(next) => setTransactionTypeValue(next as AdminProperty["transactionType"])}
+          onChange={(next) => handleTransactionTypeChange(next as AdminProperty["transactionType"])}
           options={[
             { value: "sale", label: "Sale" },
             { value: "rent", label: "Rent" },
@@ -700,9 +722,11 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
         <div className="space-y-1">
           <h2 className={labelClass}>Price and specifications</h2>
           <p className="text-xs text-ink-muted">
-            {isPerSqmMonthly
-              ? "Office rentals are priced in EUR / m² / month (1 decimal, e.g. 16.5). Indicative AED and RON equivalents per m² / month are converted automatically."
-              : "EUR is required. Indicative AED (Dubai) and RON (Romania) equivalents are converted automatically every 12 hours."}
+            {isPerUnitMonthly
+              ? `Office rentals are priced in EUR / ${areaUnit} / month (1 decimal, e.g. 16.5). Indicative AED and RON equivalents per ${areaUnit} / month are converted automatically.`
+              : isPerUnitSale
+                ? `Priced in EUR / ${areaUnit}. Indicative AED (Dubai) and RON (Romania) equivalents per ${areaUnit} are converted automatically every 12 hours.`
+                : "EUR is required. Indicative AED (Dubai) and RON (Romania) equivalents are converted automatically every 12 hours."}
           </p>
         </div>
         {isOffice && (
@@ -715,24 +739,85 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
             />
             Variable size
             <span className="text-xs font-normal text-ink-muted">
-              (multiple leasable area options, e.g. 500, 750, 1000 m²)
+              (multiple available area options, e.g.{" "}
+              {areaUnit === "sqft" ? "1500, 2500, 5000 sqft" : "500, 750, 1000 m²"})
             </span>
           </label>
+        )}
+        {isSale && (
+          <div className="space-y-2">
+            <p className="text-sm font-semibold text-ink">Pricing basis</p>
+            <div
+              role="group"
+              aria-label="Pricing basis"
+              className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+            >
+              {(
+                [
+                  { id: "total", label: "Total price (EUR)" },
+                  { id: "per_unit", label: `Price per ${areaUnit} (EUR / ${areaUnit})` },
+                ] as const
+              ).map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => {
+                    setPriceBasis(option.id);
+                    setError("");
+                  }}
+                  aria-pressed={effectivePriceBasis === option.id}
+                  className={`rounded-[2px] border px-3.5 py-2.5 text-left text-xs font-semibold transition-colors ${
+                    effectivePriceBasis === option.id
+                      ? "border-accent bg-accent-soft text-accent"
+                      : "border-rule-strong bg-surface text-ink-secondary hover:border-ink hover:text-ink"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+            {isOffice && variableSize && effectivePriceBasis === "total" && (
+              <p className="text-xs text-ink-muted">
+                Variable-size office sales are usually priced per {areaUnit} because each area option has a different total price.
+              </p>
+            )}
+          </div>
         )}
         <div className={grid}>
           <NumberField
             name="priceEur"
-            label={isPerSqmMonthly ? "Rate (EUR / m² / mo)" : "Price (EUR)"}
+            label={
+              isPerUnitMonthly
+                ? `Rate (EUR / ${areaUnit} / mo)`
+                : isPerUnitSale
+                  ? `Price per ${areaUnit} (EUR / ${areaUnit})`
+                  : "Price (EUR)"
+            }
             initial={property?.priceEur}
             required
-            step={isPerSqmMonthly ? 0.1 : "any"}
-            placeholder={isPerSqmMonthly ? "e.g. 16.5" : undefined}
-            minimum={isPerSqmMonthly ? 0.1 : 1}
+            step={isPerUnitMonthly ? 0.1 : "any"}
+            placeholder={
+              isPerUnitMonthly
+                ? "e.g. 16.5"
+                : isPerUnitSale
+                  ? areaUnit === "sqft"
+                    ? "e.g. 1150"
+                    : "e.g. 3200"
+                  : undefined
+            }
+            minimum={isPerUnitMonthly ? 0.1 : 1}
           />
           {!(isOffice && variableSize) && (
-            <NumberField name="usableArea" label="Usable area (m²)" initial={property?.usableArea} required minimum={1} />
+            <NumberField
+              name="usableArea"
+              label={`Usable area (${areaUnit})`}
+              initial={property?.usableArea}
+              placeholder={areaUnit === "sqft" ? "e.g. 2400" : "e.g. 220"}
+              required
+              minimum={1}
+            />
           )}
-          <NumberField name="plotArea" label="Plot area (m², optional)" initial={property?.plotArea} />
+          <NumberField name="plotArea" label={`Plot area (${areaUnit}, optional)`} initial={property?.plotArea} />
           {!isOffice && (
             <>
               <NumberField name="rooms" label="Rooms" initial={property?.rooms ?? 0} required whole />
@@ -749,7 +834,7 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
             className="space-y-3 rounded-[2px] border border-rule bg-canvas p-4"
           >
             <p id="usable-area-options-label" className="text-sm font-semibold text-ink">
-              Usable area options (m²)
+              Usable area options ({areaUnit})
             </p>
             <div className="space-y-2">
               {sizeOptions.map((optionValue, index) => (
@@ -761,18 +846,30 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
                       step="any"
                       required={index === 0}
                       value={optionValue}
-                      placeholder={index === 0 ? "e.g. 500" : index === 1 ? "e.g. 750" : "e.g. 1000"}
-                      aria-label={`Usable area option ${index + 1} (m²)`}
+                      placeholder={
+                        areaUnit === "sqft"
+                          ? index === 0
+                            ? "e.g. 1500"
+                            : index === 1
+                              ? "e.g. 2500"
+                              : "e.g. 5000"
+                          : index === 0
+                            ? "e.g. 500"
+                            : index === 1
+                              ? "e.g. 750"
+                              : "e.g. 1000"
+                      }
+                      aria-label={`Usable area option ${index + 1} (${areaUnit})`}
                       onChange={(event) => {
                         const next = [...sizeOptions];
                         next[index] = event.target.value;
                         setSizeOptions(next);
                         setError("");
                       }}
-                      className={control + " pr-11"}
+                      className={control + (areaUnit === "sqft" ? " pr-14" : " pr-11")}
                     />
                     <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-ink-muted">
-                      m²
+                      {areaUnit}
                     </span>
                   </div>
                   {sizeOptions.length > 1 && (

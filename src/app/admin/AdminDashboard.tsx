@@ -12,7 +12,7 @@ import { SelectMenu } from "@/components/SelectMenu";
 import { useSlidingIndicator } from "@/components/useSlidingIndicator";
 import {
   COUNTRIES, INQUIRY_STATUSES, STATUS_LABELS, formatDate, formatPriceEur,
-  getArticleHref, getPropertyHref, isPerSqmMonthlyRate,
+  getArticleHref, getPropertyHref, isPerAreaUnitPrice,
   type AdminArticle, type AdminProperty, type AdvisorProfile,
 } from "@/data/content";
 import type { inquiries } from "@/server/db/schema";
@@ -280,7 +280,10 @@ export function AdminDashboard({ properties, articles, inquiries, advisor }: {
         subtitle: [item.referenceCode, item.city, COUNTRIES.find(({ code }) => code === item.country)?.shortLabel].filter(Boolean).join(" · "),
         image: item.images[0],
         href: item.published ? getPropertyHref(item.slug) : undefined,
-        detail: formatPriceEur(item.priceEur, item.transactionType, "en", isPerSqmMonthlyRate(item)),
+        detail: formatPriceEur(item.priceEur, item.transactionType, "en", {
+          country: item.country,
+          perUnit: isPerAreaUnitPrice(item),
+        }),
         label: item.published ? `Published · ${STATUS_LABELS[item.status]}` : "Draft",
       }))
     : articles.map((item) => ({

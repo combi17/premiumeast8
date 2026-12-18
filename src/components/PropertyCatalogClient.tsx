@@ -22,8 +22,11 @@ import {
 import {
   COUNTRIES,
   PROPERTY_TYPE_LABELS,
+  getAreaUnit,
   getEnclaveCounts,
   getMaxUsableArea,
+  toSquareMeters,
+  type AreaUnit,
   type Property,
   type PropertyType,
 } from "@/data/content";
@@ -181,6 +184,10 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
     const minP = minPrice ? Number(minPrice) : null;
     const maxP = maxPrice ? Number(maxPrice) : null;
     const minA = minArea ? Number(minArea) : null;
+    const getComparableArea = (item: Property) =>
+      country === "uae"
+        ? getMaxUsableArea(item)
+        : toSquareMeters(getMaxUsableArea(item), item.country);
 
     const list = scopeProperties.filter((item) => {
       if (selectedArea && item.neighborhood !== selectedArea) return false;
@@ -193,7 +200,7 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
         return false;
       if (maxP !== null && Number.isFinite(maxP) && item.priceEur > maxP)
         return false;
-      if (minA !== null && Number.isFinite(minA) && getMaxUsableArea(item) < minA)
+      if (minA !== null && Number.isFinite(minA) && getComparableArea(item) < minA)
         return false;
       if (minRooms > 0 && item.rooms < minRooms) return false;
       if (minBathrooms > 0 && item.bathrooms < minBathrooms) return false;
@@ -208,13 +215,14 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
         case "price-desc":
           return b.priceEur - a.priceEur;
         case "area-desc":
-          return getMaxUsableArea(b) - getMaxUsableArea(a);
+          return getComparableArea(b) - getComparableArea(a);
         case "newest":
         default:
           return b.createdAt.localeCompare(a.createdAt);
       }
     });
   }, [
+    country,
     scopeProperties,
     selectedArea,
     query,
@@ -282,9 +290,10 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
   function handlePropertyTypeChange(next: string) {
     updateFilters({
       type: next === "all" ? "" : next,
-      ...(next === "commercial" ? { transaction: "rent" } : {}),
     });
   }
+
+  const filterAreaUnit: AreaUnit = country === "all" ? "m²" : getAreaUnit(country);
 
   const activeCountryName =
     country === "all" ? null : getLocalizedCountryByCode(country, locale).name;
@@ -907,18 +916,18 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
                   htmlFor="min-area"
                   className="block text-xs font-semibold tracking-[0.12em] uppercase text-ink"
                 >
-                  {t.minLivingArea}
+                  {t.minLivingArea(filterAreaUnit)}
                 </label>
                 <input
                   id="min-area"
                   type="number"
                   min={0}
-                  step={50}
+                  step={filterAreaUnit === "sqft" ? 100 : 50}
                   value={minArea}
                   onChange={(e) =>
                     updateFilters({ minArea: e.target.value }, true)
                   }
-                  placeholder={t.areaPlaceholder}
+                  placeholder={t.areaPlaceholder(filterAreaUnit)}
                   className="tabular-dossier mt-2 w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
                 />
               </div>

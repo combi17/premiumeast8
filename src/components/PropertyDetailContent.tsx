@@ -17,11 +17,12 @@ import {
   formatPriceEur,
   formatSecondaryPrice,
   formatPricePerSqm,
+  getAreaUnit,
   getLocalizedPropertyCopy,
   getSimilarProperties,
   getUsableAreaOptions,
   isOfficeSpace,
-  isPerSqmMonthlyRate,
+  isPerAreaUnitPrice,
   type AdvisorProfile,
   type Property,
 } from "@/data/content";
@@ -35,6 +36,7 @@ import { PropertyCard } from "@/components/PropertyCard";
 import { useLocale } from "@/components/PreferencesProvider";
 import {
   getLocalizedCountryByCode,
+  getPropertyBadgeLabel,
   LOCALIZED_PROPERTY_TYPES,
   LOCALIZED_STATUS_LABELS,
   MESSAGES,
@@ -57,26 +59,28 @@ export function PropertyDetailContent({
   const copy = getLocalizedPropertyCopy(property, locale);
   const similar = getSimilarProperties(properties, property);
   const isOffice = isOfficeSpace(property);
-  const perSqmMonthly = isPerSqmMonthlyRate(property);
+  const perUnitPrice = isPerAreaUnitPrice(property);
+  const areaUnit = getAreaUnit(property.country);
+  const priceOptions = {
+    country: property.country,
+    perUnit: perUnitPrice,
+  };
   const areaOptions = getUsableAreaOptions(property);
   const hasTrailingSpecs = Boolean(
     property.plotArea || property.floor || property.yearBuilt
   );
-  const pricePerSqm = perSqmMonthly
-    ? ""
-    : formatPricePerSqm(
-        property.priceEur,
-        property.usableArea,
-        property.transactionType,
-        locale
-      );
+  const pricePerUnit =
+    perUnitPrice || areaOptions.length > 1
+      ? ""
+      : formatPricePerSqm(
+          property.priceEur,
+          property.usableArea,
+          property.transactionType,
+          locale,
+          property.country
+        );
 
-  const badgeText =
-    isOffice
-      ? t.corporateOfficeLease
-      : property.status === "exclusive"
-        ? statusLabels.exclusive
-        : null;
+  const badgeText = getPropertyBadgeLabel(property, locale, "detail");
 
   return (
     <main className="flex-1 bg-surface">
@@ -131,16 +135,16 @@ export function PropertyDetailContent({
 
             <div className="mt-5 flex flex-wrap items-baseline gap-x-6 gap-y-1">
               <p className="tabular-dossier font-serif text-3xl font-normal text-ink">
-                {formatPriceEur(property.priceEur, property.transactionType, locale, perSqmMonthly)}
+                {formatPriceEur(property.priceEur, property.transactionType, locale, priceOptions)}
               </p>
               {property.secondaryPrice && (
                 <p className="tabular-dossier text-sm text-ink-muted">
-                  ≈ {formatSecondaryPrice(property.secondaryPrice, property.transactionType, locale, perSqmMonthly)}
+                  ≈ {formatSecondaryPrice(property.secondaryPrice, property.transactionType, locale, priceOptions)}
                 </p>
               )}
-              {pricePerSqm && (
+              {pricePerUnit && (
                 <p className="tabular-dossier text-xs text-ink-muted">
-                  {pricePerSqm}
+                  {pricePerUnit}
                 </p>
               )}
             </div>
@@ -211,7 +215,7 @@ export function PropertyDetailContent({
                           <span className="inline-flex items-baseline whitespace-nowrap">
                             <span>{size}</span>
                             <span className="ml-1 text-[0.75rem] font-normal text-ink-muted">
-                              m²
+                              {areaUnit}
                             </span>
                           </span>
                         </span>
@@ -221,7 +225,7 @@ export function PropertyDetailContent({
                     <dd className="tabular-dossier text-base font-medium leading-tight text-ink">
                       {property.usableArea}
                       <span className="ml-1 text-xs font-normal text-ink-secondary">
-                        m²
+                        {areaUnit}
                       </span>
                     </dd>
                   )}
@@ -245,7 +249,7 @@ export function PropertyDetailContent({
                     <dd className="tabular-dossier text-base font-medium leading-tight text-ink">
                       {property.plotArea}
                       <span className="ml-1 text-xs font-normal text-ink-secondary">
-                        m²
+                        {areaUnit}
                       </span>
                     </dd>
                     <dt className="mt-1 text-xs text-ink-muted">
@@ -352,11 +356,11 @@ export function PropertyDetailContent({
                         : t.usableArea,
                     value:
                       isOffice && areaOptions.length > 0
-                        ? formatAreaOptions(areaOptions)
-                        : `${property.usableArea} m²`,
+                        ? formatAreaOptions(areaOptions, property.country)
+                        : `${property.usableArea} ${areaUnit}`,
                   },
                   ...(property.plotArea
-                    ? [{ label: t.plotArea, value: `${property.plotArea} m²` }]
+                    ? [{ label: t.plotArea, value: `${property.plotArea} ${areaUnit}` }]
                     : []),
                   ...(property.floor
                     ? [{ label: t.floor, value: property.floor }]

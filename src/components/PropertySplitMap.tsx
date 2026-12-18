@@ -17,7 +17,7 @@ import {
   formatSecondaryPrice,
   getLocalizedPropertyCopy,
   getPropertyHref,
-  isPerSqmMonthlyRate,
+  isPerAreaUnitPrice,
   type CountryCode,
   type Property,
   type PropertyType,
@@ -30,7 +30,7 @@ import {
 import {
   getLocalizedCountries,
   getLocalizedCountryByCode,
-  LOCALIZED_STATUS_LABELS,
+  getPropertyBadgeLabel,
   MESSAGES,
 } from "@/lib/i18n";
 import { usePreferences } from "./PreferencesProvider";
@@ -93,7 +93,6 @@ export function PropertySplitMap({
   const { isSaved, toggleSaved } = useSavedProperties();
   const t = MESSAGES[locale].catalog;
   const cardT = MESSAGES[locale].propertyCard;
-  const statusLabels = LOCALIZED_STATUS_LABELS[locale];
   const countries = getLocalizedCountries(locale);
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -268,14 +267,17 @@ export function PropertySplitMap({
       }`;
       wrap.dataset.propertyId = property.id;
 
-      const perSqmMonthly = isPerSqmMonthlyRate(property);
+      const priceOptions = {
+        country: property.country,
+        perUnit: isPerAreaUnitPrice(property),
+      };
       const localizedTitle = getLocalizedPropertyCopy(property, locale).title;
       const button = document.createElement("button");
       button.type = "button";
       button.className = "pe-map-pin";
       button.setAttribute(
         "aria-label",
-        `${localizedTitle} — ${formatPriceEur(property.priceEur, property.transactionType, locale, perSqmMonthly)}`
+        `${localizedTitle} — ${formatPriceEur(property.priceEur, property.transactionType, locale, priceOptions)}`
       );
 
       const iconSpan = document.createElement("span");
@@ -287,7 +289,7 @@ export function PropertySplitMap({
         property.priceEur,
         property.transactionType,
         locale,
-        perSqmMonthly
+        priceOptions
       );
 
       button.append(iconSpan, priceSpan);
@@ -442,13 +444,7 @@ export function PropertySplitMap({
   }
 
   const previewBadge = selectedProperty
-    ? selectedProperty.propertyType === "commercial"
-      ? cardT.officeLease
-      : selectedProperty.status === "exclusive"
-        ? statusLabels.exclusive
-        : selectedProperty.status === "reserved"
-          ? statusLabels.reserved
-          : null
+    ? getPropertyBadgeLabel(selectedProperty, locale, "card")
     : null;
 
   return (
@@ -619,7 +615,10 @@ export function PropertySplitMap({
                       selectedProperty.priceEur,
                       selectedProperty.transactionType,
                       locale,
-                      isPerSqmMonthlyRate(selectedProperty)
+                      {
+                        country: selectedProperty.country,
+                        perUnit: isPerAreaUnitPrice(selectedProperty),
+                      }
                     )}
                   </p>
                   {selectedProperty.secondaryPrice && (
@@ -629,7 +628,10 @@ export function PropertySplitMap({
                         selectedProperty.secondaryPrice,
                         selectedProperty.transactionType,
                         locale,
-                        isPerSqmMonthlyRate(selectedProperty)
+                        {
+                          country: selectedProperty.country,
+                          perUnit: isPerAreaUnitPrice(selectedProperty),
+                        }
                       )}
                     </p>
                   )}

@@ -52,7 +52,6 @@ export function CountrySearchBar({
     const params = new URLSearchParams();
     params.set("country", countryCode);
     if (tab === "office") {
-      params.set("transaction", "rent");
       params.set("type", "commercial");
     } else {
       params.set("transaction", tab);

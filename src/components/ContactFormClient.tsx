@@ -11,7 +11,11 @@ import {
   MessageCircle,
   Phone,
 } from "lucide-react";
-import type { AdvisorProfile, CountryCode } from "@/data/content";
+import {
+  getAreaUnit,
+  type AdvisorProfile,
+  type CountryCode,
+} from "@/data/content";
 import { ContentImage } from "./ContentImage";
 import { SelectMenu } from "./SelectMenu";
 import { useInquiry } from "./useInquiry";
@@ -358,7 +362,7 @@ export function ContactFormClient({ advisor }: { advisor: AdvisorProfile }) {
                     rows={4}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder={t.notesPlaceholder}
+                    placeholder={t.notesPlaceholder(getAreaUnit(country))}
                     className="mt-2 w-full rounded-[2px] border border-rule-strong bg-surface px-3.5 py-2.5 text-base text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
                   />
                 </div>

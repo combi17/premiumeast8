@@ -6,7 +6,7 @@ import { refresh, updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { INQUIRY_STATUSES } from "@/data/content";
+import { INQUIRY_STATUSES, type PriceBasis } from "@/data/content";
 import { MEDIA_PREFIX } from "@/lib/media";
 import { adminSession, createSession, endSession } from "@/server/auth";
 import { ADVISOR_TAG, ARTICLE_TAG, PROPERTY_TAG } from "@/server/content";
@@ -80,10 +80,15 @@ export async function saveProperty(input: unknown) {
   const isOffice = rawContent.propertyType === "commercial";
   const isVariableOffice = isOffice && Boolean(rawContent.variableSize);
   const usableAreaOptions = isVariableOffice ? rawContent.usableAreaOptions : undefined;
-  const priceEur =
-    isOffice && rawContent.transactionType === "rent"
-      ? Math.round(rawContent.priceEur * 10) / 10
-      : rawContent.priceEur;
+  const isMonthlyPerUnit = isOffice && rawContent.transactionType === "rent";
+  const priceBasis: PriceBasis | undefined = isMonthlyPerUnit
+    ? "per_unit"
+    : rawContent.transactionType === "sale" && rawContent.priceBasis === "per_unit"
+      ? "per_unit"
+      : undefined;
+  const priceEur = isMonthlyPerUnit
+    ? Math.round(rawContent.priceEur * 10) / 10
+    : rawContent.priceEur;
   const content = {
     ...rawContent,
     titleRo: rawContent.titleRo || undefined,
@@ -91,6 +96,7 @@ export async function saveProperty(input: unknown) {
     fullDescriptionRo: rawContent.fullDescriptionRo?.length ? rawContent.fullDescriptionRo : undefined,
     featuresRo: rawContent.featuresRo?.length ? rawContent.featuresRo : undefined,
     priceEur,
+    priceBasis,
     rooms: isOffice ? 0 : rawContent.rooms,
     bathrooms: isOffice ? 0 : rawContent.bathrooms,
     usableArea: usableAreaOptions?.length ? usableAreaOptions[0] : rawContent.usableArea,

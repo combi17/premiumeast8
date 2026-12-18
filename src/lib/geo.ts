@@ -1,4 +1,10 @@
-import type { CountryCode, Property, TransactionType } from "@/data/content";
+import {
+  getAreaUnit,
+  type CountryCode,
+  type PriceFormatOptions,
+  type Property,
+  type TransactionType,
+} from "@/data/content";
 import type { Locale } from "@/components/PreferencesProvider";
 
 export interface MapCoordinate {
@@ -163,14 +169,18 @@ export function formatCompactPriceEur(
   amount: number,
   transactionType: TransactionType,
   locale: Locale = "en",
-  perSqmMonthly = false
+  options: boolean | PriceFormatOptions = {}
 ): string {
-  if (perSqmMonthly) {
+  const perUnit = typeof options === "boolean" ? options : (options.perUnit ?? false);
+  const country = typeof options === "boolean" ? "romania" : (options.country ?? "romania");
+  const unit = getAreaUnit(country);
+
+  if (perUnit && transactionType === "rent") {
     const formatted =
       locale === "ro"
         ? amount.toFixed(1).replace(".", ",")
         : amount.toFixed(1);
-    return locale === "ro" ? `€${formatted}/m²/l` : `€${formatted}/m²/mo`;
+    return locale === "ro" ? `€${formatted}/${unit}/l` : `€${formatted}/${unit}/mo`;
   }
 
   let core: string;
@@ -180,11 +190,20 @@ export function formatCompactPriceEur(
     core = `€${rounded.replace(/\.?0+$/, "")}M`;
   } else if (amount >= 10_000) {
     core = `€${Math.round(amount / 1_000)}k`;
+  } else if (perUnit && amount >= 1_000) {
+    const formatted = new Intl.NumberFormat(locale === "ro" ? "ro-RO" : "en-US", {
+      maximumFractionDigits: 0,
+    }).format(Math.round(amount));
+    core = `€${formatted}`;
   } else if (amount >= 1_000) {
     const thousands = (amount / 1_000).toFixed(1).replace(/\.0$/, "");
     core = `€${thousands}k`;
   } else {
     core = `€${Math.round(amount)}`;
+  }
+
+  if (perUnit) {
+    return `${core}/${unit}`;
   }
 
   if (transactionType === "rent") {

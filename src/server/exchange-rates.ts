@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import type { CountryCode, SecondaryPrice } from "@/data/content";
+import type { CountryCode, SecondaryPrice, TransactionType } from "@/data/content";
 
 export const EXCHANGE_RATES_TAG = "exchange-rates";
 
@@ -133,8 +133,17 @@ export async function getExchangeRates(): Promise<ExchangeRates> {
   return cachedExchangeRates();
 }
 
-function roundIndicativeAmount(raw: number, perSqmMonthly = false): number {
-  if (perSqmMonthly) return Math.round(raw * 10) / 10;
+function roundIndicativeAmount(
+  raw: number,
+  options: { perUnit?: boolean; isRent?: boolean } = {}
+): number {
+  const { perUnit = false, isRent = false } = options;
+  if (perUnit && isRent) return Math.round(raw * 10) / 10;
+  if (perUnit) {
+    if (raw >= 500) return Math.round(raw / 10) * 10;
+    if (raw >= 50) return Math.round(raw / 5) * 5;
+    return Math.round(raw);
+  }
   if (raw >= 100_000) return Math.round(raw / 1000) * 1000;
   if (raw >= 10_000) return Math.round(raw / 100) * 100;
   if (raw >= 500) return Math.round(raw / 50) * 50;
@@ -145,19 +154,26 @@ export function computeSecondaryPrice(
   priceEur: number,
   country: CountryCode,
   rates: ExchangeRates,
-  perSqmMonthly = false
+  options: boolean | { perUnit?: boolean; transactionType?: TransactionType } = {}
 ): SecondaryPrice | undefined {
   if (!Number.isFinite(priceEur) || priceEur <= 0) return undefined;
+  const roundOptions =
+    typeof options === "boolean"
+      ? { perUnit: options, isRent: options }
+      : {
+          perUnit: options.perUnit ?? false,
+          isRent: options.transactionType === "rent",
+        };
   if (country === "uae") {
     return {
       currency: "AED",
-      amount: roundIndicativeAmount(priceEur * rates.aed, perSqmMonthly),
+      amount: roundIndicativeAmount(priceEur * rates.aed, roundOptions),
     };
   }
   if (country === "romania") {
     return {
       currency: "RON",
-      amount: roundIndicativeAmount(priceEur * rates.ron, perSqmMonthly),
+      amount: roundIndicativeAmount(priceEur * rates.ron, roundOptions),
     };
   }
   return undefined;

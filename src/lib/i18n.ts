@@ -2,9 +2,11 @@ import {
   COUNTRIES,
   PROPERTY_TYPE_LABELS,
   STATUS_LABELS,
+  type AreaUnit,
   type BlogPost,
   type CountryCode,
   type CountryInfo,
+  type Property,
   type PropertyStatus,
   type PropertyType,
 } from "@/data/content";
@@ -361,8 +363,8 @@ export const MESSAGES = {
       maxEur: "Maximum €",
       noMin: "No min",
       noMax: "No max",
-      minLivingArea: "Minimum Living Area (m²)",
-      areaPlaceholder: "e.g. 300",
+      minLivingArea: (unit: AreaUnit) => `Minimum Living Area (${unit})`,
+      areaPlaceholder: (unit: AreaUnit) => (unit === "sqft" ? "e.g. 1500" : "e.g. 300"),
       roomsSuites: "Rooms / Suites",
       bathrooms: "Bathrooms",
       any: "Any",
@@ -373,6 +375,7 @@ export const MESSAGES = {
     },
     propertyCard: {
       officeLease: "Office Lease",
+      officeSale: "Office Sale",
       removeFromSaved: "Remove from saved",
       saveProperty: "Save property",
       monthlyLease: "Monthly Lease",
@@ -388,6 +391,7 @@ export const MESSAGES = {
     propertyDetail: {
       backToPortfolio: (shortLabel: string) => `Back to ${shortLabel} Portfolio`,
       corporateOfficeLease: "Corporate Office Lease",
+      corporateOfficeSale: "Corporate Office Sale",
       propertyLocation: "Property location",
       suites: "Suites",
       rooms: "Rooms",
@@ -545,8 +549,8 @@ export const MESSAGES = {
       directEmail: "Direct Email",
       emailPlaceholder: "name@company.com",
       mandateBrief: "Mandate Brief (Optional)",
-      notesPlaceholder:
-        "Preferred enclaves, target EUR/AED budget, office size in m², or timeline...",
+      notesPlaceholder: (unit: AreaUnit) =>
+        `Preferred enclaves, target EUR/AED budget, size in ${unit}, or timeline...`,
       footerNote: "Elena Miu will respond using the email you provide.",
       sending: "Sending…",
       requestBriefing: "Request Briefing",
@@ -721,8 +725,8 @@ export const MESSAGES = {
       maxEur: "Maxim €",
       noMin: "Fără minim",
       noMax: "Fără maxim",
-      minLivingArea: "Suprafață utilă minimă (m²)",
-      areaPlaceholder: "ex. 300",
+      minLivingArea: (unit: AreaUnit) => `Suprafață utilă minimă (${unit})`,
+      areaPlaceholder: (unit: AreaUnit) => (unit === "sqft" ? "ex. 1500" : "ex. 300"),
       roomsSuites: "Camere / Birouri",
       bathrooms: "Băi",
       any: "Toate",
@@ -733,6 +737,7 @@ export const MESSAGES = {
     },
     propertyCard: {
       officeLease: "Închiriere birou",
+      officeSale: "Vânzare birou",
       removeFromSaved: "Elimină din salvate",
       saveProperty: "Salvează proprietatea",
       monthlyLease: "Chirie lunară",
@@ -748,6 +753,7 @@ export const MESSAGES = {
     propertyDetail: {
       backToPortfolio: (shortLabel: string) => `Înapoi la portofoliul ${shortLabel}`,
       corporateOfficeLease: "Închiriere birou corporate",
+      corporateOfficeSale: "Vânzare birou corporate",
       propertyLocation: "Localizare proprietate",
       suites: "Birouri",
       rooms: "Camere",
@@ -905,8 +911,8 @@ export const MESSAGES = {
       directEmail: "Email direct",
       emailPlaceholder: "nume@companie.ro",
       mandateBrief: "Detalii solicitare (Opțional)",
-      notesPlaceholder:
-        "Zone preferate, buget estimat în EUR/AED, suprafață birou în m² sau termen...",
+      notesPlaceholder: (unit: AreaUnit) =>
+        `Zone preferate, buget estimat în EUR/AED, suprafață în ${unit} sau termen...`,
       footerNote: "Elena Miu îți va răspunde la adresa de email introdusă.",
       sending: "Se trimite…",
       requestBriefing: "Solicită consultație",
@@ -920,3 +926,26 @@ export const MESSAGES = {
     },
   },
 } as const;
+
+export function getPropertyBadgeLabel(
+  property: Pick<Property, "propertyType" | "transactionType" | "status">,
+  locale: Locale,
+  variant: "card" | "detail" = "card"
+): string | null {
+  if (property.propertyType === "commercial") {
+    if (variant === "detail") {
+      const t = MESSAGES[locale].propertyDetail;
+      return property.transactionType === "sale"
+        ? t.corporateOfficeSale
+        : t.corporateOfficeLease;
+    }
+    const t = MESSAGES[locale].propertyCard;
+    return property.transactionType === "sale" ? t.officeSale : t.officeLease;
+  }
+  const statusLabels = LOCALIZED_STATUS_LABELS[locale];
+  if (property.status === "exclusive") return statusLabels.exclusive;
+  if (variant === "card" && property.status === "reserved") {
+    return statusLabels.reserved;
+  }
+  return null;
+}

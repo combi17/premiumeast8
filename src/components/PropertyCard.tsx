@@ -7,19 +7,20 @@ import {
   formatAreaOptions,
   formatPriceEur,
   formatSecondaryPrice,
+  getAreaUnit,
   getLocalizedPropertyCopy,
   getPropertyHref,
   getUsableAreaOptions,
   isOfficeSpace,
-  isPerSqmMonthlyRate,
+  isPerAreaUnitPrice,
   type Property,
 } from "@/data/content";
 import { useSavedProperties } from "./SavedPropertiesProvider";
 import { useLocale } from "./PreferencesProvider";
 import {
   getLocalizedCountryByCode,
+  getPropertyBadgeLabel,
   LOCALIZED_PROPERTY_TYPES,
-  LOCALIZED_STATUS_LABELS,
   MESSAGES,
 } from "@/lib/i18n";
 
@@ -33,33 +34,29 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
   const locale = useLocale();
   const t = MESSAGES[locale].propertyCard;
   const typeLabels = LOCALIZED_PROPERTY_TYPES[locale];
-  const statusLabels = LOCALIZED_STATUS_LABELS[locale];
 
   const saved = isSaved(property.id);
   const countryName = getLocalizedCountryByCode(property.country, locale).shortLabel;
   const copy = getLocalizedPropertyCopy(property, locale);
   const isOffice = isOfficeSpace(property);
-  const perSqmMonthly = isPerSqmMonthlyRate(property);
+  const areaUnit = getAreaUnit(property.country);
+  const priceOptions = {
+    country: property.country,
+    perUnit: isPerAreaUnitPrice(property),
+  };
   const areaOptions = getUsableAreaOptions(property);
 
   const specsLine = isOffice
     ? `${
         areaOptions.length > 0
-          ? `${formatAreaOptions(areaOptions)} — ${t.usableAreaOptions}`
-          : `${property.usableArea} m² ${t.usableArea}`
-      }${property.plotArea ? ` · ${t.plot} ${property.plotArea} m²` : ""}`
-    : `${property.rooms} ${t.rooms} · ${property.bathrooms} ${t.baths} · ${property.usableArea} m²${
-        property.plotArea ? ` · ${t.plot} ${property.plotArea} m²` : ""
+          ? `${formatAreaOptions(areaOptions, property.country)} — ${t.usableAreaOptions}`
+          : `${property.usableArea} ${areaUnit} ${t.usableArea}`
+      }${property.plotArea ? ` · ${t.plot} ${property.plotArea} ${areaUnit}` : ""}`
+    : `${property.rooms} ${t.rooms} · ${property.bathrooms} ${t.baths} · ${property.usableArea} ${areaUnit}${
+        property.plotArea ? ` · ${t.plot} ${property.plotArea} ${areaUnit}` : ""
       }`;
 
-  const badgeText =
-    isOffice
-      ? t.officeLease
-      : property.status === "exclusive"
-        ? statusLabels.exclusive
-        : property.status === "reserved"
-          ? statusLabels.reserved
-          : null;
+  const badgeText = getPropertyBadgeLabel(property, locale, "card");
 
   if (view === "list") {
     return (
@@ -122,11 +119,11 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
                 {property.transactionType === "rent" ? t.monthlyLease : t.price}
               </p>
               <p className="tabular-dossier mt-0.5 font-serif text-2xl font-normal text-ink">
-                {formatPriceEur(property.priceEur, property.transactionType, locale, perSqmMonthly)}
+                {formatPriceEur(property.priceEur, property.transactionType, locale, priceOptions)}
               </p>
               {property.secondaryPrice && (
                 <p className="tabular-dossier text-xs text-ink-muted">
-                  ≈ {formatSecondaryPrice(property.secondaryPrice, property.transactionType, locale, perSqmMonthly)}
+                  ≈ {formatSecondaryPrice(property.secondaryPrice, property.transactionType, locale, priceOptions)}
                 </p>
               )}
             </div>
@@ -206,7 +203,7 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
         <div className="mt-4 border-t border-rule pt-3.5">
           <div className="flex items-baseline justify-between gap-2">
             <p className="tabular-dossier font-serif text-xl font-normal text-ink">
-              {formatPriceEur(property.priceEur, property.transactionType, locale, perSqmMonthly)}
+              {formatPriceEur(property.priceEur, property.transactionType, locale, priceOptions)}
             </p>
             <span className="text-[0.7rem] uppercase tracking-[0.1em] text-ink-muted">
               {typeLabels[property.propertyType]}
@@ -214,7 +211,7 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
           </div>
           {property.secondaryPrice && (
             <p className="tabular-dossier mt-0.5 text-xs text-ink-muted">
-              ≈ {formatSecondaryPrice(property.secondaryPrice, property.transactionType, locale, perSqmMonthly)}
+              ≈ {formatSecondaryPrice(property.secondaryPrice, property.transactionType, locale, priceOptions)}
             </p>
           )}
           <p className="tabular-dossier mt-2.5 text-xs text-ink-muted">

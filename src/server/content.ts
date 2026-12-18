@@ -1,7 +1,7 @@
 import "server-only";
 import { desc, eq } from "drizzle-orm";
 import { cacheLife, cacheTag, io } from "next/cache";
-import { DEFAULT_ADVISOR, isPerSqmMonthlyRate } from "@/data/content";
+import { DEFAULT_ADVISOR, isPerAreaUnitPrice } from "@/data/content";
 import { db } from "./db";
 import { advisorProfile, articles, properties } from "./db/schema";
 import { computeSecondaryPrice, getExchangeRates } from "./exchange-rates";
@@ -59,7 +59,10 @@ export async function getPublishedProperties() {
       item.priceEur,
       item.country,
       rates,
-      isPerSqmMonthlyRate(item)
+      {
+        perUnit: isPerAreaUnitPrice(item),
+        transactionType: item.transactionType,
+      }
     ),
   }));
 }
