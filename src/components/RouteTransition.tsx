@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { ScrollTrigger } from "@/lib/gsap";
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -28,6 +29,10 @@ export function RouteTransition({ children, header, footer }: {
   useIsomorphicLayoutEffect(() => {
     if (hasNavigatedRef.current) {
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      const raf = requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+      });
+      return () => cancelAnimationFrame(raf);
     }
   }, [pathname]);
 

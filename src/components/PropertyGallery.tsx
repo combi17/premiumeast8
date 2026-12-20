@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useLocale } from "./PreferencesProvider";
 import { MESSAGES } from "@/lib/i18n";
+import { gsap, useGSAP } from "@/lib/gsap";
 
 interface PropertyGalleryProps {
   images: string[];
@@ -50,7 +51,6 @@ export function PropertyGallery({
   const hasVideos = (videos?.length ?? 0) > 0;
 
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const [lightboxVisible, setLightboxVisible] = useState<boolean>(false);
   const [zoom, setZoom] = useState<number>(MIN_ZOOM);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [dragging, setDragging] = useState<boolean>(false);
@@ -65,6 +65,13 @@ export function PropertyGallery({
     moved: boolean;
   } | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const lightboxBackdropRef = useRef<HTMLDivElement>(null);
+  const lightboxSlideRef = useRef<HTMLDivElement>(null);
+  const slideDirectionRef = useRef<-1 | 0 | 1>(0);
+  const isClosingRef = useRef<boolean>(false);
+  const prevLightboxIndexRef = useRef<number | null>(null);
+
+  const { contextSafe } = useGSAP();
 
   const currentItem = lightboxIndex !== null ? media[lightboxIndex] : null;
   const isCurrentVideo = currentItem?.kind === "video";
@@ -110,6 +117,7 @@ export function PropertyGallery({
 
   const navigateMedia = useCallback(
     (delta: number) => {
+      slideDirectionRef.current = delta > 0 ? 1 : -1;
       resetZoom();
       setLightboxIndex((prev) =>
         prev === null ? null : (prev + delta + media.length) % media.length
@@ -119,20 +127,146 @@ export function PropertyGallery({
   );
 
   function openLightbox(index: number) {
+    isClosingRef.current = false;
+    slideDirectionRef.current = 0;
     resetZoom();
     setLightboxIndex(index);
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => setLightboxVisible(true));
-    });
   }
 
   const closeLightbox = useCallback(() => {
-    setLightboxVisible(false);
-    setTimeout(() => {
+    if (isClosingRef.current) return;
+    isClosingRef.current = true;
+
+    const finalizeClose = () => {
+      isClosingRef.current = false;
       setLightboxIndex(null);
       resetZoom();
-    }, 160);
-  }, [resetZoom]);
+    };
+
+    contextSafe(() => {
+      const backdrop = lightboxBackdropRef.current;
+      const slide = lightboxSlideRef.current;
+      if (!backdrop) {
+        finalizeClose();
+        return;
+      }
+
+      const prefersReduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
+      if (prefersReduced) {
+        gsap.to(backdrop, {
+          autoAlpha: 0,
+          duration: 0.12,
+          ease: "power1.in",
+          onComplete: finalizeClose,
+        });
+        return;
+      }
+
+      const tl = gsap.timeline({ onComplete: finalizeClose });
+      if (slide) {
+        tl.to(
+          slide,
+          {
+            autoAlpha: 0,
+            scale: 0.985,
+            duration: 0.18,
+            ease: "power2.in",
+          },
+          0
+        );
+      }
+      tl.to(
+        backdrop,
+        {
+          autoAlpha: 0,
+          duration: 0.22,
+          ease: "power2.in",
+        },
+        0.03
+      );
+    })();
+  }, [contextSafe, resetZoom]);
+
+  useGSAP(
+    () => {
+      const prevIndex = prevLightboxIndexRef.current;
+      prevLightboxIndexRef.current = lightboxIndex;
+
+      if (lightboxIndex === null) return;
+
+      const backdrop = lightboxBackdropRef.current;
+      const slide = lightboxSlideRef.current;
+      const prefersReduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
+      if (prevIndex === null) {
+        if (prefersReduced) {
+          if (backdrop) {
+            gsap.fromTo(
+              backdrop,
+              { autoAlpha: 0 },
+              { autoAlpha: 1, duration: 0.12, ease: "power1.out" }
+            );
+          }
+          return;
+        }
+
+        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+        if (backdrop) {
+          tl.fromTo(
+            backdrop,
+            { autoAlpha: 0 },
+            { autoAlpha: 1, duration: 0.26 },
+            0
+          );
+        }
+        if (slide) {
+          tl.fromTo(
+            slide,
+            { autoAlpha: 0, scale: 0.985, y: 8 },
+            {
+              autoAlpha: 1,
+              scale: 1,
+              y: 0,
+              duration: 0.34,
+              clearProps: "transform",
+            },
+            0.04
+          );
+        }
+        return;
+      }
+
+      if (prevIndex !== lightboxIndex && slide) {
+        const dir = slideDirectionRef.current;
+        if (prefersReduced || dir === 0) {
+          gsap.fromTo(
+            slide,
+            { opacity: 0.25 },
+            { opacity: 1, duration: 0.14, ease: "power2.out", overwrite: "auto" }
+          );
+        } else {
+          gsap.fromTo(
+            slide,
+            { opacity: 0, x: dir * 24 },
+            {
+              opacity: 1,
+              x: 0,
+              duration: 0.32,
+              ease: "power3.out",
+              overwrite: "auto",
+              clearProps: "transform",
+            }
+          );
+        }
+      }
+    },
+    { dependencies: [lightboxIndex] }
+  );
 
   useEffect(() => {
     if (lightboxIndex === null) return;
@@ -172,14 +306,11 @@ export function PropertyGallery({
     lightboxIndex !== null && currentItem && typeof document !== "undefined"
       ? createPortal(
           <div
+            ref={lightboxBackdropRef}
             role="dialog"
             aria-modal="true"
             aria-label={t.photoGalleryAria(title)}
-            className={`fixed inset-0 z-[100] flex flex-col bg-surface transition-opacity ${
-              lightboxVisible
-                ? "opacity-100 duration-200 dossier-ease"
-                : "opacity-0 duration-150 ease-in"
-            }`}
+            className="fixed inset-0 z-[100] flex flex-col bg-surface"
           >
             {/* Top Bar: Counter left + Zoom Controls & Close X right */}
             <div className="flex items-center justify-between gap-4 border-b border-rule bg-surface px-4 py-3.5 sm:px-8">
@@ -286,9 +417,10 @@ export function PropertyGallery({
 
               {isCurrentVideo ? (
                 <div
+                  ref={lightboxSlideRef}
                   key={currentItem.src}
                   onClick={(e) => e.stopPropagation()}
-                  className="animate-image-crossfade relative flex h-full max-h-[76vh] w-full max-w-5xl items-center justify-center overflow-hidden rounded-[2px] border border-rule bg-black"
+                  className="relative flex h-full max-h-[76vh] w-full max-w-5xl items-center justify-center overflow-hidden rounded-[2px] border border-rule bg-black"
                 >
                   <video
                     src={currentItem.src}
@@ -300,7 +432,10 @@ export function PropertyGallery({
                 </div>
               ) : (
                 <div
-                  ref={stageRef}
+                  ref={(node) => {
+                    stageRef.current = node;
+                    lightboxSlideRef.current = node;
+                  }}
                   key={lightboxIndex}
                   onClick={(e) => e.stopPropagation()}
                   onDoubleClick={() =>
@@ -342,7 +477,7 @@ export function PropertyGallery({
                     dragOrigin.current = null;
                     setDragging(false);
                   }}
-                  className={`animate-image-crossfade relative h-full max-h-[76vh] w-full max-w-5xl select-none overflow-hidden rounded-[2px] border border-rule bg-surface ${
+                  className={`relative h-full max-h-[76vh] w-full max-w-5xl select-none overflow-hidden rounded-[2px] border border-rule bg-surface ${
                     zoom > MIN_ZOOM
                       ? dragging
                         ? "cursor-grabbing"
@@ -396,6 +531,14 @@ export function PropertyGallery({
                     key={`thumb-${item.kind}-${idx}`}
                     type="button"
                     onClick={() => {
+                      slideDirectionRef.current =
+                        lightboxIndex === null
+                          ? 0
+                          : idx > lightboxIndex
+                            ? 1
+                            : idx < lightboxIndex
+                              ? -1
+                              : 0;
                       resetZoom();
                       setLightboxIndex(idx);
                     }}
@@ -497,6 +640,7 @@ export function PropertyGallery({
               return (
                 <button
                   key={`${item.kind}-${item.src}-${actualIndex}`}
+                  data-gsap="gallery-secondary"
                   type="button"
                   onClick={() => openLightbox(actualIndex)}
                   className="group relative aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-rule bg-surface-subtle text-left md:aspect-auto md:min-h-[214px]"

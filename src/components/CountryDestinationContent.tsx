@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { ContentImage as Image } from "./ContentImage";
 import Link from "next/link";
 import { ArrowRight, Mail, MapPin, Phone } from "lucide-react";
@@ -14,6 +15,7 @@ import { CountrySearchBar } from "@/components/CountrySearchBar";
 import { PropertyCard } from "@/components/PropertyCard";
 import { InsightsSpread } from "@/components/InsightsSpread";
 import { useLocale } from "@/components/PreferencesProvider";
+import { gsap, MOTION_MEDIA, useGSAP } from "@/lib/gsap";
 import {
   getLocalizedCountries,
   getLocalizedCountry,
@@ -87,6 +89,41 @@ export function CountryDestinationContent({
     (p) => p.relatedCountry !== country.code
   );
   const orderedPosts = [...countryPosts, ...fallbackPosts].slice(0, 3);
+  const heroFrameRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(
+        MOTION_MEDIA,
+        (context) => {
+          const { isDesktop, reduceMotion } = context.conditions ?? {};
+          if (!isDesktop || reduceMotion || !heroFrameRef.current) return;
+
+          gsap.fromTo(
+            "[data-gsap='destination-hero-media']",
+            { yPercent: -4.5, scale: 1.12 },
+            {
+              yPercent: 4.5,
+              scale: 1.12,
+              ease: "none",
+              scrollTrigger: {
+                trigger: heroFrameRef.current,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 0.6,
+                invalidateOnRefresh: true,
+              },
+            }
+          );
+        },
+        heroFrameRef
+      );
+
+      return () => mm.revert();
+    },
+    { scope: heroFrameRef }
+  );
 
   return (
     <main className="flex-1 bg-surface">
@@ -122,15 +159,23 @@ export function CountryDestinationContent({
             />
           </div>
 
-          <div className="relative mt-8 aspect-[16/9] w-full overflow-hidden rounded-[2px] border border-rule bg-surface-subtle sm:aspect-[21/9]">
-            <Image
-              src={country.heroImage}
-              alt={country.heroAlt}
-              fill
-              priority
-              sizes="(max-width: 1360px) 100vw, 1360px"
-              className="object-cover"
-            />
+          <div
+            ref={heroFrameRef}
+            className="relative mt-8 aspect-[16/9] w-full overflow-hidden rounded-[2px] border border-rule bg-surface-subtle sm:aspect-[21/9]"
+          >
+            <div
+              data-gsap="destination-hero-media"
+              className="relative h-full w-full lg:will-change-transform"
+            >
+              <Image
+                src={country.heroImage}
+                alt={country.heroAlt}
+                fill
+                priority
+                sizes="(max-width: 1360px) 100vw, 1360px"
+                className="object-cover"
+              />
+            </div>
           </div>
 
           <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">

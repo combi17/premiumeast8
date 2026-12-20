@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -34,6 +35,7 @@ import {
 } from "@/components/PropertyAdvisorCard";
 import { PropertyCard } from "@/components/PropertyCard";
 import { useLocale } from "@/components/PreferencesProvider";
+import { gsap, MOTION_MEDIA, useGSAP } from "@/lib/gsap";
 import {
   getLocalizedCountryByCode,
   getPropertyBadgeLabel,
@@ -81,9 +83,62 @@ export function PropertyDetailContent({
         );
 
   const badgeText = getPropertyBadgeLabel(property, locale, "detail");
+  const containerRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(
+        MOTION_MEDIA,
+        (context) => {
+          const { isDesktop, reduceMotion } = context.conditions ?? {};
+          if (reduceMotion || !containerRef.current) return;
+
+          const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
+          const secondaryPlates = containerRef.current.querySelectorAll(
+            "[data-gsap='gallery-secondary']"
+          );
+          if (secondaryPlates.length > 0) {
+            tl.from(
+              secondaryPlates,
+              {
+                autoAlpha: 0,
+                y: isDesktop ? 10 : 6,
+                duration: 0.48,
+                stagger: 0.08,
+                clearProps: "transform,opacity,visibility",
+              },
+              0
+            );
+          }
+
+          const specItems = containerRef.current.querySelectorAll(
+            "[data-gsap='spec-item']"
+          );
+          if (specItems.length > 0) {
+            tl.from(
+              specItems,
+              {
+                autoAlpha: 0,
+                y: 8,
+                duration: 0.42,
+                stagger: 0.045,
+                clearProps: "transform,opacity,visibility",
+              },
+              0.08
+            );
+          }
+        },
+        containerRef
+      );
+
+      return () => mm.revert();
+    },
+    { scope: containerRef }
+  );
 
   return (
-    <main className="flex-1 bg-surface">
+    <main ref={containerRef} className="flex-1 bg-surface">
       <div className="mx-auto max-w-[1360px] px-5 pb-20 pt-6 sm:px-8 lg:px-12">
         <div className="flex flex-wrap items-center justify-between gap-4 pb-5">
           <Link
@@ -153,7 +208,7 @@ export function PropertyDetailContent({
             <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-rule py-5 sm:grid-cols-3 lg:flex lg:flex-wrap lg:gap-x-9 lg:gap-y-5">
               {!isOffice && (
                 <>
-                  <div className="flex items-start gap-2.5">
+                  <div data-gsap="spec-item" className="flex items-start gap-2.5">
                     <BedDouble
                       className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted"
                       strokeWidth={1.5}
@@ -168,7 +223,7 @@ export function PropertyDetailContent({
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-2.5">
+                  <div data-gsap="spec-item" className="flex items-start gap-2.5">
                     <Bath
                       className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted"
                       strokeWidth={1.5}
@@ -186,6 +241,7 @@ export function PropertyDetailContent({
               )}
 
               <div
+                data-gsap="spec-item"
                 className={`flex items-start gap-3 ${
                   isOffice && areaOptions.length > 1
                     ? `col-span-2 sm:col-span-3 lg:col-span-1${
@@ -240,7 +296,7 @@ export function PropertyDetailContent({
               </div>
 
               {property.plotArea && (
-                <div className="flex items-start gap-2.5">
+                <div data-gsap="spec-item" className="flex items-start gap-2.5">
                   <Trees
                     className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted"
                     strokeWidth={1.5}
@@ -260,7 +316,7 @@ export function PropertyDetailContent({
               )}
 
               {property.floor && (
-                <div className="flex items-start gap-2.5">
+                <div data-gsap="spec-item" className="flex items-start gap-2.5">
                   <Building2
                     className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted"
                     strokeWidth={1.5}
@@ -275,7 +331,7 @@ export function PropertyDetailContent({
               )}
 
               {property.yearBuilt && (
-                <div className="flex items-start gap-2.5">
+                <div data-gsap="spec-item" className="flex items-start gap-2.5">
                   <Calendar
                     className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted"
                     strokeWidth={1.5}
