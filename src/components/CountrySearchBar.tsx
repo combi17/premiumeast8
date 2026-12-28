@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
-import type { CountryCode, PropertyType } from "@/data/content";
+import { isSaleOnlyCountry, type CountryCode, type PropertyType } from "@/data/content";
 import { useSlidingIndicator } from "./useSlidingIndicator";
 import { useLocale } from "./PreferencesProvider";
 import { SelectMenu } from "./SelectMenu";
@@ -14,7 +14,7 @@ interface CountrySearchBarProps {
   popularAreas: string[];
 }
 
-type SearchTab = "sale" | "rent" | "office";
+type SearchTab = "sale" | "rent" | "office" | "hotel";
 
 export function CountrySearchBar({
   countryCode,
@@ -25,11 +25,17 @@ export function CountrySearchBar({
   const t = MESSAGES[locale].searchBar;
   const typeLabels = LOCALIZED_PROPERTY_TYPES[locale];
 
-  const searchTabs: readonly { id: SearchTab; label: string }[] = [
-    { id: "sale", label: t.buy },
-    { id: "rent", label: t.rent },
-    { id: "office", label: t.officeSpace },
-  ];
+  const saleOnly = isSaleOnlyCountry(countryCode);
+  const searchTabs: readonly { id: SearchTab; label: string }[] = saleOnly
+    ? [
+        { id: "sale", label: t.buy },
+        { id: "hotel", label: t.hotels },
+      ]
+    : [
+        { id: "sale", label: t.buy },
+        { id: "rent", label: t.rent },
+        { id: "office", label: t.officeSpace },
+      ];
 
   const [tab, setTab] = useState<SearchTab>("sale");
   const [area, setArea] = useState<string>("all");
@@ -53,6 +59,8 @@ export function CountrySearchBar({
     params.set("country", countryCode);
     if (tab === "office") {
       params.set("type", "commercial");
+    } else if (tab === "hotel") {
+      params.set("type", "hotel");
     } else {
       params.set("transaction", tab);
       if (propertyType !== "all") {
@@ -78,7 +86,7 @@ export function CountrySearchBar({
     { value: "villa", label: typeLabels.villa },
     { value: "penthouse", label: typeLabels.penthouse },
     { value: "apartment", label: typeLabels.apartment },
-    { value: "commercial", label: typeLabels.commercial },
+    ...(saleOnly ? [] : [{ value: "commercial", label: typeLabels.commercial }]),
   ];
 
   return (
@@ -139,7 +147,7 @@ export function CountrySearchBar({
           />
         </div>
 
-        {tab !== "office" && (
+        {tab !== "office" && tab !== "hotel" && (
           <div className="sm:w-[196px] sm:shrink-0">
             <label htmlFor="country-type" className="sr-only">
               {t.propertyTypeLabel}

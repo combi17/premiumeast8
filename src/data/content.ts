@@ -5,7 +5,8 @@ export type PropertyType =
   | "villa"
   | "penthouse"
   | "land"
-  | "commercial";
+  | "commercial"
+  | "hotel";
 export type PropertyStatus = "available" | "exclusive" | "reserved";
 export type AreaUnit = "sqft" | "m²";
 export type PriceBasis = "total" | "per_unit";
@@ -96,6 +97,7 @@ export const PROPERTY_TYPE_LABELS: Record<PropertyType, string> = {
   penthouse: "Penthouse",
   apartment: "Residence",
   commercial: "Office Space",
+  hotel: "Hotel",
   land: "Prime Land",
 };
 
@@ -215,7 +217,7 @@ export const COUNTRIES: CountryInfo[] = [
       "Marbella Golden Mile, Benahavís, Madrid Salamanca & Mallorca — year-round Mediterranean living, deep international resale liquidity, and full NIE concierge.",
     fullDescription: [
       "From gated limestone estates overlooking Marbella's Golden Mile and Benahavís to sun-filled corner residences along Madrid's Calle Serrano and quiet coastal retreats in Mallorca, Spain blends enduring lifestyle quality with deep international liquidity.",
-      "Every acquisition or prime long-term lease is coordinated end-to-end with local legal counsel, NIE registration, banking setup, and private in-person architectural viewings.",
+      "Every acquisition is coordinated end-to-end with local legal counsel, NIE registration, banking setup, and private in-person architectural viewings.",
     ],
     highlights: [
       {
@@ -299,12 +301,16 @@ function normalizeAreaName(value: string): string {
     .trim();
 }
 
+/** Offices, hotels and homes are only compared with their own kind. */
+function getPropertyGroup({ propertyType }: Pick<Property, "propertyType">) {
+  return propertyType === "commercial" || propertyType === "hotel" ? propertyType : "residential";
+}
+
 export function getSimilarProperties(
   properties: Property[],
   property: Property,
   limit = 3
 ): Property[] {
-  const isOffice = property.propertyType === "commercial";
   const targetNeighborhood = normalizeAreaName(property.neighborhood);
   const targetCity = normalizeAreaName(property.city);
   const targetPrice = getTotalPrices(property)[0];
@@ -313,7 +319,7 @@ export function getSimilarProperties(
     if (candidate.id === property.id) return false;
     if (candidate.country !== property.country) return false;
     if (candidate.transactionType !== property.transactionType) return false;
-    if ((candidate.propertyType === "commercial") !== isOffice) return false;
+    if (getPropertyGroup(candidate) !== getPropertyGroup(property)) return false;
 
     const candNeighborhood = normalizeAreaName(candidate.neighborhood);
     const candCity = normalizeAreaName(candidate.city);
@@ -359,6 +365,11 @@ export function getEnclaveCounts(
   return Array.from(counts.entries())
     .map(([name, count]) => ({ name, count }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}
+
+/** Spain offers homes and hotels for sale: no rentals and no offices. */
+export function isSaleOnlyCountry(country: CountryCode | "all"): boolean {
+  return country === "spain";
 }
 
 export function getAreaUnit(country: CountryCode): AreaUnit {

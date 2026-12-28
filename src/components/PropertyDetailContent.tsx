@@ -62,6 +62,7 @@ export function PropertyDetailContent({
   const similar = getSimilarProperties(properties, property);
   const isOffice = isOfficeSpace(property);
   const isLand = property.propertyType === "land";
+  const isHotel = property.propertyType === "hotel";
   const perUnitPrice = isPerAreaUnitPrice(property);
   const areaUnit = getAreaUnit(property.country);
   const priceOptions = {
@@ -207,38 +208,38 @@ export function PropertyDetailContent({
 
             {/* 2-tier Architectural Specs Strip: crisp tabular value over quiet muted label */}
             <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-rule py-5 sm:grid-cols-3 lg:flex lg:flex-wrap lg:gap-x-9 lg:gap-y-5">
-              {!isOffice && !isLand && (
-                <>
-                  <div data-gsap="spec-item" className="flex items-start gap-2.5">
-                    <BedDouble
-                      className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted"
-                      strokeWidth={1.5}
-                    />
-                    <div className="min-w-0">
-                      <dd className="tabular-dossier text-base font-medium leading-tight text-ink">
-                        {property.rooms}
-                      </dd>
-                      <dt className="mt-1 text-xs text-ink-muted">
-                        {t.rooms}
-                      </dt>
-                    </div>
+              {!isOffice && !isLand && (!isHotel || property.rooms > 0) && (
+                <div data-gsap="spec-item" className="flex items-start gap-2.5">
+                  <BedDouble
+                    className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted"
+                    strokeWidth={1.5}
+                  />
+                  <div className="min-w-0">
+                    <dd className="tabular-dossier text-base font-medium leading-tight text-ink">
+                      {property.rooms}
+                    </dd>
+                    <dt className="mt-1 text-xs text-ink-muted">
+                      {t.rooms}
+                    </dt>
                   </div>
+                </div>
+              )}
 
-                  <div data-gsap="spec-item" className="flex items-start gap-2.5">
-                    <Bath
-                      className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted"
-                      strokeWidth={1.5}
-                    />
-                    <div className="min-w-0">
-                      <dd className="tabular-dossier text-base font-medium leading-tight text-ink">
-                        {property.bathrooms}
-                      </dd>
-                      <dt className="mt-1 text-xs text-ink-muted">
-                        {t.bathrooms}
-                      </dt>
-                    </div>
+              {!isOffice && !isLand && (!isHotel || property.bathrooms > 0) && (
+                <div data-gsap="spec-item" className="flex items-start gap-2.5">
+                  <Bath
+                    className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted"
+                    strokeWidth={1.5}
+                  />
+                  <div className="min-w-0">
+                    <dd className="tabular-dossier text-base font-medium leading-tight text-ink">
+                      {property.bathrooms}
+                    </dd>
+                    <dt className="mt-1 text-xs text-ink-muted">
+                      {t.bathrooms}
+                    </dt>
                   </div>
-                </>
+                </div>
               )}
 
               <div
@@ -465,7 +466,7 @@ export function PropertyDetailContent({
             ? `${property.neighborhood} și ${property.city}`
             : `${property.neighborhood} & ${property.city}`;
         const similarHref = `/properties?country=${property.country}&transaction=${property.transactionType}${
-          isOffice ? "&type=commercial" : ""
+          isOffice ? "&type=commercial" : isHotel ? "&type=hotel" : ""
         }`;
 
         return (

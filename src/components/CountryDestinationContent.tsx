@@ -10,6 +10,7 @@ import {
   type BlogPost,
   type Property,
   getEnclaveCounts,
+  isSaleOnlyCountry,
 } from "@/data/content";
 import { CountrySearchBar } from "@/components/CountrySearchBar";
 import { PropertyCard } from "@/components/PropertyCard";
@@ -61,6 +62,9 @@ export function CountryDestinationContent({
     countryProperties.find((p) => p.propertyType === "commercial") ??
     countryProperties[0];
 
+  const saleOnly = isSaleOnlyCountry(country.code);
+  const hotelSample = countryProperties.find((p) => p.propertyType === "hotel");
+
   const quickActions = [
     {
       title: t.buyIn(country.shortLabel),
@@ -68,18 +72,29 @@ export function CountryDestinationContent({
       image: saleSample?.images[0] ?? country.heroImage,
       href: `/properties?country=${country.code}&transaction=sale`,
     },
-    {
-      title: t.primeRentals,
-      subtitle: t.rentSubtitle,
-      image: rentSample?.images[0] ?? country.heroImage,
-      href: `/properties?country=${country.code}&transaction=rent`,
-    },
-    {
-      title: t.corporateOfficeSpace,
-      subtitle: t.officeSubtitle,
-      image: officeSample?.images[0] ?? country.heroImage,
-      href: `/properties?country=${country.code}&type=commercial&transaction=rent`,
-    },
+    ...(saleOnly
+      ? [
+          {
+            title: t.hotelInvestments,
+            subtitle: t.hotelSubtitle,
+            image: hotelSample?.images[0] ?? country.heroImage,
+            href: `/properties?country=${country.code}&type=hotel`,
+          },
+        ]
+      : [
+          {
+            title: t.primeRentals,
+            subtitle: t.rentSubtitle,
+            image: rentSample?.images[0] ?? country.heroImage,
+            href: `/properties?country=${country.code}&transaction=rent`,
+          },
+          {
+            title: t.corporateOfficeSpace,
+            subtitle: t.officeSubtitle,
+            image: officeSample?.images[0] ?? country.heroImage,
+            href: `/properties?country=${country.code}&type=commercial&transaction=rent`,
+          },
+        ]),
   ];
 
   const countryPosts = articles.filter(
@@ -178,7 +193,7 @@ export function CountryDestinationContent({
             </div>
           </div>
 
-          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className={`mt-6 grid grid-cols-1 gap-4 ${saleOnly ? "md:grid-cols-2" : "md:grid-cols-3"}`}>
             {quickActions.map((action) => (
               <Link
                 key={action.href}
@@ -285,7 +300,8 @@ export function CountryDestinationContent({
               <p className="mt-2.5 text-sm text-ink-muted">
                 {t.showingCount(
                   featuredProperties.length,
-                  countryProperties.length
+                  countryProperties.length,
+                  saleOnly
                 )}
               </p>
             </div>
@@ -318,7 +334,7 @@ export function CountryDestinationContent({
           leadPost={orderedPosts[0]}
           companionPosts={orderedPosts.slice(1, 3)}
           heading={t.regionalInsightsHeading(country.shortLabel)}
-          description={t.regionalInsightsDescription}
+          description={saleOnly ? t.regionalInsightsSaleOnly : t.regionalInsightsDescription}
           surface="canvas"
         />
       )}

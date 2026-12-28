@@ -69,7 +69,7 @@ interface PropertySplitMapProps {
  * Crisp custom architectural house / building / land SVG glyph for map pins.
  */
 function pinIconSvg(propertyType: PropertyType): string {
-  if (propertyType === "commercial") {
+  if (propertyType === "commercial" || propertyType === "hotel") {
     return `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3 14V2.5h6V14M9 6.5h4V14M1.5 14h13"/><path d="M5.25 5h1.5M5.25 7.5h1.5M5.25 10h1.5M10.75 9h1M10.75 11.25h1"/></svg>`;
   }
   if (propertyType === "land") {

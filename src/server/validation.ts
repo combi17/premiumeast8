@@ -30,7 +30,7 @@ export const propertyInput = z.object({
   city: shortText,
   neighborhood: shortText,
   transactionType: z.enum(["sale", "rent"]),
-  propertyType: z.enum(["apartment", "villa", "penthouse", "land", "commercial"]),
+  propertyType: z.enum(["apartment", "villa", "penthouse", "land", "commercial", "hotel"]),
   status: z.enum(["available", "exclusive", "reserved"]),
   priceEur: positive,
   priceBasis: z.enum(["total", "per_unit"]).optional(),

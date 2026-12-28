@@ -19,6 +19,7 @@ export const LOCALIZED_PROPERTY_TYPES: Record<Locale, Record<PropertyType, strin
     penthouse: "Penthouse",
     apartment: "Reședință",
     commercial: "Spațiu de birouri",
+    hotel: "Hotel",
     land: "Teren premium",
   },
 };
@@ -145,7 +146,7 @@ const RO_COUNTRIES: Record<
       "Marbella Golden Mile, Benahavís, Madrid Salamanca și Mallorca — stil de viață mediteranean tot anul, lichiditate internațională ridicată și asistență completă NIE.",
     fullDescription: [
       "De la vile din piatră naturală în ansambluri securizate cu vedere spre Marbella Golden Mile și Benahavís, până la reședințe luminoase pe Calle Serrano din Madrid și refugii de coastă în Mallorca, Spania îmbină calitatea durabilă a vieții cu o lichiditate internațională solidă.",
-      "Fiecare achiziție sau închiriere pe termen lung este coordonată integral alături de consilieri juridici locali, înregistrare NIE, deschidere bancară și vizionări private la fața locului.",
+      "Fiecare achiziție este coordonată integral alături de consilieri juridici locali, înregistrare NIE, deschidere bancară și vizionări private la fața locului.",
     ],
     highlights: [
       {
@@ -267,12 +268,14 @@ export const MESSAGES = {
       rentSubtitle: "Turnkey residential leases",
       corporateOfficeSpace: "Corporate Office Space",
       officeSubtitle: "Grade-A executive floors for rent",
+      hotelInvestments: "Hotels – Hospitality Investments",
+      hotelSubtitle: "Hotels & hospitality assets for sale",
       marketOverviewHeading: "Market overview & prime enclaves",
       exploreByEnclave: "Explore by Enclave",
       keyFundamentals: "Key Market Fundamentals",
       curatedPortfolio: (shortLabel: string) => `Curated portfolio in ${shortLabel}`,
-      showingCount: (shown: number, total: number) =>
-        `Showing ${shown} of ${total} vetted residential and corporate listings.`,
+      showingCount: (shown: number, total: number, saleOnly: boolean) =>
+        `Showing ${shown} of ${total} vetted ${saleOnly ? "listings for sale" : "residential and corporate listings"}.`,
       viewAllCount: (total: number) => `View all ${total} properties`,
       emptyListings: (shortLabel: string) =>
         `No active listings are currently published in ${shortLabel}.`,
@@ -280,6 +283,7 @@ export const MESSAGES = {
         `${shortLabel} & Cross-Border Insights`,
       regionalInsightsDescription:
         "Market research, acquisition frameworks, and corporate leasing notes relevant to this corridor.",
+      regionalInsightsSaleOnly: "Market research and acquisition frameworks relevant to this corridor.",
       speakWith: (name: string) => `Speak with ${name}`,
       advisorNote: (shortLabel: string) =>
         `Arrange a confidential consultation, request unadvertised inventory, or schedule a private viewing with your advisor for ${shortLabel}.`,
@@ -291,6 +295,7 @@ export const MESSAGES = {
       buy: "Buy",
       rent: "Rent",
       officeSpace: "Office Space",
+      hotels: "Hotels",
       areaLabel: "Enclave or district",
       allBusinessDistricts: "All business districts",
       allEnclaves: "All enclaves & districts",
@@ -315,6 +320,8 @@ export const MESSAGES = {
       savedHeading: "Saved properties",
       officeHeading: (countryName: string | null) =>
         `Corporate office space${countryName ? ` in ${countryName}` : ""}`,
+      hotelHeading: (countryName: string | null) =>
+        `Hotels – Hospitality Investments${countryName ? ` in ${countryName}` : ""}`,
       rentHeading: (countryName: string | null) =>
         `Properties for rent${countryName ? ` in ${countryName}` : ""}`,
       saleHeading: (countryName: string | null) =>
@@ -515,7 +522,7 @@ export const MESSAGES = {
         {
           title: "Companies Leasing Office Space",
           description:
-            "Dedicated tenant representation for regional headquarters, investment firms, and multinational teams securing turnkey Grade-A office floors in Bucharest, DIFC Dubai, and Madrid.",
+            "Dedicated tenant representation for regional headquarters, investment firms, and multinational teams securing turnkey Grade-A office floors in Bucharest and DIFC Dubai.",
           href: "/properties?type=commercial&transaction=rent",
           linkLabel: "View office spaces",
         },
@@ -630,12 +637,14 @@ export const MESSAGES = {
       rentSubtitle: "Proprietăți rezidențiale la cheie",
       corporateOfficeSpace: "Spații de birouri",
       officeSubtitle: "Etaje executive Clasa A de închiriat",
+      hotelInvestments: "Hoteluri – Investiții în ospitalitate",
+      hotelSubtitle: "Hoteluri și active de ospitalitate de vânzare",
       marketOverviewHeading: "Prezentarea pieței și zone de referință",
       exploreByEnclave: "Explorează după zonă",
       keyFundamentals: "Indicatori cheie ai pieței",
       curatedPortfolio: (shortLabel: string) => `Portofoliu selectat în ${shortLabel}`,
-      showingCount: (shown: number, total: number) =>
-        `Se afișează ${shown} din ${total} proprietăți rezidențiale și corporate verificate.`,
+      showingCount: (shown: number, total: number, saleOnly: boolean) =>
+        `Se afișează ${shown} din ${total} proprietăți ${saleOnly ? "de vânzare" : "rezidențiale și corporate"} verificate.`,
       viewAllCount: (total: number) => `Vezi toate cele ${total} proprietăți`,
       emptyListings: (shortLabel: string) =>
         `Momentan nu sunt publicate proprietăți active în ${shortLabel}.`,
@@ -643,6 +652,7 @@ export const MESSAGES = {
         `Analize ${shortLabel} și piețe internaționale`,
       regionalInsightsDescription:
         "Cercetare de piață, cadre de achiziție și note despre închirieri corporate relevante pentru această piață.",
+      regionalInsightsSaleOnly: "Cercetare de piață și cadre de achiziție relevante pentru această piață.",
       speakWith: (name: string) => `Discută cu ${name}`,
       advisorNote: (shortLabel: string) =>
         `Programează o consultație confidențială, solicită oferte off-market sau stabilește o vizionare privată pentru ${shortLabel}.`,
@@ -654,6 +664,7 @@ export const MESSAGES = {
       buy: "Cumpărare",
       rent: "Închiriere",
       officeSpace: "Birouri",
+      hotels: "Hoteluri",
       areaLabel: "Zonă sau cartier",
       allBusinessDistricts: "Toate zonele de business",
       allEnclaves: "Toate zonele și cartierele",
@@ -678,6 +689,8 @@ export const MESSAGES = {
       savedHeading: "Proprietăți salvate",
       officeHeading: (countryName: string | null) =>
         `Spații de birouri${countryName ? ` în ${countryName}` : ""}`,
+      hotelHeading: (countryName: string | null) =>
+        `Hoteluri – Investiții în ospitalitate${countryName ? ` în ${countryName}` : ""}`,
       rentHeading: (countryName: string | null) =>
         `Proprietăți de închiriat${countryName ? ` în ${countryName}` : ""}`,
       saleHeading: (countryName: string | null) =>
@@ -878,7 +891,7 @@ export const MESSAGES = {
         {
           title: "Companii în căutare de birouri",
           description:
-            "Reprezentare dedicată chiriașilor pentru sedii regionale, fonduri de investiții și echipe internaționale care caută etaje de birouri Clasa A în București, DIFC Dubai și Madrid.",
+            "Reprezentare dedicată chiriașilor pentru sedii regionale, fonduri de investiții și echipe internaționale care caută etaje de birouri Clasa A în București și DIFC Dubai.",
           href: "/properties?type=commercial&transaction=rent",
           linkLabel: "Vezi spațiile de birouri",
         },

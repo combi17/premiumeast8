@@ -26,8 +26,10 @@ import {
   getEnclaveCounts,
   getMaxUsableArea,
   getTotalPrices,
+  isSaleOnlyCountry,
   toSquareMeters,
   type AreaUnit,
+  type CountryCode,
   type Property,
   type PropertyType,
 } from "@/data/content";
@@ -82,11 +84,14 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
   const countryParam = params.get("country");
   const country = COUNTRIES.find((item) => item.code === countryParam)?.code ?? "all";
   const transactionParam = params.get("transaction");
+  const saleOnly = isSaleOnlyCountry(country);
+  const showHotels = saleOnly || country === "all";
+  // Older links can still ask for rentals or offices in a sale-only country.
   const transaction =
-    transactionParam === "sale" || transactionParam === "rent" ? transactionParam : "all";
+    transactionParam === "sale" || (transactionParam === "rent" && !saleOnly) ? transactionParam : "all";
   const typeParam = params.get("type");
   const propertyType =
-    typeParam && Object.hasOwn(PROPERTY_TYPE_LABELS, typeParam)
+    typeParam && Object.hasOwn(PROPERTY_TYPE_LABELS, typeParam) && !(saleOnly && typeParam === "commercial")
       ? (typeParam as PropertyType)
       : "all";
   const selectedArea = params.get("area") ?? "";
@@ -287,7 +292,13 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
 
   function handleCountryChange(next: string) {
     setMapBounds(null);
-    updateFilters({ country: next === "all" ? "" : next, area: "" });
+    const saleOnlyNext = isSaleOnlyCountry(next as CountryCode | "all");
+    updateFilters({
+      country: next === "all" ? "" : next,
+      area: "",
+      ...(saleOnlyNext && transactionParam === "rent" ? { transaction: "" } : {}),
+      ...(typeParam === (saleOnlyNext ? "commercial" : next === "all" ? "" : "hotel") ? { type: "" } : {}),
+    });
   }
 
   function handlePropertyTypeChange(next: string) {
@@ -305,13 +316,15 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
     ? t.savedHeading
     : propertyType === "commercial"
       ? t.officeHeading(activeCountryName)
-      : transaction === "rent"
-        ? t.rentHeading(activeCountryName)
-        : transaction === "sale"
-          ? t.saleHeading(activeCountryName)
-          : activeCountryName
-            ? t.countryHeading(activeCountryName)
-            : t.defaultHeading;
+      : propertyType === "hotel"
+        ? t.hotelHeading(activeCountryName)
+        : transaction === "rent"
+          ? t.rentHeading(activeCountryName)
+          : transaction === "sale"
+            ? t.saleHeading(activeCountryName)
+            : activeCountryName
+              ? t.countryHeading(activeCountryName)
+              : t.defaultHeading;
 
   const viewToggle = (
     <div
@@ -565,11 +578,15 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
               }
               className="w-full lg:order-2 lg:w-auto lg:min-w-[148px]"
               triggerClassName="h-11 lg:h-10"
-              options={[
-                { value: "all", label: t.buyAndRent },
-                { value: "sale", label: t.buy },
-                { value: "rent", label: t.rent },
-              ]}
+              options={
+                saleOnly
+                  ? [{ value: transaction, label: t.buy }]
+                  : [
+                      { value: "all", label: t.buyAndRent },
+                      { value: "sale", label: t.buy },
+                      { value: "rent", label: t.rent },
+                    ]
+              }
             />
 
             <SelectMenu
@@ -583,8 +600,9 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
                 { value: "villa", label: typeLabels.villa },
                 { value: "penthouse", label: typeLabels.penthouse },
                 { value: "apartment", label: typeLabels.apartment },
-                { value: "commercial", label: typeLabels.commercial },
+                ...(saleOnly ? [] : [{ value: "commercial", label: typeLabels.commercial }]),
                 { value: "land", label: typeLabels.land },
+                ...(showHotels ? [{ value: "hotel", label: typeLabels.hotel }] : []),
               ]}
             />
 
@@ -808,12 +826,13 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
                   {t.mandate}
                 </p>
                 <div className="mt-3 grid grid-cols-3 gap-2">
-                  {(
-                    [
-                      { id: "all", label: t.all },
-                      { id: "sale", label: t.buy },
-                      { id: "rent", label: t.rent },
-                    ] as const
+                  {(saleOnly
+                    ? [{ id: transaction, label: t.buy }]
+                    : ([
+                        { id: "all", label: t.all },
+                        { id: "sale", label: t.buy },
+                        { id: "rent", label: t.rent },
+                      ] as const)
                   ).map((opt) => (
                     <button
                       key={opt.id}
@@ -848,8 +867,9 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
                       { id: "apartment", label: typeLabels.apartment },
                       { id: "land", label: typeLabels.land },
                       { id: "commercial", label: typeLabels.commercial },
+                      { id: "hotel", label: typeLabels.hotel },
                     ] as const
-                  ).map((opt) => (
+                  ).filter((opt) => (opt.id !== "commercial" || !saleOnly) && (opt.id !== "hotel" || showHotels)).map((opt) => (
                     <button
                       key={opt.id}
                       type="button"

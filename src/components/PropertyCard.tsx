@@ -47,6 +47,16 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
   };
   const areaOptions = getUsableAreaOptions(property);
 
+  // Hotels can be listed without room or bathroom counts.
+  const isHotel = property.propertyType === "hotel";
+  const roomsLine = [
+    [property.rooms, t.rooms] as const,
+    [property.bathrooms, t.baths] as const,
+  ]
+    .filter(([count]) => !isHotel || count > 0)
+    .map(([count, label]) => `${count} ${label} · `)
+    .join("");
+
   const specsLine = isOffice
     ? `${
         areaOptions.length > 0
@@ -55,7 +65,7 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
       }${property.plotArea ? ` · ${t.plot} ${property.plotArea} ${areaUnit}` : ""}`
     : isLand
       ? `${t.plot} ${property.plotArea ?? property.usableArea} ${areaUnit}`
-      : `${property.rooms} ${t.rooms} · ${property.bathrooms} ${t.baths} · ${property.usableArea} ${areaUnit}${
+      : `${roomsLine}${property.usableArea} ${areaUnit}${
         property.plotArea ? ` · ${t.plot} ${property.plotArea} ${areaUnit}` : ""
       }`;
 
