@@ -1108,14 +1108,11 @@ function DocumentField({ needsCover, onImport, onBusy }: {
         if (!response.ok) throw new Error(result.error);
         urls.push(result.url);
       }
-      // A photo that opens the document becomes the cover, with its credit kept first in the body.
+      // A photo that opens the document stays in the body and is also used as the cover on cards.
       const opensWithPhoto = needsCover && imageIndex(lines[0] ?? "") === 0;
-      const body = lines.flatMap((line, position) => {
+      const body = lines.map((line) => {
         const index = imageIndex(line);
-        if (index < 0) return [line];
-        const { caption } = images[index];
-        if (opensWithPhoto && position === 0) return caption ? [caption] : [];
-        return [articleImageLine(urls[index], caption)];
+        return index < 0 ? line : articleImageLine(urls[index], images[index].caption);
       });
       onImport({
         title,
@@ -1296,7 +1293,7 @@ export function ArticleForm({ article, onSave, onCancel, pending }: {
           images={images}
           limit={1}
           uploadKind="article"
-          hint="Use a photo at least 1600 pixels wide rather than a chart"
+          hint="Shown on article cards, not on the article page. Use a photo at least 1600 pixels wide rather than a chart"
           onChange={setImages}
           onBusy={setUploading}
         />

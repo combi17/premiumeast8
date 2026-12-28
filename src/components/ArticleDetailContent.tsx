@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ArticleBody, InlineText } from "./ArticleBody";
+import { useMemo } from "react";
+import { ArticleBody } from "./ArticleBody";
 import { ContentImage as Image } from "./ContentImage";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
@@ -27,22 +27,18 @@ export function ArticleDetailContent({
   const categoryLabels = LOCALIZED_ARTICLE_CATEGORIES[locale];
   const relatedPosts = getRelatedBlogPosts(articles, post);
 
-  const { lead, coverCaption, blocks, sections } = useMemo(() => {
+  const { lead, blocks, sections } = useMemo(() => {
     const parsed = parseArticleBody(post.content);
     const summary = repeats(post.excerpt, post.title) ? "" : post.excerpt;
-    // The first line under the cover is its credit; a copied summary is shown once.
-    const credit = parsed[0]?.type === "caption" ? parsed.shift() : undefined;
+    // A summary copied into the body is shown once.
     if (summary && parsed[0]?.type === "paragraph" && repeats(summary, parsed[0].text)) parsed.shift();
     return {
       lead: summary,
-      coverCaption: credit?.type === "caption" ? credit.text : "",
       blocks: parsed,
       sections: parsed.flatMap((block) => (block.type === "heading" && block.level === 2 ? [block] : [])),
     };
   }, [post]);
   const hasRail = sections.length >= 3;
-  // Wide covers (charts, banners) keep their own shape instead of being cropped.
-  const [wideRatio, setWideRatio] = useState<number>();
 
   return (
     <main className="flex-1 bg-surface">
@@ -97,34 +93,10 @@ export function ArticleDetailContent({
           )}
 
           <div className={hasRail ? "min-w-0 max-w-[40rem] lg:col-span-8" : "min-w-0"}>
-            <figure>
-              <div
-                className="relative aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-rule bg-surface-subtle"
-                style={wideRatio ? { aspectRatio: wideRatio } : undefined}
-              >
-                <Image
-                  src={post.coverImage}
-                  alt={post.coverAlt}
-                  fill
-                  priority
-                  sizes="(max-width: 768px) 100vw, 640px"
-                  className="object-cover"
-                  onLoad={(event) => {
-                    const { naturalWidth, naturalHeight } = event.currentTarget;
-                    const ratio = naturalWidth / naturalHeight;
-                    setWideRatio(ratio > 1.9 ? ratio : undefined);
-                  }}
-                />
-              </div>
-              {coverCaption && (
-                <figcaption className="mt-2.5 text-xs leading-relaxed text-ink-muted"><InlineText text={coverCaption} /></figcaption>
-              )}
-            </figure>
-
             {lead && (
-              <p className="mt-9 text-lg leading-relaxed text-ink sm:text-xl sm:leading-[1.6]">{lead}</p>
+              <p className="text-lg leading-relaxed text-ink sm:text-xl sm:leading-[1.6]">{lead}</p>
             )}
-            <div className={lead ? "mt-7" : "mt-9"}>
+            <div className={lead ? "mt-7" : undefined}>
               <ArticleBody blocks={blocks} pullQuote={post.pullQuote} />
             </div>
 

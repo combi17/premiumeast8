@@ -89,7 +89,7 @@ function Block({ block, first, section, small, citations }: {
           {block.text}
         </h2>
       ) : (
-        <h3 id={block.id} className="mb-3 mt-9 scroll-mt-28 font-serif text-xl font-normal leading-snug text-ink sm:text-[1.375rem]">
+        <h3 id={block.id} className={`mb-3 scroll-mt-28 font-serif text-xl font-normal leading-snug text-ink sm:text-[1.375rem] ${first ? "" : "mt-9"}`}>
           {block.text}
         </h3>
       );
@@ -103,7 +103,7 @@ function Block({ block, first, section, small, citations }: {
       return <p className="mb-6 text-xs leading-relaxed text-ink-muted"><InlineText text={block.text} citations={citations} /></p>;
     case "image":
       return (
-        <figure className="my-8">
+        <figure className={first ? "mb-8" : "my-8"}>
           {/* The stored file has no recorded size, so the browser sets the height. */}
           <Image
             src={block.src}
