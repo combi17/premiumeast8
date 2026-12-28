@@ -13,7 +13,7 @@ Built with Next.js 16 App Router using a gallery-white editorial design system (
 - **`/news` & `/news/[slug]` — Insights**: Category-filtered editorial hub (`All`, `Romania`, `Dubai & UAE`, `Spain`, `Investment Guides`) with an asymmetric 7/5 feature spread and a long-form article reader with headings, key figures, photos, linked sources and an **On This Page** list.
 - **`/about` & `/contact`**: Buyer and corporate tenant advisory overview, editorial vertical-portrait **Your Advisor** section (photo, bio, direct contact, LinkedIn/Facebook), and private consultation form.
 - **`/legal/gdpr`, `/legal/cookies`, `/legal/anpc`**: Bilingual EN/RO legal pages covering GDPR, browser storage/cookies, and ANPC / SAL consumer protection (updated for 2026 ANPC Order No. 270/2026).
-- **`/admin` — Content Dashboard** *(direct URL only, `noindex`)*: Server-authenticated dashboard managing properties (with drag-and-drop uploads, automatic midline property photo watermarking, and interactive map pin placement), Insights articles (with PDF and Word import), advisor profile (vertical portrait drag-and-drop, bio, socials), incoming inquiries, and statistics.
+- **`/admin` — Content Dashboard** *(direct URL only, `noindex`)*: Server-authenticated dashboard managing properties (with drag-and-drop uploads, automatic midline property photo watermarking, and interactive map pin placement), Insights articles (with optional Romanian versions and PDF and Word import), advisor profile (vertical portrait drag-and-drop, bio, socials), incoming inquiries, and statistics.
 
 ## Documentation
 

@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { ContentImage as Image } from "./ContentImage";
 import Link from "next/link";
 import { ArrowRight, Clock } from "lucide-react";
-import { formatDate, getArticleHref, type BlogPost } from "@/data/content";
+import { formatDate, getArticleHref, getLocalizedArticle, type BlogPost } from "@/data/content";
 import { useLocale } from "./PreferencesProvider";
 import { articleTeaser } from "@/lib/article-blocks";
 import { LOCALIZED_ARTICLE_CATEGORIES, MESSAGES } from "@/lib/i18n";
@@ -21,8 +21,8 @@ interface InsightsSpreadProps {
 }
 
 export function InsightsSpread({
-  leadPost,
-  companionPosts,
+  leadPost: baseLeadPost,
+  companionPosts: baseCompanionPosts,
   heading,
   description,
   viewAllHref = "/news",
@@ -32,6 +32,8 @@ export function InsightsSpread({
   const locale = useLocale();
   const t = MESSAGES[locale].insights;
   const categories = LOCALIZED_ARTICLE_CATEGORIES[locale];
+  const leadPost = getLocalizedArticle(baseLeadPost, locale);
+  const companionPosts = baseCompanionPosts.map((post) => getLocalizedArticle(post, locale));
 
   const resolvedHeading = heading ?? t.defaultHeading;
   const resolvedDescription = description ?? t.defaultDescription;

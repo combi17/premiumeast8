@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
 import {
   formatDate,
+  getLocalizedArticle,
   getRelatedBlogPosts,
   getArticleHref,
   type BlogPost,
@@ -16,7 +17,7 @@ import { articleTeaser, parseArticleBody, repeats } from "@/lib/article-blocks";
 import { LOCALIZED_ARTICLE_CATEGORIES, MESSAGES } from "@/lib/i18n";
 
 export function ArticleDetailContent({
-  post,
+  post: basePost,
   articles,
 }: {
   post: BlogPost;
@@ -25,7 +26,8 @@ export function ArticleDetailContent({
   const locale = useLocale();
   const t = MESSAGES[locale].insights;
   const categoryLabels = LOCALIZED_ARTICLE_CATEGORIES[locale];
-  const relatedPosts = getRelatedBlogPosts(articles, post);
+  const post = useMemo(() => getLocalizedArticle(basePost, locale), [basePost, locale]);
+  const relatedPosts = getRelatedBlogPosts(articles, post).map((item) => getLocalizedArticle(item, locale));
 
   const { lead, blocks, sections } = useMemo(() => {
     const parsed = parseArticleBody(post.content);

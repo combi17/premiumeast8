@@ -6,7 +6,7 @@ import { NewsHubClient } from "@/components/NewsHubClient";
 export const metadata: Metadata = {
   title: "Insights & Market Intelligence",
   description:
-    "Editorial research on prime residential yields, residency & tax frameworks, and Grade-A corporate office leasing across Romania, UAE (Dubai), and Spain.",
+    "Editorial research on prime residential yields and residency & tax frameworks across Romania, UAE (Dubai), and Spain, and Grade-A corporate office leasing in Romania and Dubai.",
 };
 
 export default function NewsPage() {

@@ -5,7 +5,7 @@ import { AboutContent } from "@/components/AboutContent";
 export const metadata: Metadata = {
   title: `About ${SITE_CONFIG.brandName}`,
   description:
-    "Buyer- and corporate-tenant-only cross-border real estate advisory across Romania, UAE (Dubai), and Spain.",
+    "Cross-border real estate advisory only for buyers in Romania, UAE (Dubai), and Spain, and corporate tenants in Romania and Dubai.",
 };
 
 export default function AboutPage() {

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ContentImage as Image } from "./ContentImage";
 import Link from "next/link";
 import { ArrowRight, Clock } from "lucide-react";
-import { formatDate, getArticleHref, type BlogPost } from "@/data/content";
+import { formatDate, getArticleHref, getLocalizedArticle, type BlogPost } from "@/data/content";
 import { useSlidingIndicator } from "./useSlidingIndicator";
 import { useLocale } from "./PreferencesProvider";
 import { articleTeaser } from "@/lib/article-blocks";
@@ -30,10 +30,9 @@ export function NewsHubClient({ articles }: { articles: BlogPost[] }) {
     `${activeCategory}:${locale}`
   );
 
-  const filteredPosts =
-    activeCategory === "All"
-      ? articles
-      : articles.filter((post) => post.category === activeCategory);
+  const filteredPosts = articles
+    .filter((post) => activeCategory === "All" || post.category === activeCategory)
+    .map((post) => getLocalizedArticle(post, locale));
 
   const leadPost = filteredPosts[0];
   const companionPosts = filteredPosts.slice(1, 3);

@@ -69,9 +69,13 @@ export const propertyInput = z.object({
 export const articleInput = z.object({
   ...publication,
   title: shortText,
+  titleRo: shortText.optional(),
   excerpt: paragraph,
+  excerptRo: paragraph.optional(),
   pullQuote: z.string().trim().max(2000),
+  pullQuoteRo: z.string().trim().max(2000).optional(),
   content: z.array(paragraph).min(1).max(200),
+  contentRo: z.array(paragraph).min(1).max(200).optional(),
   category: z.enum(["Romania", "Dubai & UAE", "Spain", "Investment Guides"]),
   relatedCountry: country.optional(),
   coverImage: z.union([mediaUrl, z.literal("")]),

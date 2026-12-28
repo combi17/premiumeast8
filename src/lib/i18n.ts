@@ -234,7 +234,7 @@ export const MESSAGES = {
     },
     footer: {
       tagline:
-        "Curated international real estate and market intelligence exclusively for buyers, investors, and corporate office tenants across Romania, UAE (Dubai), and Spain.",
+        "Curated international real estate and market intelligence exclusively for buyers and investors across Romania, UAE (Dubai), and Spain, and corporate office tenants in Romania and Dubai.",
       countries: "Countries",
       portfolio: "Portfolio",
       allProperties: "All Properties",
@@ -255,7 +255,7 @@ export const MESSAGES = {
     home: {
       heading: "Choose a country to explore curated residences and offices.",
       subtitle:
-        "Private residential acquisitions, prime rentals, and Grade-A corporate office leases across Romania, UAE (Dubai), and Spain—advised exclusively for buyers, investors, and tenants.",
+        "Private residential acquisitions across Romania, UAE (Dubai), and Spain, with prime rentals and Grade-A corporate office leases in Romania and Dubai—advised exclusively for buyers, investors, and tenants.",
       browseAll: (count: number) => `Browse All Properties (${count})`,
       officeLeasing: "Office Leasing",
       explore: (shortLabel: string) => `Explore ${shortLabel}`,
@@ -477,9 +477,9 @@ export const MESSAGES = {
     insights: {
       defaultHeading: "Insights & Market Intelligence",
       defaultDescription:
-        "Research notes on rental yields, cross-border residency and tax frameworks, and prime office leasing across Romania, Dubai, and Spain.",
+        "Research notes on rental yields and cross-border residency and tax frameworks across Romania, Dubai, and Spain, and prime office leasing in Romania and Dubai.",
       hubDescription:
-        "Research briefings on rental yields, residency and tax frameworks, and Grade-A corporate leasing across Romania, UAE (Dubai), and Spain.",
+        "Research briefings on rental yields and residency and tax frameworks across Romania, UAE (Dubai), and Spain, and Grade-A corporate leasing in Romania and Dubai.",
       allInsights: "All Insights",
       filterByMarket: "Filter Insights by market",
       emptyCategory: "No Insights briefings are currently published in this category.",
@@ -501,7 +501,7 @@ export const MESSAGES = {
     about: {
       heading:
         "Cross-border advisory structured exclusively for buyers and tenants.",
-      p1: "Active in real estate since 2004, Premium East8 operates across three complementary markets—Romania, the United Arab Emirates (Dubai), and Spain—connecting discerning buyers, international investors, and corporate tenants with vetted residences and Grade-A office floors.",
+      p1: "Active in real estate since 2004, Premium East8 operates across three complementary markets—Romania, the United Arab Emirates (Dubai), and Spain—connecting discerning buyers, international investors, and corporate tenants with vetted residences in all three and Grade-A office floors in Romania and Dubai.",
       p2: "Elena Miu builds each shortlist around your requirements and explains local market conditions, EUR/AED pricing, and the steps involved in a cross-border purchase or lease.",
       whoWeAdvise: "Who we advise",
       mandates: [
@@ -529,14 +529,14 @@ export const MESSAGES = {
       ],
       oneAdvisorHeading: "One advisor across three markets",
       oneAdvisorSubtitle:
-        "Elena Miu advises buyers, investors, and corporate tenants across Romania, the UAE, and Spain.",
+        "Elena Miu advises buyers and investors across Romania, the UAE, and Spain, and corporate tenants in Romania and the UAE.",
       scheduleConsultation: "Schedule a Consultation",
       enterCountry: (shortLabel: string) => `Enter ${shortLabel}`,
     },
     contact: {
       heading: "Private Consultation",
       subtitle:
-        "Contact Elena Miu for a private viewing, property acquisition inquiry, or corporate office search in Romania, the UAE, or Spain.",
+        "Contact Elena Miu for a private viewing or property acquisition inquiry in Romania, the UAE, or Spain, or a corporate office search in Romania or the UAE.",
       yourAdvisor: "Your Advisor",
       directContact: "Direct Contact",
       socials: "Socials",
@@ -602,7 +602,7 @@ export const MESSAGES = {
     },
     footer: {
       tagline:
-        "Proprietăți internaționale selectate și analize de piață, dedicate exclusiv cumpărătorilor, investitorilor și chiriașilor corporate din România, EAU (Dubai) și Spania.",
+        "Proprietăți internaționale selectate și analize de piață, dedicate exclusiv cumpărătorilor și investitorilor din România, EAU (Dubai) și Spania, precum și chiriașilor corporate din România și Dubai.",
       countries: "Țări",
       portfolio: "Portofoliu",
       allProperties: "Toate proprietățile",
@@ -624,7 +624,7 @@ export const MESSAGES = {
       heading:
         "Alege o țară pentru a explora reședințe și spații de birouri selectate.",
       subtitle:
-        "Achiziții rezidențiale private, închirieri premium și birouri corporate Clasa A în România, EAU (Dubai) și Spania — consultanță exclusiv pentru cumpărători, investitori și chiriași.",
+        "Achiziții rezidențiale private în România, EAU (Dubai) și Spania, închirieri premium și birouri corporate Clasa A în România și Dubai — consultanță exclusiv pentru cumpărători, investitori și chiriași.",
       browseAll: (count: number) => `Vezi toate proprietățile (${count})`,
       officeLeasing: "Închiriere birouri",
       explore: (shortLabel: string) => `Explorează ${shortLabel}`,
@@ -846,9 +846,9 @@ export const MESSAGES = {
     insights: {
       defaultHeading: "Analize & Informații de Piață",
       defaultDescription:
-        "Note de cercetare privind randamentele din chirii, rezidența și fiscalitatea transfrontalieră, precum și piața de birouri prime din România, Dubai și Spania.",
+        "Note de cercetare privind randamentele din chirii, rezidența și fiscalitatea transfrontalieră în România, Dubai și Spania, precum și piața de birouri prime din România și Dubai.",
       hubDescription:
-        "Analize privind randamentele chiriilor, rezidența, cadrul fiscal și închirierea birourilor Clasa A în România, EAU (Dubai) și Spania.",
+        "Analize privind randamentele chiriilor, rezidența și cadrul fiscal în România, EAU (Dubai) și Spania, precum și închirierea birourilor Clasa A în România și Dubai.",
       allInsights: "Toate analizele",
       filterByMarket: "Filtrează analizele după piață",
       emptyCategory: "Momentan nu există analize publicate în această categorie.",
@@ -870,7 +870,7 @@ export const MESSAGES = {
     about: {
       heading:
         "Consultanță imobiliară internațională dedicată exclusiv cumpărătorilor și chiriașilor.",
-      p1: "Activă în domeniul imobiliar din 2004, Premium East8 operează pe trei piețe complementare — România, Emiratele Arabe Unite (Dubai) și Spania — conectând cumpărători exigenți, investitori internaționali și chiriași corporate cu reședințe verificate și spații de birouri Clasa A.",
+      p1: "Activă în domeniul imobiliar din 2004, Premium East8 operează pe trei piețe complementare — România, Emiratele Arabe Unite (Dubai) și Spania — conectând cumpărători exigenți, investitori internaționali și chiriași corporate cu reședințe verificate pe toate cele trei piețe și cu spații de birouri Clasa A în România și Dubai.",
       p2: "Elena Miu construiește fiecare selecție în jurul cerințelor tale și clarifică condițiile locale de piață, prețurile în EUR/AED și pașii necesari unei achiziții sau închirieri internaționale.",
       whoWeAdvise: "Pe cine consiliem",
       mandates: [
@@ -898,14 +898,14 @@ export const MESSAGES = {
       ],
       oneAdvisorHeading: "Un singur consultant pe trei piețe",
       oneAdvisorSubtitle:
-        "Elena Miu consiliază cumpărători, investitori și chiriași corporate în România, EAU și Spania.",
+        "Elena Miu consiliază cumpărători și investitori în România, EAU și Spania, precum și chiriași corporate în România și EAU.",
       scheduleConsultation: "Programează o consultație",
       enterCountry: (shortLabel: string) => `Intră în ${shortLabel}`,
     },
     contact: {
       heading: "Consultație privată",
       subtitle:
-        "Contactează-o pe Elena Miu pentru o vizionare privată, achiziție imobiliară sau căutare de spații de birouri în România, EAU sau Spania.",
+        "Contactează-o pe Elena Miu pentru o vizionare privată sau o achiziție imobiliară în România, EAU sau Spania ori pentru căutarea de spații de birouri în România sau EAU.",
       yourAdvisor: "Consultantul tău",
       directContact: "Contact direct",
       socials: "Rețele sociale",

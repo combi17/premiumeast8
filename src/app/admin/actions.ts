@@ -137,7 +137,7 @@ export async function saveArticle(input: unknown) {
     if (content.coverImage && !await knownImages([content.coverImage])) {
       return { error: "The cover image is missing. Upload it again." };
     }
-    if (!await knownImages(articleBodyImages(content.content))) {
+    if (!await knownImages(articleBodyImages([...content.content, ...(content.contentRo ?? [])]))) {
       return { error: "A photo in the article body is missing. Upload it again." };
     }
     const values = { slug, published, updatedAt: new Date(), content };

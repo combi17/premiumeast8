@@ -80,9 +80,13 @@ export interface BlogPost {
   id: string;
   slug: string;
   title: string;
+  titleRo?: string;
   excerpt: string;
+  excerptRo?: string;
   pullQuote: string;
+  pullQuoteRo?: string;
   content: string[];
+  contentRo?: string[];
   category: "Romania" | "Dubai & UAE" | "Spain" | "Investment Guides";
   relatedCountry?: CountryCode;
   coverImage: string;
@@ -455,6 +459,20 @@ export function formatAreaOptions(
     .toSorted((a, b) => b - a)
     .map((size) => `${size} ${unit}`)
     .join(" · ");
+}
+
+/** Blank Romanian fields fall back to English. */
+export function getLocalizedArticle(post: BlogPost, locale: "en" | "ro"): BlogPost {
+  if (locale !== "ro") return post;
+  const translated = Boolean(post.contentRo?.length);
+  return {
+    ...post,
+    title: post.titleRo || post.title,
+    excerpt: post.excerptRo || post.excerpt,
+    content: translated ? post.contentRo! : post.content,
+    // An English quote does not belong inside a Romanian body.
+    pullQuote: post.pullQuoteRo || (translated ? "" : post.pullQuote),
+  };
 }
 
 export function getLocalizedPropertyCopy(

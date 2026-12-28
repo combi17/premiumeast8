@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_CONFIG.brandName}`,
   },
   description:
-    "Curated residences, high-yield investments, and Grade-A corporate office leases across Romania, UAE (Dubai), and Spain.",
+    "Curated residences and high-yield investments across Romania, UAE (Dubai), and Spain, with Grade-A corporate office leases in Romania and Dubai.",
 };
 
 export const viewport: Viewport = {

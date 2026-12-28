@@ -6,7 +6,7 @@ import { PropertyCatalogClient } from "@/components/PropertyCatalogClient";
 export const metadata: Metadata = {
   title: "International Property Portfolio",
   description:
-    "Browse curated luxury villas, penthouses, prime residences, and Grade-A corporate office leases across Romania, UAE (Dubai), and Spain.",
+    "Browse curated luxury villas, penthouses, and prime residences across Romania, UAE (Dubai), and Spain, and Grade-A corporate office leases in Romania and Dubai.",
 };
 
 function CatalogFallback() {

@@ -499,6 +499,57 @@ function Actions({ label, onCancel, disabled }: { label: string; onCancel: () =>
   );
 }
 
+type CopyLanguage = "en" | "ro";
+
+/** English / Română switch shared by the property and article forms. */
+function LanguageSwitch({ label, language, onChange, hasRomanian }: {
+  label: string;
+  language: CopyLanguage;
+  onChange: (language: CopyLanguage) => void;
+  hasRomanian: boolean;
+}) {
+  return (
+    <div
+      role="tablist"
+      aria-label={label}
+      className="inline-flex rounded-[2px] border border-rule-strong bg-canvas p-0.5"
+    >
+      <button
+        type="button"
+        role="tab"
+        aria-selected={language === "en"}
+        onClick={() => onChange("en")}
+        className={`rounded-[2px] px-3 py-1.5 text-xs font-semibold transition-colors ${
+          language === "en"
+            ? "bg-surface text-ink shadow-[0_1px_2px_rgba(20,20,20,0.06)]"
+            : "text-ink-muted hover:text-ink"
+        }`}
+      >
+        English
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={language === "ro"}
+        onClick={() => onChange("ro")}
+        className={`inline-flex items-center gap-1.5 rounded-[2px] px-3 py-1.5 text-xs font-semibold transition-colors ${
+          language === "ro"
+            ? "bg-surface text-ink shadow-[0_1px_2px_rgba(20,20,20,0.06)]"
+            : "text-ink-muted hover:text-ink"
+        }`}
+      >
+        Română
+        {hasRomanian && (
+          <span
+            aria-label="Romanian translation added"
+            className="h-1.5 w-1.5 rounded-full bg-accent"
+          />
+        )}
+      </button>
+    </div>
+  );
+}
+
 export function PropertyForm({ property, onSave, onCancel, pending }: {
   property?: AdminProperty;
   onSave: (item: unknown) => void;
@@ -542,7 +593,7 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
   const [fullDescriptionRo, setFullDescriptionRo] = useState(property?.fullDescriptionRo?.join("\n\n") ?? "");
   const [featuresEn, setFeaturesEn] = useState(property?.features.join("\n") ?? "");
   const [featuresRo, setFeaturesRo] = useState(property?.featuresRo?.join("\n") ?? "");
-  const [copyLang, setCopyLang] = useState<"en" | "ro">("en");
+  const [copyLang, setCopyLang] = useState<CopyLanguage>("en");
   const [coords, setCoords] = useState<{ latitude?: number; longitude?: number }>({
     latitude: property?.latitude,
     longitude: property?.longitude,
@@ -921,44 +972,12 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
               Add English copy (required) and optional Romanian translations. Blank Romanian fields fall back to English.
             </p>
           </div>
-          <div
-            role="tablist"
-            aria-label="Listing copy language"
-            className="inline-flex rounded-[2px] border border-rule-strong bg-canvas p-0.5"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={copyLang === "en"}
-              onClick={() => setCopyLang("en")}
-              className={`rounded-[2px] px-3 py-1.5 text-xs font-semibold transition-colors ${
-                copyLang === "en"
-                  ? "bg-surface text-ink shadow-[0_1px_2px_rgba(20,20,20,0.06)]"
-                  : "text-ink-muted hover:text-ink"
-              }`}
-            >
-              English
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={copyLang === "ro"}
-              onClick={() => setCopyLang("ro")}
-              className={`inline-flex items-center gap-1.5 rounded-[2px] px-3 py-1.5 text-xs font-semibold transition-colors ${
-                copyLang === "ro"
-                  ? "bg-surface text-ink shadow-[0_1px_2px_rgba(20,20,20,0.06)]"
-                  : "text-ink-muted hover:text-ink"
-              }`}
-            >
-              Română
-              {hasRomanianCopy && (
-                <span
-                  aria-label="Romanian translation added"
-                  className="h-1.5 w-1.5 rounded-full bg-accent"
-                />
-              )}
-            </button>
-          </div>
+          <LanguageSwitch
+            label="Listing copy language"
+            language={copyLang}
+            onChange={setCopyLang}
+            hasRomanian={hasRomanianCopy}
+          />
         </div>
 
         {copyLang === "en" ? (
@@ -1082,7 +1101,8 @@ interface ImportedFields {
   coverAlt: string;
 }
 
-function DocumentField({ needsCover, onImport, onBusy }: {
+function DocumentField({ language, needsCover, onImport, onBusy }: {
+  language: string;
   needsCover: boolean;
   onImport: (fields: ImportedFields) => void;
   onBusy: (busy: boolean) => void;
@@ -1156,7 +1176,7 @@ function DocumentField({ needsCover, onImport, onBusy }: {
       >
         <FileText className="h-5 w-5 text-ink-muted" strokeWidth={1.5} />
         <span className="text-sm font-semibold text-ink">Drop a PDF or Word file here, or choose one</span>
-        <span className="text-xs text-ink-muted">Headings, key figures, photos and source links are placed in the article body · up to 40 MB</span>
+        <span className="text-xs text-ink-muted">Fills the {language} version. Headings, key figures, photos and source links are placed in the article body · up to 40 MB</span>
       </button>
       <input
         ref={inputRef}
@@ -1179,21 +1199,51 @@ export function ArticleForm({ article, onSave, onCancel, pending }: {
   pending: boolean;
 }) {
   const [images, setImages] = useState(article?.coverImage ? [article.coverImage] : []);
-  const [body, setBody] = useState(article?.content.join("\n\n") ?? "");
+  const [copyLang, setCopyLang] = useState<CopyLanguage>("en");
+  const [copy, setCopy] = useState({
+    en: {
+      title: article?.title ?? "",
+      excerpt: article?.excerpt ?? "",
+      body: article?.content.join("\n\n") ?? "",
+      pullQuote: article?.pullQuote ?? "",
+    },
+    ro: {
+      title: article?.titleRo ?? "",
+      excerpt: article?.excerptRo ?? "",
+      body: article?.contentRo?.join("\n\n") ?? "",
+      pullQuote: article?.pullQuoteRo ?? "",
+    },
+  });
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
-  const preview = useMemo(() => parseArticleBody(lines(body)), [body]);
+  const isRomanian = copyLang === "ro";
+  const languageName = isRomanian ? "Romanian" : "English";
+  const shown = copy[copyLang];
+  const preview = useMemo(() => parseArticleBody(lines(shown.body)), [shown.body]);
 
+  function editCopy(changes: Partial<typeof copy.en>, language = copyLang) {
+    setCopy((current) => ({ ...current, [language]: { ...current[language], ...changes } }));
+  }
+
+  // The document fills the language that was selected when it was dropped.
   function fillFromDocument(fields: ImportedFields) {
-    if (body.trim() && !window.confirm("Replace the current article body with the imported document?")) return;
-    setBody(fields.body);
+    if (shown.body.trim() && !window.confirm(`Replace the current ${languageName} article body with the imported document?`)) return;
+    setCopy((current) => {
+      const previous = current[copyLang];
+      return {
+        ...current,
+        [copyLang]: {
+          ...previous,
+          body: fields.body,
+          title: previous.title.trim() ? previous.title : fields.title,
+          excerpt: previous.excerpt.trim() ? previous.excerpt : fields.excerpt,
+        },
+      };
+    });
     if (fields.cover) setImages([fields.cover]);
-    const form = formRef.current;
-    for (const [name, text] of [["title", fields.title], ["excerpt", fields.excerpt], ["coverAlt", fields.coverAlt]]) {
-      const field = form?.elements.namedItem(name);
-      if (text && (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) && !field.value.trim()) field.value = text;
-    }
+    const coverAlt = formRef.current?.elements.namedItem("coverAlt");
+    if (fields.coverAlt && coverAlt instanceof HTMLInputElement && !coverAlt.value.trim()) coverAlt.value = fields.coverAlt;
   }
 
   // Text copied from Word or Google Docs keeps its headings, lists, tables and links.
@@ -1207,7 +1257,7 @@ export function ArticleForm({ article, onSave, onCancel, pending }: {
     // insertText keeps the browser's undo history.
     if (!document.execCommand("insertText", false, text)) {
       const { selectionStart, selectionEnd } = event.currentTarget;
-      setBody((current) => current.slice(0, selectionStart) + text + current.slice(selectionEnd));
+      editCopy({ body: shown.body.slice(0, selectionStart) + text + shown.body.slice(selectionEnd) });
     }
   }
 
@@ -1215,23 +1265,29 @@ export function ArticleForm({ article, onSave, onCancel, pending }: {
     event.preventDefault();
     if (pending || uploading) return;
     const data = new FormData(event.currentTarget);
-    const title = value(data, "title");
-    const excerpt = value(data, "excerpt");
+    const title = copy.en.title.trim();
+    const excerpt = copy.en.excerpt.trim();
     const author = value(data, "author");
     const coverAlt = value(data, "coverAlt");
-    const content = lines(body);
+    const content = lines(copy.en.body);
+    const contentRo = lines(copy.ro.body);
     if (!title || !excerpt || !author || !content.length) {
-      setError("Enter a title, summary, author, and article body.");
+      if (!excerpt || !content.length) setCopyLang("en");
+      setError("Enter a title, author, and English summary and article body.");
       return;
     }
     onSave({
       id: article?.id,
       published: value(data, "publication") === "published",
       title, excerpt, author, coverAlt, content,
+      titleRo: copy.ro.title.trim() || undefined,
+      excerptRo: copy.ro.excerpt.trim() || undefined,
+      contentRo: contentRo.length ? contentRo : undefined,
+      pullQuoteRo: copy.ro.pullQuote.trim() || undefined,
       slug: value(data, "slug") || slugFrom(title),
       category: value(data, "category"),
       relatedCountry: value(data, "relatedCountry") || undefined,
-      pullQuote: value(data, "pullQuote"),
+      pullQuote: copy.en.pullQuote.trim(),
       coverImage: images[0] ?? "",
       readingTimeMinutes: number(data, "readingTime") ?? Math.max(1, Math.ceil(content.map(plainText).join(" ").split(/\s+/).length / 220)),
       publishedAt: value(data, "publishedAt") || new Date().toISOString().slice(0, 10),
@@ -1240,8 +1296,9 @@ export function ArticleForm({ article, onSave, onCancel, pending }: {
 
   return (
     <form ref={formRef} onSubmit={submit} onChange={() => setError("")} className="space-y-5">
-      <DocumentField needsCover={!images.length} onImport={fillFromDocument} onBusy={setUploading} />
-      <TextField name="title" label="Article title" initial={article?.title} required />
+      <Field label="Article title (English)">
+        <input name="title" value={copy.en.title} onChange={(event) => editCopy({ title: event.target.value }, "en")} required className={control} />
+      </Field>
       <div className={grid}>
         <PublicationField published={article?.published} />
         <TextField name="slug" label="URL slug (optional)" initial={article?.slug} />
@@ -1262,15 +1319,52 @@ export function ArticleForm({ article, onSave, onCancel, pending }: {
         <NumberField name="readingTime" label="Reading time (minutes, optional)" initial={article?.readingTimeMinutes} minimum={1} whole />
       </div>
       <section className={sectionClass}>
-        <h2 className={labelClass}>Article content</h2>
-        <TextField name="excerpt" label="Summary" initial={article?.excerpt} required multiline={2} />
-        <Field label="Article body (one paragraph per line)">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className={labelClass}>Article content</h2>
+            <p className="mt-0.5 text-xs text-ink-muted">
+              Add English copy (required) and an optional Romanian translation. Blank Romanian fields fall back to English.
+            </p>
+          </div>
+          <LanguageSwitch
+            label="Article language"
+            language={copyLang}
+            onChange={setCopyLang}
+            hasRomanian={Object.values(copy.ro).some((text) => text.trim())}
+          />
+        </div>
+        <DocumentField language={languageName} needsCover={!images.length} onImport={fillFromDocument} onBusy={setUploading} />
+        {isRomanian && (
+          <Field label="Article title — Romanian (optional)">
+            <input
+              name="titleRo"
+              value={shown.title}
+              onChange={(event) => editCopy({ title: event.target.value })}
+              placeholder={copy.en.title || "Romanian title"}
+              className={control}
+            />
+          </Field>
+        )}
+        <Field label={isRomanian ? "Summary — Romanian (optional)" : "Summary (English)"}>
           <textarea
-            name="content"
-            value={body}
-            onChange={(event) => setBody(event.target.value)}
+            name={isRomanian ? "excerptRo" : "excerpt"}
+            value={shown.excerpt}
+            onChange={(event) => editCopy({ excerpt: event.target.value })}
+            placeholder={isRomanian ? copy.en.excerpt || "Romanian summary" : undefined}
+            required={!isRomanian}
+            rows={2}
+            className={control}
+          />
+        </Field>
+        <Field label={`Article body — ${languageName} (one paragraph per line${isRomanian ? ", optional" : ""})`}>
+          <textarea
+            key={copyLang}
+            name={isRomanian ? "contentRo" : "content"}
+            value={shown.body}
+            onChange={(event) => editCopy({ body: event.target.value })}
             onPaste={pasteFormatted}
-            required
+            placeholder={isRomanian ? "Enter the Romanian article (leave blank to show English)" : undefined}
+            required={!isRomanian}
             rows={18}
             className={control}
           />
@@ -1281,13 +1375,21 @@ export function ArticleForm({ article, onSave, onCancel, pending }: {
         </p>
         {preview.length > 0 && (
           <details className="rounded-[2px] border border-rule">
-            <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-ink">Preview the article body</summary>
+            <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-ink">Preview the {languageName} article body</summary>
             <div className="border-t border-rule px-4 py-6 sm:px-6">
               <div className="mx-auto max-w-[40rem]"><ArticleBody blocks={preview} /></div>
             </div>
           </details>
         )}
-        <TextField name="pullQuote" label="Pull quote (optional)" initial={article?.pullQuote} multiline={2} />
+        <Field label={`Pull quote — ${languageName} (optional)`}>
+          <textarea
+            name={isRomanian ? "pullQuoteRo" : "pullQuote"}
+            value={shown.pullQuote}
+            onChange={(event) => editCopy({ pullQuote: event.target.value })}
+            rows={2}
+            className={control}
+          />
+        </Field>
         <PhotoField
           label="Cover image"
           images={images}

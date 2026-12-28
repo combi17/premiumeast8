@@ -42,7 +42,8 @@ export async function GET(request: Request, { params }: RouteContext<"/api/media
               eq(articles.published, true),
               or(
                 sql`${articles.content} ->> 'coverImage' = ${url}`,
-                sql`strpos(${articles.content} ->> 'content', ${`(${url})`}) > 0`
+                sql`strpos(${articles.content} ->> 'content', ${`(${url})`}) > 0`,
+                sql`strpos(${articles.content} ->> 'contentRo', ${`(${url})`}) > 0`
               )
             )
           )
