@@ -10,7 +10,7 @@ The production site is live on Railway at `https://premium-east8.com` with Postg
 
 Create separate Railway environments. In each, provision a Next.js web service from this repository, a PostgreSQL service, and a private Railway storage bucket. Start with one web replica per environment so the in-process published content cache is invalidated immediately across requests.
 
-For a new Railway service, enter these settings in the dashboard. Railway's legacy `railway.toml` workflow is unavailable to new services. [Railway configuration documentation](https://docs.railway.com/config-as-code)
+Railway stores these settings for each service. For a new service, enter them in the dashboard. The production values are also recorded in [`.railway/railway.ts`](./.railway/railway.ts); see [Change the deploy settings](#change-the-deploy-settings).
 
 | Web service setting | Value |
 |---|---|
@@ -40,6 +40,17 @@ The pre-deploy command runs migrations inside Railway's private network. Keep Po
 | `INQUIRY_TO_EMAIL` | Elena Miu’s private notification address |
 
 Use the Railway dashboard's variable references and secret fields. If the bucket service is named `Photos`, for example, set `S3_BUCKET` to `${{Photos.BUCKET}}`. The consultation and viewing forms save to PostgreSQL independently of email configuration. The Inquiries tab shows delivery status and lets an admin retry an alert after configuration or delivery issues.
+
+## Change the deploy settings
+
+Railway does not read `.railway/railway.ts` during a deploy. Editing or pushing the file changes nothing until it is applied with the Railway CLI. The file replaced `railway.toml` on 2026-12-28, because Railway stops reading that format on 2027-01-01. [Railway migration documentation](https://docs.railway.com/infrastructure-as-code#migrating-from-config-as-code)
+
+1. Sign in with `railway login`, then link the repository folder to the production environment with `railway link`.
+2. Install the package the file needs, without adding it to the project: `npm install --no-save railway@3.26.0`.
+3. Edit `.railway/railway.ts`, then preview the change with `railway config plan`. This command only reads from Railway.
+4. If the preview lists only the intended changes, run `railway config apply`. Then commit the file.
+
+The file covers the web service only. The database, its volume and the photo bucket are not declared in it, and service variables stay in the dashboard. After a change in the dashboard, update the file too: otherwise the next apply restores the old value.
 
 ## Create the first admin
 
