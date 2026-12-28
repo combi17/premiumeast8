@@ -86,6 +86,33 @@ const KNOWN_PLACES: Record<string, MapCoordinate> = {
   "sierra blanca": { lng: -4.9062, lat: 36.5267 },
   benahavis: { lng: -5.0439, lat: 36.5226 },
   "la zagaleta": { lng: -5.0256, lat: 36.5356 },
+  "aloha gardens": { lng: -4.9642, lat: 36.5109 },
+  "altos de salamanca": { lng: -4.9248, lat: 36.5107 },
+  "altos reales": { lng: -4.9107, lat: 36.5199 },
+  artola: { lng: -4.7482, lat: 36.4948 },
+  "bahia de casares": { lng: -5.2146, lat: 36.3825 },
+  costabella: { lng: -4.807, lat: 36.499 },
+  "el herrojo": { lng: -4.995, lat: 36.5135 }, // estimate: not mapped in OpenStreetMap
+  "el higueron": { lng: -4.5965, lat: 36.5774 },
+  "el olivar": { lng: -4.4894, lat: 36.6534 },
+  "el paraiso alto": { lng: -5.0428, lat: 36.4778 },
+  "guadalmina alta": { lng: -5.0062, lat: 36.4789 },
+  "la cala de mijas": { lng: -4.6807, lat: 36.5044 },
+  "la montua": { lng: -4.8876, lat: 36.5287 },
+  "la quinta": { lng: -5.002, lat: 36.5185 },
+  "las brisas": { lng: -4.968, lat: 36.5054 },
+  "los naranjos golf": { lng: -4.9782, lat: 36.5121 },
+  "marbella club golf resort": { lng: -5.0532, lat: 36.4949 },
+  marbesa: { lng: -4.757, lat: 36.4899 },
+  "palo alto": { lng: -4.8611, lat: 36.5403 },
+  "paraiso barronal": { lng: -5.0326, lat: 36.4644 },
+  selwo: { lng: -5.0764, lat: 36.4748 },
+  "valle romano": { lng: -5.194, lat: 36.4235 },
+  casares: { lng: -5.273, lat: 36.4445 },
+  fuengirola: { lng: -4.6249, lat: 36.5397 },
+  mijas: { lng: -4.6373, lat: 36.5959 },
+  ojen: { lng: -4.8553, lat: 36.5647 },
+  ronda: { lng: -5.1666, lat: 36.7421 },
   estepona: { lng: -5.1462, lat: 36.4276 },
   "madrid salamanca": { lng: -3.6838, lat: 40.4297 },
   salamanca: { lng: -3.6838, lat: 40.4297 },
@@ -116,21 +143,15 @@ export function lookupPlaceCoordinates(
   city?: string,
   neighborhood?: string
 ): MapCoordinate {
-  const candidates = [
-    neighborhood && city ? `${neighborhood} ${city}` : "",
-    neighborhood ?? "",
-    city ?? "",
-  ]
-    .map(normalizePlace)
-    .filter(Boolean);
-
-  for (const key of candidates) {
+  // The most specific name wins: the exact neighborhood, then the longest known
+  // place named inside it, and only then the city.
+  for (const key of [neighborhood, city].map((name) => normalizePlace(name ?? ""))) {
+    if (!key) continue;
     if (KNOWN_PLACES[key]) return KNOWN_PLACES[key];
-    for (const [knownKey, coords] of Object.entries(KNOWN_PLACES)) {
-      if (key.includes(knownKey) || knownKey.includes(key)) {
-        return coords;
-      }
-    }
+    const match = Object.keys(KNOWN_PLACES)
+      .filter((known) => ` ${key} `.includes(` ${known} `) || ` ${known} `.includes(` ${key} `))
+      .sort((a, b) => b.length - a.length)[0];
+    if (match) return KNOWN_PLACES[match];
   }
 
   const [lng, lat] = COUNTRY_VIEWPORTS[country].center;

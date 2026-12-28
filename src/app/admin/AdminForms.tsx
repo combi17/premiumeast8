@@ -1,15 +1,18 @@
 "use client";
 
-import { useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
-import { Film, Plus, Trash2, Upload } from "lucide-react";
+import { useMemo, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent, type ReactNode } from "react";
+import { FileText, Film, Plus, Trash2, Upload } from "lucide-react";
 import {
   COUNTRIES, PROPERTY_TYPE_LABELS, STATUS_LABELS, getAreaUnit, isPerAreaUnitPrice,
   type AdminArticle, type AdminProperty, type AdvisorProfile, type BlogPost, type PriceBasis,
 } from "@/data/content";
 
+import { ArticleBody } from "@/components/ArticleBody";
 import { ContentImage } from "@/components/ContentImage";
 import { AdminMapPicker } from "@/components/AdminMapPicker";
 import { SelectMenu, type SelectOption } from "@/components/SelectMenu";
+import { articleImageLine, parseArticleBody, plainText } from "@/lib/article-blocks";
+import { htmlToArticle, imageIndex, importArticle } from "@/lib/article-import";
 import {
   MAX_IMAGE_BYTES,
   MAX_PROPERTY_IMAGES,
@@ -1071,6 +1074,107 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
   );
 }
 
+interface ImportedFields {
+  title: string;
+  excerpt: string;
+  body: string;
+  cover: string;
+  coverAlt: string;
+}
+
+function DocumentField({ needsCover, onImport, onBusy }: {
+  needsCover: boolean;
+  onImport: (fields: ImportedFields) => void;
+  onBusy: (busy: boolean) => void;
+}) {
+  const [status, setStatus] = useState("");
+  const [error, setError] = useState("");
+  const [dragActive, setDragActive] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const working = Boolean(status) && status.endsWith("…");
+
+  async function read(file: File | undefined) {
+    if (!file || working) return;
+    setError("");
+    setStatus("Reading the document…");
+    onBusy(true);
+    try {
+      const { title, subtitle, lines, images } = await importArticle(file);
+      const urls: string[] = [];
+      for (const [index, image] of images.entries()) {
+        setStatus(`Uploading photo ${index + 1} of ${images.length}…`);
+        const response = await fetch("/api/admin/upload?kind=article", { method: "POST", body: image.file });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error);
+        urls.push(result.url);
+      }
+      // A photo that opens the document becomes the cover, with its credit kept first in the body.
+      const opensWithPhoto = needsCover && imageIndex(lines[0] ?? "") === 0;
+      const body = lines.flatMap((line, position) => {
+        const index = imageIndex(line);
+        if (index < 0) return [line];
+        const { caption } = images[index];
+        if (opensWithPhoto && position === 0) return caption ? [caption] : [];
+        return [articleImageLine(urls[index], caption)];
+      });
+      onImport({
+        title,
+        excerpt: subtitle,
+        body: body.join("\n\n"),
+        cover: opensWithPhoto ? urls[0] : "",
+        coverAlt: opensWithPhoto ? plainText(images[0].caption).split(/\s*\b(?:Photo|Foto|Credit)\s*:/i)[0].slice(0, 240) : "",
+      });
+      setStatus(`Imported ${file.name}. Check the text and preview before saving.`);
+    } catch (error) {
+      setStatus("");
+      setError(error instanceof Error && error.message ? error.message : "This document could not be read.");
+    } finally {
+      onBusy(false);
+      if (inputRef.current) inputRef.current.value = "";
+    }
+  }
+
+  function handleDrag(event: DragEvent<HTMLElement>) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.type === "drop") {
+      setDragActive(false);
+      void read(event.dataTransfer.files[0]);
+    } else setDragActive(event.type !== "dragleave" || event.currentTarget.contains(event.relatedTarget as Node | null));
+  }
+
+  return (
+    <div className="space-y-2">
+      <button
+        type="button"
+        disabled={working}
+        onClick={() => inputRef.current?.click()}
+        onDragEnter={handleDrag}
+        onDragOver={handleDrag}
+        onDragLeave={handleDrag}
+        onDrop={handleDrag}
+        className={`flex w-full flex-col items-center gap-1.5 rounded-[2px] border border-dashed px-4 py-6 text-center transition-colors ${
+          dragActive ? "border-accent bg-accent-soft" : "border-rule-strong bg-canvas hover:border-accent"
+        }`}
+      >
+        <FileText className="h-5 w-5 text-ink-muted" strokeWidth={1.5} />
+        <span className="text-sm font-semibold text-ink">Drop a PDF or Word file here, or choose one</span>
+        <span className="text-xs text-ink-muted">Headings, key figures, photos and source links are placed in the article body · up to 40 MB</span>
+      </button>
+      <input
+        ref={inputRef}
+        type="file"
+        aria-label="Import a PDF or Word file"
+        accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        onChange={(event) => void read(event.target.files?.[0])}
+        className="hidden"
+      />
+      <p role="status" className="text-xs text-ink-secondary">{status}</p>
+      {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
+    </div>
+  );
+}
+
 export function ArticleForm({ article, onSave, onCancel, pending }: {
   article?: AdminArticle;
   onSave: (item: unknown) => void;
@@ -1078,8 +1182,38 @@ export function ArticleForm({ article, onSave, onCancel, pending }: {
   pending: boolean;
 }) {
   const [images, setImages] = useState(article?.coverImage ? [article.coverImage] : []);
+  const [body, setBody] = useState(article?.content.join("\n\n") ?? "");
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
+  const formRef = useRef<HTMLFormElement>(null);
+  const preview = useMemo(() => parseArticleBody(lines(body)), [body]);
+
+  function fillFromDocument(fields: ImportedFields) {
+    if (body.trim() && !window.confirm("Replace the current article body with the imported document?")) return;
+    setBody(fields.body);
+    if (fields.cover) setImages([fields.cover]);
+    const form = formRef.current;
+    for (const [name, text] of [["title", fields.title], ["excerpt", fields.excerpt], ["coverAlt", fields.coverAlt]]) {
+      const field = form?.elements.namedItem(name);
+      if (text && (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) && !field.value.trim()) field.value = text;
+    }
+  }
+
+  // Text copied from Word or Google Docs keeps its headings, lists, tables and links.
+  function pasteFormatted(event: ClipboardEvent<HTMLTextAreaElement>) {
+    const html = event.clipboardData.getData("text/html");
+    if (!/<(h[1-6]|li|table|a|b|strong)[\s>]|font-weight/i.test(html)) return;
+    const { title, lines: pasted } = htmlToArticle(html);
+    if (!pasted.length) return;
+    event.preventDefault();
+    const text = [title && `## ${title}`, ...pasted].filter(Boolean).join("\n\n");
+    // insertText keeps the browser's undo history.
+    if (!document.execCommand("insertText", false, text)) {
+      const { selectionStart, selectionEnd } = event.currentTarget;
+      setBody((current) => current.slice(0, selectionStart) + text + current.slice(selectionEnd));
+    }
+  }
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending || uploading) return;
@@ -1088,7 +1222,7 @@ export function ArticleForm({ article, onSave, onCancel, pending }: {
     const excerpt = value(data, "excerpt");
     const author = value(data, "author");
     const coverAlt = value(data, "coverAlt");
-    const content = lines(value(data, "content"));
+    const content = lines(body);
     if (!title || !excerpt || !author || !content.length) {
       setError("Enter a title, summary, author, and article body.");
       return;
@@ -1102,13 +1236,14 @@ export function ArticleForm({ article, onSave, onCancel, pending }: {
       relatedCountry: value(data, "relatedCountry") || undefined,
       pullQuote: value(data, "pullQuote"),
       coverImage: images[0] ?? "",
-      readingTimeMinutes: number(data, "readingTime") ?? Math.max(1, Math.ceil(content.join(" ").split(/\s+/).length / 220)),
+      readingTimeMinutes: number(data, "readingTime") ?? Math.max(1, Math.ceil(content.map(plainText).join(" ").split(/\s+/).length / 220)),
       publishedAt: value(data, "publishedAt") || new Date().toISOString().slice(0, 10),
     });
   }
 
   return (
-    <form onSubmit={submit} onChange={() => setError("")} className="space-y-5">
+    <form ref={formRef} onSubmit={submit} onChange={() => setError("")} className="space-y-5">
+      <DocumentField needsCover={!images.length} onImport={fillFromDocument} onBusy={setUploading} />
       <TextField name="title" label="Article title" initial={article?.title} required />
       <div className={grid}>
         <PublicationField published={article?.published} />
@@ -1132,13 +1267,36 @@ export function ArticleForm({ article, onSave, onCancel, pending }: {
       <section className={sectionClass}>
         <h2 className={labelClass}>Article content</h2>
         <TextField name="excerpt" label="Summary" initial={article?.excerpt} required multiline={2} />
-        <TextField name="content" label="Article body (one paragraph per line)" initial={article?.content.join("\n\n")} required multiline={5} />
+        <Field label="Article body (one paragraph per line)">
+          <textarea
+            name="content"
+            value={body}
+            onChange={(event) => setBody(event.target.value)}
+            onPaste={pasteFormatted}
+            required
+            rows={18}
+            className={control}
+          />
+        </Field>
+        <p className="text-xs leading-relaxed text-ink-muted">
+          Start a line with <code>## </code> for a heading, <code>### </code> for a smaller heading or <code>- </code> for a list item.
+          Use <code>**bold**</code> for emphasis and <code>value | label | period</code> on consecutive lines for key figures.
+        </p>
+        {preview.length > 0 && (
+          <details className="rounded-[2px] border border-rule">
+            <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-ink">Preview the article body</summary>
+            <div className="border-t border-rule px-4 py-6 sm:px-6">
+              <div className="mx-auto max-w-[40rem]"><ArticleBody blocks={preview} /></div>
+            </div>
+          </details>
+        )}
         <TextField name="pullQuote" label="Pull quote (optional)" initial={article?.pullQuote} multiline={2} />
         <PhotoField
           label="Cover image"
           images={images}
           limit={1}
           uploadKind="article"
+          hint="Use a photo at least 1600 pixels wide rather than a chart"
           onChange={setImages}
           onBusy={setUploading}
         />

@@ -483,6 +483,7 @@ export const MESSAGES = {
       read: "Read",
       moreBriefings: "More Briefings",
       backToInsights: "Back to Insights",
+      onThisPage: "On This Page",
       requestBriefingTitle: "Request tailored market briefing",
       requestBriefingBody:
         "Discuss yield models, residency or NIE structuring, or current off-market availability directly with Elena Miu.",
@@ -845,6 +846,7 @@ export const MESSAGES = {
       read: "Citește",
       moreBriefings: "Mai multe analize",
       backToInsights: "Înapoi la Analize",
+      onThisPage: "Pe această pagină",
       requestBriefingTitle: "Solicită o analiză personalizată",
       requestBriefingBody:
         "Discută modele de randament, rezidență sau NIE, ori disponibilități off-market direct cu Elena Miu.",

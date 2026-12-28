@@ -71,7 +71,7 @@ export const articleInput = z.object({
   title: shortText,
   excerpt: paragraph,
   pullQuote: z.string().trim().max(2000),
-  content: z.array(paragraph).min(1).max(60),
+  content: z.array(paragraph).min(1).max(200),
   category: z.enum(["Romania", "Dubai & UAE", "Spain", "Investment Guides"]),
   relatedCountry: country.optional(),
   coverImage: z.union([mediaUrl, z.literal("")]),

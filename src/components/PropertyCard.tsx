@@ -39,6 +39,7 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
   const countryName = getLocalizedCountryByCode(property.country, locale).shortLabel;
   const copy = getLocalizedPropertyCopy(property, locale);
   const isOffice = isOfficeSpace(property);
+  const isLand = property.propertyType === "land";
   const areaUnit = getAreaUnit(property.country);
   const priceOptions = {
     country: property.country,
@@ -52,7 +53,9 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
           ? `${formatAreaOptions(areaOptions, property.country)} — ${t.usableAreaOptions}`
           : `${property.usableArea} ${areaUnit} ${t.usableArea}`
       }${property.plotArea ? ` · ${t.plot} ${property.plotArea} ${areaUnit}` : ""}`
-    : `${property.rooms} ${t.rooms} · ${property.bathrooms} ${t.baths} · ${property.usableArea} ${areaUnit}${
+    : isLand
+      ? `${t.plot} ${property.plotArea ?? property.usableArea} ${areaUnit}`
+      : `${property.rooms} ${t.rooms} · ${property.bathrooms} ${t.baths} · ${property.usableArea} ${areaUnit}${
         property.plotArea ? ` · ${t.plot} ${property.plotArea} ${areaUnit}` : ""
       }`;
 

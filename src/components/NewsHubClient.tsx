@@ -7,6 +7,7 @@ import { ArrowRight, Clock } from "lucide-react";
 import { formatDate, getArticleHref, type BlogPost } from "@/data/content";
 import { useSlidingIndicator } from "./useSlidingIndicator";
 import { useLocale } from "./PreferencesProvider";
+import { articleTeaser } from "@/lib/article-blocks";
 import { LOCALIZED_ARTICLE_CATEGORIES, MESSAGES } from "@/lib/i18n";
 
 const CATEGORIES = [
@@ -132,11 +133,9 @@ export function NewsHubClient({ articles }: { articles: BlogPost[] }) {
                   </span>
                 </div>
 
-                <div className="mt-4 max-w-[65ch] space-y-3.5 text-sm leading-relaxed text-ink-secondary sm:text-[0.96rem]">
-                  {leadPost.content.slice(0, 2).map((paragraph, pIdx) => (
-                    <p key={pIdx}>{paragraph}</p>
-                  ))}
-                </div>
+                <p className="mt-4 max-w-[65ch] text-sm leading-relaxed text-ink-secondary sm:text-[0.96rem]">
+                  {articleTeaser(leadPost)}
+                </p>
 
                 <div className="mt-6">
                   <Link
@@ -181,7 +180,7 @@ export function NewsHubClient({ articles }: { articles: BlogPost[] }) {
                             {post.title}
                           </h2>
                           <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                            {post.excerpt}
+                            {articleTeaser(post)}
                           </p>
                           <div className="mt-4 flex items-center justify-between text-xs text-ink-muted">
                             <span className="font-medium text-ink-secondary">
@@ -234,7 +233,7 @@ export function NewsHubClient({ articles }: { articles: BlogPost[] }) {
                       </Link>
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                      {post.excerpt}
+                      {articleTeaser(post)}
                     </p>
                     <div className="mt-4 flex items-center justify-between text-xs text-ink-muted">
                       <span>

@@ -307,6 +307,7 @@ export function getSimilarProperties(
   const isOffice = property.propertyType === "commercial";
   const targetNeighborhood = normalizeAreaName(property.neighborhood);
   const targetCity = normalizeAreaName(property.city);
+  const targetPrice = getTotalPrices(property)[0];
 
   const matches = properties.filter((candidate) => {
     if (candidate.id === property.id) return false;
@@ -327,8 +328,8 @@ export function getSimilarProperties(
       const bSameArea = normalizeAreaName(b.neighborhood) === targetNeighborhood ? 1 : 0;
       if (aSameArea !== bSameArea) return bSameArea - aSameArea;
       return (
-        Math.abs(a.priceEur - property.priceEur) -
-        Math.abs(b.priceEur - property.priceEur)
+        Math.abs(getTotalPrices(a)[0] - targetPrice) -
+        Math.abs(getTotalPrices(b)[0] - targetPrice)
       );
     })
     .slice(0, limit);
@@ -407,6 +408,31 @@ export function getMaxUsableArea(
 ): number {
   const options = getUsableAreaOptions(property);
   return options.length > 0 ? Math.max(...options) : property.usableArea;
+}
+
+/**
+ * Total EUR prices of a listing, lowest first, for filtering and sorting.
+ * Per-area prices are multiplied by the usable area, giving one total per area
+ * option for variable-size offices. Rent totals are monthly.
+ */
+export function getTotalPrices(
+  property: Pick<
+    Property,
+    | "propertyType"
+    | "transactionType"
+    | "priceEur"
+    | "priceBasis"
+    | "usableArea"
+    | "variableSize"
+    | "usableAreaOptions"
+  >
+): number[] {
+  if (!isPerAreaUnitPrice(property)) return [property.priceEur];
+  const options = getUsableAreaOptions(property);
+  const areas = options.length > 0 ? options : [property.usableArea];
+  return areas
+    .map((area) => property.priceEur * area)
+    .toSorted((a, b) => a - b);
 }
 
 export function formatAreaOptions(

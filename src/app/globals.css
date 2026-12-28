@@ -336,7 +336,8 @@ html[data-theme="dark"] .maplibregl-ctrl-attrib-button {
 }
 
 .pe-map-pin-wrap {
-  position: relative;
+  /* Must stay absolute: in normal flow, each pin would shift the ones after it. */
+  position: absolute;
   display: inline-flex;
   flex-direction: column;
   align-items: center;

@@ -25,6 +25,7 @@ import {
   getAreaUnit,
   getEnclaveCounts,
   getMaxUsableArea,
+  getTotalPrices,
   toSquareMeters,
   type AreaUnit,
   type Property,
@@ -196,10 +197,12 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
           `${item.title} ${item.titleRo ?? ""} ${item.city} ${item.neighborhood} ${item.referenceCode}`.toLowerCase();
         if (!haystack.includes(q)) return false;
       }
-      if (minP !== null && Number.isFinite(minP) && item.priceEur < minP)
-        return false;
-      if (maxP !== null && Number.isFinite(maxP) && item.priceEur > maxP)
-        return false;
+      const fitsBudget = getTotalPrices(item).some(
+        (price) =>
+          (minP === null || !Number.isFinite(minP) || price >= minP) &&
+          (maxP === null || !Number.isFinite(maxP) || price <= maxP)
+      );
+      if (!fitsBudget) return false;
       if (minA !== null && Number.isFinite(minA) && getComparableArea(item) < minA)
         return false;
       if (minRooms > 0 && item.rooms < minRooms) return false;
@@ -211,9 +214,9 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
     return [...list].sort((a, b) => {
       switch (sortBy) {
         case "price-asc":
-          return a.priceEur - b.priceEur;
+          return getTotalPrices(a)[0] - getTotalPrices(b)[0];
         case "price-desc":
-          return b.priceEur - a.priceEur;
+          return getTotalPrices(b).at(-1)! - getTotalPrices(a).at(-1)!;
         case "area-desc":
           return getComparableArea(b) - getComparableArea(a);
         case "newest":

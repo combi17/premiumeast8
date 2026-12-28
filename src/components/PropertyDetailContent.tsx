@@ -61,6 +61,7 @@ export function PropertyDetailContent({
   const copy = getLocalizedPropertyCopy(property, locale);
   const similar = getSimilarProperties(properties, property);
   const isOffice = isOfficeSpace(property);
+  const isLand = property.propertyType === "land";
   const perUnitPrice = isPerAreaUnitPrice(property);
   const areaUnit = getAreaUnit(property.country);
   const priceOptions = {
@@ -206,7 +207,7 @@ export function PropertyDetailContent({
 
             {/* 2-tier Architectural Specs Strip: crisp tabular value over quiet muted label */}
             <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-rule py-5 sm:grid-cols-3 lg:flex lg:flex-wrap lg:gap-x-9 lg:gap-y-5">
-              {!isOffice && (
+              {!isOffice && !isLand && (
                 <>
                   <div data-gsap="spec-item" className="flex items-start gap-2.5">
                     <BedDouble
@@ -290,12 +291,14 @@ export function PropertyDetailContent({
                       ? areaOptions.length > 0
                         ? t.usableAreaOptions
                         : t.usableAreaSpec
-                      : t.livingArea}
+                      : isLand
+                        ? t.plotArea
+                        : t.livingArea}
                   </dt>
                 </div>
               </div>
 
-              {property.plotArea && (
+              {property.plotArea && !isLand && (
                 <div data-gsap="spec-item" className="flex items-start gap-2.5">
                   <Trees
                     className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted"
@@ -409,13 +412,15 @@ export function PropertyDetailContent({
                     label:
                       isOffice && areaOptions.length > 0
                         ? t.usableAreaOptions
-                        : t.usableArea,
+                        : isLand
+                          ? t.plotArea
+                          : t.usableArea,
                     value:
                       isOffice && areaOptions.length > 0
                         ? formatAreaOptions(areaOptions, property.country)
-                        : `${property.usableArea} ${areaUnit}`,
+                        : `${(isLand && property.plotArea) || property.usableArea} ${areaUnit}`,
                   },
-                  ...(property.plotArea
+                  ...(property.plotArea && !isLand
                     ? [{ label: t.plotArea, value: `${property.plotArea} ${areaUnit}` }]
                     : []),
                   ...(property.floor

@@ -7,6 +7,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { INQUIRY_STATUSES, type PriceBasis } from "@/data/content";
+import { articleBodyImages } from "@/lib/article-blocks";
 import { MEDIA_PREFIX } from "@/lib/media";
 import { adminSession, createSession, endSession } from "@/server/auth";
 import { ADVISOR_TAG, ARTICLE_TAG, PROPERTY_TAG } from "@/server/content";
@@ -135,6 +136,9 @@ export async function saveArticle(input: unknown) {
   try {
     if (content.coverImage && !await knownImages([content.coverImage])) {
       return { error: "The cover image is missing. Upload it again." };
+    }
+    if (!await knownImages(articleBodyImages(content.content))) {
+      return { error: "A photo in the article body is missing. Upload it again." };
     }
     const values = { slug, published, updatedAt: new Date(), content };
     if (id) {

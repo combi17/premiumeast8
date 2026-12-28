@@ -37,7 +37,15 @@ export async function GET(request: Request, { params }: RouteContext<"/api/media
       : db()
           .select({ id: articles.id })
           .from(articles)
-          .where(and(eq(articles.published, true), sql`${articles.content} ->> 'coverImage' = ${url}`))
+          .where(
+            and(
+              eq(articles.published, true),
+              or(
+                sql`${articles.content} ->> 'coverImage' = ${url}`,
+                sql`strpos(${articles.content} ->> 'content', ${`(${url})`}) > 0`
+              )
+            )
+          )
           .limit(1),
     isVideo
       ? Promise.resolve([])
