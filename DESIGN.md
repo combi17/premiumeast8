@@ -6,7 +6,32 @@ Premium East8 adopts a calm, gallery-white brokerage aesthetic inspired by **Eng
 
 **Core Visual Law:** Every page surface defaults to pure Gallery White or a subtle shade of white-grey. There are **no default dark sections, no dark headers or footers, no dark cards, and no colored cards**. Architectural photography, generous negative space, crisp `1px` hairlines, and typographic contrast carry all visual authority. The one exception is video: the player background is black, and video thumbnails have a translucent black overlay behind the play icon.
 
-**Optional Accessibility Dark Theme (`html[data-theme="dark"]`):** Strictly opt-in via the header theme toggle (never auto-activated by OS color-scheme preferences; Light always remains the default). Uses warm obsidian-charcoal grounds (`#121312` `--surface`, `#181A19` `--canvas`, `#1E2120` `--surface-tint`, `#262928` `--surface-subtle`), warm off-white inks (`#F2F2EE` `--ink`, `#C9C9C3` `--ink-secondary`, `#989891` `--ink-muted`), subtle rules (`#2A2D2C`, `#414644`), luminous turquoise accents (`#26B5A8`) for icons/links/borders with `#0F766E` solid CTA buttons (`#F7FAFA` text, WCAG AA), dark-adapted brand logos, and live dark vector map tiles.
+**Optional Accessibility Dark Theme, Charcoal (`html[data-theme="dark"]`):** Used only when a visitor turns it on with the header theme toggle. It never follows the OS color-scheme preference, and Light stays the default. The greys are neutral, with no green or brown tint.
+
+- **Depth order:** The same as in Light. Section bands and the footer are darker than the page. Cards, controls and menus are lighter than it.
+- **Lines:** Hairlines are translucent white, so they keep the same weight on every ground. Cards are separated by their fill first and by their border second.
+- **Shadows and backdrops:** Shadows are black and four times as opaque as in Light (`--shade`, `--shade-k`). Backdrops behind the filter drawer (`--scrim`) and admin dialogs (`--scrim-soft`) are translucent black. Do not build backdrops from `--ink`, which is near-white in Dark.
+- **Turquoise:** `--accent` is for icons, links and active borders. Solid buttons keep `#0F766E` with `#F7FAFA` text (hover `#107C73`).
+- **Contrast:** Text, placeholders and icons meet WCAG AA on the pages and menus checked on 2026-12-29. Input and button outlines (`--rule-strong`) are about `1.8:1`, below the `3:1` AA guideline for control boundaries. Light has the same limitation (`1.6:1`).
+- **Logos and maps:** Brand logos are adapted with CSS filters, and maps use dark vector tiles.
+
+| Token | Light | Dark | Role |
+|---|---|---|---|
+| `--surface` | `#FFFFFF` | `#202020` | Page and header |
+| `--canvas` | `#F9F9F8` | `#181818` | Section bands, footer, form panels |
+| `--surface-tint` | `#F4F4F2` | `#1B1B1B` | Advisor boxes and callouts |
+| `--surface-subtle` | `#ECECE9` | `#2D2D2D` | Image placeholders |
+| `--card` | `#FFFFFF` | `#292929` | Property, country and admin cards |
+| `--control` | `#FFFFFF` | white at `4%` | Inputs and outlined buttons |
+| `--overlay` | `#FFFFFF` | `#313131` | Menus, drawer, dialogs, map controls, photo badges |
+| `--hover` / `--hover-strong` | `#F9F9F8` / `#F4F4F2` | white at `4%` / `7%` | Hover fills |
+| `--ink` | `#141414` | `#F0F0EE` | Headings and prices |
+| `--ink-secondary` | `#3F3F3D` | `#CBCBC8` | Body text |
+| `--ink-muted` | `#636360` | `#A6A6A2` | Metadata |
+| `--rule` / `--rule-strong` | `#E5E5E2` / `#CECDC8` | white at `9%` / `19%` | Hairlines / control outlines |
+| `--accent` | `#0F766E` | `#35B8AC` | Links, icons, active borders |
+
+Use the token for the role, not for its Light value. `--surface`, `--card`, `--control` and `--overlay` are all white in Light but different in Dark.
 
 ---
 
@@ -15,7 +40,7 @@ Premium East8 adopts a calm, gallery-white brokerage aesthetic inspired by **Eng
 ### Grounds & Surfaces (95%+ of viewport)
 | Token | Hex | Role |
 |---|---|---|
-| `--surface` | `#FFFFFF` | Primary page canvas, header, cards, filter bar, inputs |
+| `--surface` | `#FFFFFF` | Page, header, filter bar. Cards, controls and menus use `--card`, `--control` and `--overlay`, which are also white in Light |
 | `--canvas` | `#F9F9F8` | Subtle alternating bands, footer ground |
 | `--surface-tint` | `#F4F4F2` | Quiet advisor boxes, subtle callout strips, pill hover states |
 | `--surface-subtle` | `#ECECE9` | Image placeholder backgrounds, subtle dividers |

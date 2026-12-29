@@ -73,7 +73,7 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
 
   if (view === "list") {
     return (
-      <article className="group grid grid-cols-1 overflow-hidden rounded-[2px] border border-rule bg-surface transition-colors duration-200 hover:border-rule-strong md:grid-cols-12">
+      <article className="group grid grid-cols-1 overflow-hidden rounded-[2px] border border-rule bg-card transition-colors duration-200 hover:border-rule-strong md:grid-cols-12">
         <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-subtle md:col-span-5 md:aspect-auto md:min-h-[240px]">
           <Link
             href={getPropertyHref(property.slug)}
@@ -89,7 +89,7 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
           </Link>
 
           {badgeText && (
-            <span className="pointer-events-none absolute left-3 top-3 rounded-[2px] border border-rule/80 bg-surface/95 px-2.5 py-1 text-[0.68rem] font-medium tracking-[0.1em] uppercase text-ink">
+            <span className="pointer-events-none absolute left-3 top-3 rounded-[2px] border border-rule/80 bg-overlay/95 px-2.5 py-1 text-[0.68rem] font-medium tracking-[0.1em] uppercase text-ink">
               {badgeText}
             </span>
           )}
@@ -99,7 +99,7 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
             onClick={() => toggleSaved(property.id)}
             aria-label={saved ? t.removeFromSaved : t.saveProperty}
             aria-pressed={saved}
-            className="absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-rule/80 bg-surface/95 text-ink-muted transition-colors hover:border-rule-strong hover:text-ink sm:h-9 sm:w-9"
+            className="absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-rule/80 bg-overlay/95 text-ink-muted transition-colors hover:border-rule-strong hover:text-ink sm:h-9 sm:w-9"
           >
             <Heart
               className={`h-4 w-4 transition-colors duration-150 ${
@@ -159,7 +159,7 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
   }
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-[2px] border border-rule bg-surface transition-colors duration-200 hover:border-rule-strong">
+    <article className="group flex flex-col overflow-hidden rounded-[2px] border border-rule bg-card transition-colors duration-200 hover:border-rule-strong">
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-subtle">
         <Link
           href={getPropertyHref(property.slug)}
@@ -175,7 +175,7 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
         </Link>
 
         {badgeText && (
-          <span className="pointer-events-none absolute left-3 top-3 rounded-[2px] border border-rule/80 bg-surface/95 px-2.5 py-1 text-[0.68rem] font-medium tracking-[0.1em] uppercase text-ink">
+          <span className="pointer-events-none absolute left-3 top-3 rounded-[2px] border border-rule/80 bg-overlay/95 px-2.5 py-1 text-[0.68rem] font-medium tracking-[0.1em] uppercase text-ink">
             {badgeText}
           </span>
         )}
@@ -185,7 +185,7 @@ export function PropertyCard({ property, view = "grid" }: PropertyCardProps) {
           onClick={() => toggleSaved(property.id)}
           aria-label={saved ? t.removeFromSaved : t.saveProperty}
           aria-pressed={saved}
-          className="absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-rule/80 bg-surface/95 text-ink-muted transition-colors hover:border-rule-strong hover:text-ink sm:h-9 sm:w-9"
+          className="absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-rule/80 bg-overlay/95 text-ink-muted transition-colors hover:border-rule-strong hover:text-ink sm:h-9 sm:w-9"
         >
           <Heart
             className={`h-4 w-4 transition-colors duration-150 ${

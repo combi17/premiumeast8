@@ -198,7 +198,7 @@ export function CountryDestinationContent({
               <Link
                 key={action.href}
                 href={action.href}
-                className="group flex items-center justify-between gap-4 rounded-[2px] border border-rule bg-surface p-3.5 transition-colors hover:border-rule-strong hover:bg-canvas"
+                className="group flex items-center justify-between gap-4 rounded-[2px] border border-rule bg-card p-3.5 transition-colors hover:border-rule-strong hover:bg-hover"
               >
                 <div className="flex items-center gap-4">
                   <div className="relative h-14 w-16 shrink-0 overflow-hidden rounded-[2px] border border-rule bg-surface-subtle">
@@ -308,7 +308,7 @@ export function CountryDestinationContent({
 
             <Link
               href={`/properties?country=${country.code}`}
-              className="inline-flex w-fit items-center gap-2 rounded-[2px] border border-rule-strong bg-surface px-4 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:border-ink"
+              className="inline-flex w-fit items-center gap-2 rounded-[2px] border border-rule-strong bg-control px-4 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:border-ink"
             >
               {t.viewAllCount(countryProperties.length)}
               <ArrowRight className="h-3.5 w-3.5 text-accent" strokeWidth={1.75} />

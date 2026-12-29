@@ -338,7 +338,7 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
         aria-pressed={viewMode === "grid"}
         className={`inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-xs font-medium transition-colors ${
           viewMode === "grid"
-            ? "bg-surface text-ink shadow-[0_1px_2px_rgba(20,20,20,0.06)]"
+            ? "bg-overlay text-ink shadow-[0_1px_2px_rgb(var(--shade)_/_calc(0.06*var(--shade-k)))]"
             : "text-ink-muted hover:text-ink"
         }`}
       >
@@ -351,7 +351,7 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
         aria-pressed={viewMode === "list"}
         className={`inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-xs font-medium transition-colors ${
           viewMode === "list"
-            ? "bg-surface text-ink shadow-[0_1px_2px_rgba(20,20,20,0.06)]"
+            ? "bg-overlay text-ink shadow-[0_1px_2px_rgb(var(--shade)_/_calc(0.06*var(--shade-k)))]"
             : "text-ink-muted hover:text-ink"
         }`}
       >
@@ -364,7 +364,7 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
         aria-pressed={viewMode === "split"}
         className={`inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1.5 text-xs font-medium transition-colors ${
           viewMode === "split"
-            ? "bg-surface text-ink shadow-[0_1px_2px_rgba(20,20,20,0.06)]"
+            ? "bg-overlay text-ink shadow-[0_1px_2px_rgb(var(--shade)_/_calc(0.06*var(--shade-k)))]"
             : "text-ink-muted hover:text-ink"
         }`}
       >
@@ -508,7 +508,7 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
           <button
             type="button"
             onClick={() => setMapBounds(null)}
-            className="rounded-[2px] border border-rule-strong bg-surface px-5 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:border-ink"
+            className="rounded-[2px] border border-rule-strong bg-control px-5 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:border-ink"
           >
             {t.clearMapArea}
           </button>
@@ -516,7 +516,7 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
           <button
             type="button"
             onClick={resetAllFilters}
-            className="rounded-[2px] border border-rule-strong bg-surface px-5 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:border-ink"
+            className="rounded-[2px] border border-rule-strong bg-control px-5 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:border-ink"
           >
             {t.showAllProperties}
           </button>
@@ -552,7 +552,7 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
                 onChange={(e) => updateFilters({ q: e.target.value }, true)}
                 placeholder={t.searchPlaceholder}
                 aria-label={t.searchAria}
-                className="h-11 w-full rounded-[2px] border border-rule-strong bg-surface pl-9 pr-3 text-base text-ink placeholder:text-ink-muted transition-colors duration-200 hover:border-accent focus:border-accent focus:outline-none sm:text-sm lg:h-10"
+                className="h-11 w-full rounded-[2px] border border-rule-strong bg-control pl-9 pr-3 text-base text-ink placeholder:text-ink-muted transition-colors duration-200 hover:border-accent focus:border-accent focus:outline-none sm:text-sm lg:h-10"
               />
             </div>
 
@@ -609,7 +609,7 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
             <button
               type="button"
               onClick={openDrawer}
-              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[2px] border border-rule-strong bg-surface px-3.5 text-sm font-medium text-ink transition-colors hover:border-ink lg:order-5 lg:h-10 lg:w-auto"
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[2px] border border-rule-strong bg-control px-3.5 text-sm font-medium text-ink transition-colors hover:border-ink lg:order-5 lg:h-10 lg:w-auto"
             >
               <SlidersHorizontal
                 className="h-4 w-4 text-ink-secondary"
@@ -630,7 +630,7 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
               className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-[2px] border px-3.5 text-sm font-medium transition-colors lg:order-6 lg:h-10 lg:w-auto ${
                 savedOnly
                   ? "border-accent bg-accent-soft text-accent"
-                  : "border-rule-strong bg-surface text-ink hover:border-ink"
+                  : "border-rule-strong bg-control text-ink hover:border-ink"
               }`}
             >
               <Heart
@@ -668,7 +668,7 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
                 className={`flex-1 rounded-[2px] border py-2 text-xs font-semibold tracking-[0.08em] uppercase transition-colors ${
                   mobileSplitPane === "map"
                     ? "border-accent bg-accent-soft text-accent"
-                    : "border-rule-strong bg-surface text-ink-secondary"
+                    : "border-rule-strong bg-control text-ink-secondary"
                 }`}
               >
                 {t.showMap}
@@ -680,7 +680,7 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
                 className={`flex-1 rounded-[2px] border py-2 text-xs font-semibold tracking-[0.08em] uppercase transition-colors ${
                   mobileSplitPane === "list"
                     ? "border-accent bg-accent-soft text-accent"
-                    : "border-rule-strong bg-surface text-ink-secondary"
+                    : "border-rule-strong bg-control text-ink-secondary"
                 }`}
               >
                 {t.showList} ({filteredProperties.length})
@@ -790,14 +790,14 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
           aria-modal="true"
           aria-labelledby="filters-drawer-title"
           className={`fixed inset-0 z-50 flex justify-end backdrop-blur-[1px] transition-colors duration-200 ${
-            drawerVisible ? "bg-ink/25" : "bg-ink/0"
+            drawerVisible ? "bg-scrim" : "bg-transparent"
           }`}
           onClick={(e) => {
             if (e.target === e.currentTarget) closeDrawer();
           }}
         >
           <div
-            className={`flex h-full w-full max-w-md flex-col border-l border-rule bg-surface shadow-[0_16px_48px_rgba(20,20,20,0.12)] transition-transform motion-reduce:transition-opacity ${
+            className={`flex h-full w-full max-w-md flex-col border-l border-rule bg-overlay shadow-[0_16px_48px_rgb(var(--shade)_/_calc(0.12*var(--shade-k)))] transition-transform motion-reduce:transition-opacity ${
               drawerVisible
                 ? "translate-x-0 opacity-100 duration-[260ms] dossier-ease"
                 : "translate-x-full opacity-0 duration-[180ms] ease-in motion-reduce:translate-x-0"
@@ -845,7 +845,7 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
                       className={`rounded-[2px] border py-2 text-xs font-medium transition-colors ${
                         transaction === opt.id
                           ? "border-accent bg-accent-soft text-accent"
-                          : "border-rule-strong bg-surface text-ink hover:border-ink"
+                          : "border-rule-strong bg-control text-ink hover:border-ink"
                       }`}
                     >
                       {opt.label}
@@ -877,7 +877,7 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
                       className={`rounded-[2px] border px-3 py-2 text-left text-xs font-medium transition-colors ${
                         propertyType === opt.id
                           ? "border-accent bg-accent-soft text-accent"
-                          : "border-rule-strong bg-surface text-ink hover:border-ink"
+                          : "border-rule-strong bg-control text-ink hover:border-ink"
                       }`}
                     >
                       {opt.label}
@@ -908,7 +908,7 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
                         updateFilters({ minPrice: e.target.value }, true)
                       }
                       placeholder={t.noMin}
-                      className="tabular-dossier mt-1.5 w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
+                      className="tabular-dossier mt-1.5 w-full rounded-[2px] border border-rule-strong bg-control px-3 py-2 text-base text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
                     />
                   </div>
                   <div>
@@ -928,7 +928,7 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
                         updateFilters({ maxPrice: e.target.value }, true)
                       }
                       placeholder={t.noMax}
-                      className="tabular-dossier mt-1.5 w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
+                      className="tabular-dossier mt-1.5 w-full rounded-[2px] border border-rule-strong bg-control px-3 py-2 text-base text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
                     />
                   </div>
                 </div>
@@ -951,7 +951,7 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
                     updateFilters({ minArea: e.target.value }, true)
                   }
                   placeholder={t.areaPlaceholder(filterAreaUnit)}
-                  className="tabular-dossier mt-2 w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
+                  className="tabular-dossier mt-2 w-full rounded-[2px] border border-rule-strong bg-control px-3 py-2 text-base text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
                 />
               </div>
 
@@ -970,7 +970,7 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
                       className={`tabular-dossier rounded-[2px] border py-2 text-xs font-medium transition-colors ${
                         minRooms === n
                           ? "border-accent bg-accent-soft text-accent"
-                          : "border-rule-strong bg-surface text-ink hover:border-ink"
+                          : "border-rule-strong bg-control text-ink hover:border-ink"
                       }`}
                     >
                       {n === 0 ? t.any : `${n}+`}
@@ -994,7 +994,7 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
                       className={`tabular-dossier rounded-[2px] border py-2 text-xs font-medium transition-colors ${
                         minBathrooms === n
                           ? "border-accent bg-accent-soft text-accent"
-                          : "border-rule-strong bg-surface text-ink hover:border-ink"
+                          : "border-rule-strong bg-control text-ink hover:border-ink"
                       }`}
                     >
                       {n === 0 ? t.any : `${n}+`}
@@ -1016,7 +1016,7 @@ export function PropertyCatalogClient({ properties }: { properties: Property[] }
               </label>
             </div>
 
-            <div className="flex items-center justify-between gap-4 border-t border-rule bg-canvas px-6 py-4">
+            <div className="flex items-center justify-between gap-4 border-t border-rule bg-hover px-6 py-4">
               <button
                 type="button"
                 onClick={resetAllFilters}

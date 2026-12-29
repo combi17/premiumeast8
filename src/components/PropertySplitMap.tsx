@@ -142,7 +142,7 @@ export function PropertySplitMap({
       const initial = COUNTRY_VIEWPORTS[activeCountry];
       const map = new lib.Map({
         container: containerRef.current,
-        style: MAP_STYLES[theme],
+        style: MAP_STYLES[prevThemeRef.current],
         center: initial.center,
         zoom: initial.zoom,
         attributionControl: { compact: true },
@@ -455,7 +455,7 @@ export function PropertySplitMap({
       {/* Top-center Airbnb/Imobiliare "Search this area" pill */}
       {(hasMoved || boundsFilterActive) && (
         <div className="pointer-events-none absolute inset-x-0 top-4 z-20 flex justify-center px-4">
-          <div className="pointer-events-auto inline-flex items-center gap-1 rounded-[2px] border border-rule-strong bg-surface/96 p-1 shadow-[0_8px_24px_rgba(20,20,20,0.12)] backdrop-blur-sm">
+          <div className="pointer-events-auto inline-flex items-center gap-1 rounded-[2px] border border-rule-strong bg-overlay/96 p-1 shadow-[0_8px_24px_rgb(var(--shade)_/_calc(0.12*var(--shade-k)))] backdrop-blur-sm">
             {hasMoved && (
               <button
                 type="button"
@@ -470,7 +470,7 @@ export function PropertySplitMap({
               <button
                 type="button"
                 onClick={clearBoundsFilter}
-                className="inline-flex items-center gap-1.5 rounded-[2px] px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-canvas"
+                className="inline-flex items-center gap-1.5 rounded-[2px] px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-hover"
               >
                 <span>{t.clearMapArea}</span>
                 <X className="h-3.5 w-3.5 text-ink-muted" strokeWidth={1.75} />
@@ -482,12 +482,12 @@ export function PropertySplitMap({
 
       {/* Top-right bespoke architectural map controls */}
       <div className="absolute right-4 top-4 z-20 flex flex-col gap-1.5">
-        <div className="flex flex-col overflow-hidden rounded-[2px] border border-rule-strong bg-surface/96 shadow-[0_6px_18px_rgba(20,20,20,0.08)] backdrop-blur-sm">
+        <div className="flex flex-col overflow-hidden rounded-[2px] border border-rule-strong bg-overlay/96 shadow-[0_6px_18px_rgb(var(--shade)_/_calc(0.08*var(--shade-k)))] backdrop-blur-sm">
           <button
             type="button"
             onClick={() => mapRef.current?.zoomIn({ duration: 240 })}
             aria-label={t.zoomIn}
-            className="inline-flex h-9 w-9 items-center justify-center border-b border-rule text-ink transition-colors hover:bg-canvas hover:text-accent"
+            className="inline-flex h-9 w-9 items-center justify-center border-b border-rule text-ink transition-colors hover:bg-hover hover:text-accent"
           >
             <Plus className="h-4 w-4" strokeWidth={1.6} />
           </button>
@@ -495,7 +495,7 @@ export function PropertySplitMap({
             type="button"
             onClick={() => mapRef.current?.zoomOut({ duration: 240 })}
             aria-label={t.zoomOut}
-            className="inline-flex h-9 w-9 items-center justify-center text-ink transition-colors hover:bg-canvas hover:text-accent"
+            className="inline-flex h-9 w-9 items-center justify-center text-ink transition-colors hover:bg-hover hover:text-accent"
           >
             <Minus className="h-4 w-4" strokeWidth={1.6} />
           </button>
@@ -509,7 +509,7 @@ export function PropertySplitMap({
           }}
           aria-label={t.fitListings}
           title={t.fitListings}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-[2px] border border-rule-strong bg-surface/96 text-ink shadow-[0_6px_18px_rgba(20,20,20,0.08)] backdrop-blur-sm transition-colors hover:border-ink hover:text-accent"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-[2px] border border-rule-strong bg-overlay/96 text-ink shadow-[0_6px_18px_rgb(var(--shade)_/_calc(0.08*var(--shade-k)))] backdrop-blur-sm transition-colors hover:border-ink hover:text-accent"
         >
           <Maximize2 className="h-3.5 w-3.5" strokeWidth={1.6} />
         </button>
@@ -523,7 +523,7 @@ export function PropertySplitMap({
               key={country.code}
               type="button"
               onClick={() => jumpToCountry(country.code)}
-              className="rounded-[2px] border border-rule-strong bg-surface/95 px-2.5 py-1.5 text-[0.6875rem] font-semibold tracking-[0.08em] uppercase text-ink shadow-[0_4px_12px_rgba(20,20,20,0.08)] backdrop-blur-sm transition-colors hover:border-accent hover:text-accent"
+              className="rounded-[2px] border border-rule-strong bg-overlay/95 px-2.5 py-1.5 text-[0.6875rem] font-semibold tracking-[0.08em] uppercase text-ink shadow-[0_4px_12px_rgb(var(--shade)_/_calc(0.08*var(--shade-k)))] backdrop-blur-sm transition-colors hover:border-accent hover:text-accent"
             >
               {country.shortLabel}
             </button>
@@ -541,7 +541,7 @@ export function PropertySplitMap({
           style={{ opacity: 0 }}
           className="absolute z-30 w-auto transition-opacity duration-150 sm:w-[312px]"
         >
-          <article className="overflow-hidden rounded-[2px] border border-rule-strong bg-surface shadow-[0_14px_36px_rgba(20,20,20,0.18)]">
+          <article className="overflow-hidden rounded-[2px] border border-rule-strong bg-overlay shadow-[0_14px_36px_rgb(var(--shade)_/_calc(0.18*var(--shade-k)))]">
             <div className="relative aspect-[16/9] w-full overflow-hidden bg-surface-subtle">
               <Link
                 href={getPropertyHref(selectedProperty.slug)}
@@ -557,7 +557,7 @@ export function PropertySplitMap({
               </Link>
 
               {previewBadge && (
-                <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-[2px] border border-rule/80 bg-surface/95 px-2 py-0.5 text-[0.65rem] font-medium tracking-[0.1em] uppercase text-ink">
+                <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-[2px] border border-rule/80 bg-overlay/95 px-2 py-0.5 text-[0.65rem] font-medium tracking-[0.1em] uppercase text-ink">
                   {previewBadge}
                 </span>
               )}
@@ -572,7 +572,7 @@ export function PropertySplitMap({
                       : cardT.saveProperty
                   }
                   aria-pressed={isSaved(selectedProperty.id)}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-rule/80 bg-surface/95 text-ink-muted transition-colors hover:border-ink hover:text-ink"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-rule/80 bg-overlay/95 text-ink-muted transition-colors hover:border-ink hover:text-ink"
                 >
                   <Heart
                     className={`h-3.5 w-3.5 ${
@@ -587,7 +587,7 @@ export function PropertySplitMap({
                   type="button"
                   onClick={() => onSelect(null)}
                   aria-label={t.closePreview}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-rule/80 bg-surface/95 text-ink transition-colors hover:border-ink"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-rule/80 bg-overlay/95 text-ink transition-colors hover:border-ink"
                 >
                   <X className="h-3.5 w-3.5" strokeWidth={1.6} />
                 </button>

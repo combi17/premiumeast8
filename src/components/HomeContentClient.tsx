@@ -116,7 +116,7 @@ export function HomeContentClient({
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href="/properties"
-                className="inline-flex items-center gap-2 rounded-[2px] border border-rule-strong bg-surface px-4 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:border-ink"
+                className="inline-flex items-center gap-2 rounded-[2px] border border-rule-strong bg-control px-4 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:border-ink"
               >
                 {t.browseAll(properties.length)}
               </Link>
@@ -146,7 +146,7 @@ export function HomeContentClient({
                 <article
                   key={country.code}
                   data-gsap="country-card"
-                  className="group flex flex-col overflow-hidden rounded-[2px] border border-rule bg-surface transition-colors duration-200 hover:border-rule-strong"
+                  className="group flex flex-col overflow-hidden rounded-[2px] border border-rule bg-card transition-colors duration-200 hover:border-rule-strong"
                 >
                   <Link
                     href={`/destinations/${country.slug}`}

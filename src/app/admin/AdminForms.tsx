@@ -21,7 +21,7 @@ import {
 } from "@/lib/media";
 
 const categories: BlogPost["category"][] = ["Romania", "Dubai & UAE", "Spain", "Investment Guides"];
-const control = "min-w-0 w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2.5 text-base font-normal text-ink focus:border-accent sm:text-sm";
+const control = "min-w-0 w-full rounded-[2px] border border-rule-strong bg-control px-3 py-2.5 text-base font-normal text-ink focus:border-accent sm:text-sm";
 const grid = "grid gap-4 sm:grid-cols-2";
 const sectionClass = "space-y-4 border-t border-rule pt-5";
 const labelClass = "font-serif text-xl text-ink";
@@ -181,7 +181,7 @@ function PhotoField({ images, label, limit, uploadKind, aspect = "landscape", hi
         ) : (
           <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {images.map((url, index) => (
-              <li key={url} className="min-w-0 overflow-hidden rounded-[2px] border border-rule bg-surface">
+              <li key={url} className="min-w-0 overflow-hidden rounded-[2px] border border-rule bg-card">
                 <ContentImage src={url} alt="" width={220} height={140} className="aspect-[11/7] w-full object-cover" />
                 <div className="flex flex-wrap gap-2 p-2 text-xs">
                   {limit > 1 && (index === 0 ? <span>Primary</span> : (
@@ -219,8 +219,8 @@ function PhotoField({ images, label, limit, uploadKind, aspect = "landscape", hi
         >
           <span className={`inline-flex h-10 w-10 items-center justify-center rounded-[2px] border transition-colors ${
             dragActive
-              ? "border-accent bg-surface text-accent"
-              : "border-rule bg-surface text-ink-secondary group-hover:border-rule-strong group-hover:text-ink"
+              ? "border-accent bg-control text-accent"
+              : "border-rule bg-control text-ink-secondary group-hover:border-rule-strong group-hover:text-ink"
           }`}>
             <Upload className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
           </span>
@@ -338,7 +338,7 @@ function VideoField({ videos, limit, onChange, onBusy }: {
       {videos.length > 0 && (
         <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {videos.map((url, index) => (
-            <li key={url} className="min-w-0 overflow-hidden rounded-[2px] border border-rule bg-surface">
+            <li key={url} className="min-w-0 overflow-hidden rounded-[2px] border border-rule bg-card">
               <video
                 src={url}
                 controls
@@ -383,13 +383,13 @@ function VideoField({ videos, limit, onChange, onBusy }: {
               ? "cursor-wait border-rule bg-surface-subtle opacity-70"
               : dragActive
                 ? "border-accent bg-accent-soft"
-                : "border-rule-strong bg-surface hover:border-ink"
+                : "border-rule-strong bg-control hover:border-ink"
           }`}
         >
           <span
             className={`inline-flex h-10 w-10 items-center justify-center rounded-[2px] border transition-colors ${
               dragActive
-                ? "border-accent bg-surface text-accent"
+                ? "border-accent bg-control text-accent"
                 : "border-rule bg-canvas text-ink-secondary group-hover:border-rule-strong group-hover:text-ink"
             }`}
           >
@@ -493,7 +493,7 @@ const categorySelectOptions: SelectOption[] = categories.map((category) => ({
 function Actions({ label, onCancel, disabled }: { label: string; onCancel: () => void; disabled?: boolean }) {
   return (
     <div className="flex flex-wrap justify-end gap-3 border-t border-rule pt-5">
-      <button type="button" className="rounded-[2px] border border-rule-strong bg-surface px-4 py-2 text-sm font-semibold hover:border-ink" onClick={onCancel}>Cancel</button>
+      <button type="button" className="rounded-[2px] border border-rule-strong bg-control px-4 py-2 text-sm font-semibold hover:border-ink" onClick={onCancel}>Cancel</button>
       <button type="submit" disabled={disabled} className="rounded-[2px] bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover disabled:opacity-50">{label}</button>
     </div>
   );
@@ -521,7 +521,7 @@ function LanguageSwitch({ label, language, onChange, hasRomanian }: {
         onClick={() => onChange("en")}
         className={`rounded-[2px] px-3 py-1.5 text-xs font-semibold transition-colors ${
           language === "en"
-            ? "bg-surface text-ink shadow-[0_1px_2px_rgba(20,20,20,0.06)]"
+            ? "bg-overlay text-ink shadow-[0_1px_2px_rgb(var(--shade)_/_calc(0.06*var(--shade-k)))]"
             : "text-ink-muted hover:text-ink"
         }`}
       >
@@ -534,7 +534,7 @@ function LanguageSwitch({ label, language, onChange, hasRomanian }: {
         onClick={() => onChange("ro")}
         className={`inline-flex items-center gap-1.5 rounded-[2px] px-3 py-1.5 text-xs font-semibold transition-colors ${
           language === "ro"
-            ? "bg-surface text-ink shadow-[0_1px_2px_rgba(20,20,20,0.06)]"
+            ? "bg-overlay text-ink shadow-[0_1px_2px_rgb(var(--shade)_/_calc(0.06*var(--shade-k)))]"
             : "text-ink-muted hover:text-ink"
         }`}
       >
@@ -823,7 +823,7 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
                   className={`rounded-[2px] border px-3.5 py-2.5 text-left text-xs font-semibold transition-colors ${
                     effectivePriceBasis === option.id
                       ? "border-accent bg-accent-soft text-accent"
-                      : "border-rule-strong bg-surface text-ink-secondary hover:border-ink hover:text-ink"
+                      : "border-rule-strong bg-control text-ink-secondary hover:border-ink hover:text-ink"
                   }`}
                 >
                   {option.label}
@@ -934,7 +934,7 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
                         setError("");
                       }}
                       aria-label={`Remove option ${index + 1}`}
-                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[2px] border border-rule-strong bg-surface text-ink-secondary transition-colors hover:border-red-800 hover:text-red-800"
+                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[2px] border border-rule-strong bg-control text-ink-secondary transition-colors hover:border-red-800 hover:text-red-800"
                     >
                       <Trash2 size={15} aria-hidden="true" />
                     </button>
@@ -944,7 +944,7 @@ export function PropertyForm({ property, onSave, onCancel, pending }: {
               <button
                 type="button"
                 onClick={() => setSizeOptions([...sizeOptions, ""])}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-[2px] border border-dashed border-rule-strong bg-surface px-3 py-2 text-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-[2px] border border-dashed border-rule-strong bg-control px-3 py-2 text-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent"
               >
                 <Plus size={15} aria-hidden="true" />
                 Add option

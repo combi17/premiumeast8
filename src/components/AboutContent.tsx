@@ -104,7 +104,7 @@ export function AboutContent() {
             {countries.map((country) => (
               <div
                 key={country.code}
-                className="flex flex-col justify-between rounded-[2px] border border-rule bg-surface p-6"
+                className="flex flex-col justify-between rounded-[2px] border border-rule bg-card p-6"
               >
                 <div>
                   <h3 className="font-serif text-2xl font-normal text-ink">

@@ -149,7 +149,7 @@ export function InsightsSpread({
           {viewAllHref && (
             <Link
               href={viewAllHref}
-              className="inline-flex w-fit shrink-0 items-center gap-2 rounded-[2px] border border-rule-strong bg-surface px-4 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:border-ink"
+              className="inline-flex w-fit shrink-0 items-center gap-2 rounded-[2px] border border-rule-strong bg-control px-4 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:border-ink"
             >
               {resolvedViewAll}
               <ArrowRight className="h-3.5 w-3.5 text-accent" strokeWidth={1.75} />

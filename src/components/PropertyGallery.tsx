@@ -322,14 +322,14 @@ export function PropertyGallery({
 
               <div className="flex shrink-0 items-center gap-2">
                 {!isCurrentVideo && (
-                  <div className="inline-flex items-center overflow-hidden rounded-[2px] border border-rule-strong bg-surface">
+                  <div className="inline-flex items-center overflow-hidden rounded-[2px] border border-rule-strong bg-control">
                     <button
                       type="button"
                       onClick={() => applyZoom((z) => z - ZOOM_STEP)}
                       disabled={zoom <= MIN_ZOOM}
                       aria-label={t.zoomOut}
                       title={t.zoomOut}
-                      className="inline-flex h-9 w-9 items-center justify-center border-r border-rule text-ink transition-colors hover:bg-canvas hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
+                      className="inline-flex h-9 w-9 items-center justify-center border-r border-rule text-ink transition-colors hover:bg-hover hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <ZoomOut className="h-4 w-4" strokeWidth={1.6} />
                     </button>
@@ -339,7 +339,7 @@ export function PropertyGallery({
                       disabled={zoom <= MIN_ZOOM}
                       aria-label={t.resetZoom}
                       title={t.resetZoom}
-                      className="tabular-dossier inline-flex h-9 min-w-[3.5rem] items-center justify-center gap-1 border-r border-rule px-2 text-xs font-medium text-ink transition-colors hover:bg-canvas hover:text-accent disabled:cursor-default disabled:hover:bg-transparent disabled:hover:text-ink"
+                      className="tabular-dossier inline-flex h-9 min-w-[3.5rem] items-center justify-center gap-1 border-r border-rule px-2 text-xs font-medium text-ink transition-colors hover:bg-hover hover:text-accent disabled:cursor-default disabled:hover:bg-transparent disabled:hover:text-ink"
                     >
                       <span>{Math.round(zoom * 100)}%</span>
                       {zoom > MIN_ZOOM && (
@@ -352,7 +352,7 @@ export function PropertyGallery({
                       disabled={zoom >= MAX_ZOOM}
                       aria-label={t.zoomIn}
                       title={t.zoomIn}
-                      className="inline-flex h-9 w-9 items-center justify-center text-ink transition-colors hover:bg-canvas hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
+                      className="inline-flex h-9 w-9 items-center justify-center text-ink transition-colors hover:bg-hover hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <ZoomIn className="h-4 w-4" strokeWidth={1.6} />
                     </button>
@@ -365,7 +365,7 @@ export function PropertyGallery({
                   onClick={closeLightbox}
                   aria-label={t.closeGallery}
                   title={t.closeGallery}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-[2px] border border-rule-strong bg-surface text-ink transition-colors hover:border-accent hover:text-accent"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-[2px] border border-rule-strong bg-control text-ink transition-colors hover:border-accent hover:text-accent"
                 >
                   <X className="h-4 w-4" strokeWidth={1.75} />
                 </button>
@@ -409,7 +409,7 @@ export function PropertyGallery({
                     navigateMedia(-1);
                   }}
                   aria-label={t.prevPhoto}
-                  className="absolute left-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-rule-strong bg-surface/95 text-ink transition-colors hover:border-accent hover:text-accent"
+                  className="absolute left-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-rule-strong bg-overlay/95 text-ink transition-colors hover:border-accent hover:text-accent"
                 >
                   <ChevronLeft className="h-5 w-5" strokeWidth={1.6} />
                 </button>
@@ -477,7 +477,7 @@ export function PropertyGallery({
                     dragOrigin.current = null;
                     setDragging(false);
                   }}
-                  className={`relative h-full max-h-[76vh] w-full max-w-5xl select-none overflow-hidden rounded-[2px] border border-rule bg-surface ${
+                  className={`relative h-full max-h-[76vh] w-full max-w-5xl select-none overflow-hidden rounded-[2px] border border-rule bg-card ${
                     zoom > MIN_ZOOM
                       ? dragging
                         ? "cursor-grabbing"
@@ -516,7 +516,7 @@ export function PropertyGallery({
                     navigateMedia(1);
                   }}
                   aria-label={t.nextPhoto}
-                  className="absolute right-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-rule-strong bg-surface/95 text-ink transition-colors hover:border-accent hover:text-accent"
+                  className="absolute right-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-rule-strong bg-overlay/95 text-ink transition-colors hover:border-accent hover:text-accent"
                 >
                   <ChevronRight className="h-5 w-5" strokeWidth={1.6} />
                 </button>
@@ -620,12 +620,12 @@ export function PropertyGallery({
             />
           )}
           {statusLabel && (
-            <span className="pointer-events-none absolute left-4 top-4 rounded-[2px] border border-rule/80 bg-surface/95 px-3 py-1 text-[0.68rem] font-medium tracking-[0.1em] uppercase text-ink">
+            <span className="pointer-events-none absolute left-4 top-4 rounded-[2px] border border-rule/80 bg-overlay/95 px-3 py-1 text-[0.68rem] font-medium tracking-[0.1em] uppercase text-ink">
               {statusLabel}
             </span>
           )}
           {!secondary.length && media.length > 0 && (
-            <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-[2px] border border-rule bg-surface/95 px-3 py-1.5 text-xs font-medium text-ink">
+            <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-[2px] border border-rule bg-overlay/95 px-3 py-1.5 text-xs font-medium text-ink">
               <Images className="h-3.5 w-3.5 text-ink-secondary" strokeWidth={1.6} />
               <span className="tabular-dossier">{allMediaLabel}</span>
             </span>
@@ -670,7 +670,7 @@ export function PropertyGallery({
                     />
                   )}
                   {isLast && (
-                    <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-[2px] border border-rule bg-surface/95 px-3 py-1.5 text-xs font-medium text-ink">
+                    <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-[2px] border border-rule bg-overlay/95 px-3 py-1.5 text-xs font-medium text-ink">
                       <Images
                         className="h-3.5 w-3.5 text-ink-secondary"
                         strokeWidth={1.6}

@@ -70,7 +70,7 @@ export function AdminMapPicker({
 
       const map = new lib.Map({
         container: containerRef.current,
-        style: STYLE_URLS[theme],
+        style: STYLE_URLS[prevTheme.current],
         center: initialCenter,
         zoom: typeof latitude === "number" ? 14 : 12,
         attributionControl: { compact: true },
@@ -199,7 +199,7 @@ export function AdminMapPicker({
           <button
             type="button"
             onClick={centerOnArea}
-            className="inline-flex items-center gap-1.5 rounded-[2px] border border-rule-strong bg-surface px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-ink"
+            className="inline-flex items-center gap-1.5 rounded-[2px] border border-rule-strong bg-control px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-ink"
           >
             <LocateFixed className="h-3.5 w-3.5 text-accent" strokeWidth={1.6} />
             Center on area
@@ -208,7 +208,7 @@ export function AdminMapPicker({
             <button
               type="button"
               onClick={() => onChange({ latitude: undefined, longitude: undefined })}
-              className="inline-flex items-center gap-1 rounded-[2px] border border-rule-strong bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-secondary transition-colors hover:border-ink hover:text-ink"
+              className="inline-flex items-center gap-1 rounded-[2px] border border-rule-strong bg-control px-2.5 py-1.5 text-xs font-medium text-ink-secondary transition-colors hover:border-ink hover:text-ink"
             >
               <X className="h-3.5 w-3.5" strokeWidth={1.6} />
               Clear pin
@@ -220,7 +220,7 @@ export function AdminMapPicker({
       <div className="relative h-60 w-full overflow-hidden rounded-[2px] border border-rule bg-canvas">
         <div ref={containerRef} className="h-full w-full" />
         {!hasPin && (
-          <div className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-[2px] border border-rule bg-surface/95 px-2.5 py-1 text-[0.7rem] font-medium text-ink-secondary shadow-sm">
+          <div className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-[2px] border border-rule bg-overlay/95 px-2.5 py-1 text-[0.7rem] font-medium text-ink-secondary shadow-sm">
             <MapPin className="h-3 w-3 text-accent" strokeWidth={1.75} />
             Click map to drop exact pin
           </div>
@@ -238,7 +238,7 @@ export function AdminMapPicker({
             value={latInput}
             onChange={(e) => handleCoordInput(e.target.value, lngInput)}
             placeholder="e.g. 44.4682"
-            className="tabular-dossier w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2 text-base text-ink focus:border-accent sm:text-sm"
+            className="tabular-dossier w-full rounded-[2px] border border-rule-strong bg-control px-3 py-2 text-base text-ink focus:border-accent sm:text-sm"
           />
         </label>
         <label className="grid gap-1 text-xs font-medium text-ink-muted">
@@ -251,7 +251,7 @@ export function AdminMapPicker({
             value={lngInput}
             onChange={(e) => handleCoordInput(latInput, e.target.value)}
             placeholder="e.g. 26.0918"
-            className="tabular-dossier w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2 text-base text-ink focus:border-accent sm:text-sm"
+            className="tabular-dossier w-full rounded-[2px] border border-rule-strong bg-control px-3 py-2 text-base text-ink focus:border-accent sm:text-sm"
           />
         </label>
       </div>
