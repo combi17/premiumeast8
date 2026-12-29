@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { ArticleBody } from "./ArticleBody";
 import { ContentImage as Image } from "./ContentImage";
 import Link from "next/link";
@@ -14,6 +14,7 @@ import {
 } from "@/data/content";
 import { useLocale } from "./PreferencesProvider";
 import { articleTeaser, parseArticleBody, repeats } from "@/lib/article-blocks";
+import { SITE_CONFIG } from "@/lib/site-config";
 import { LOCALIZED_ARTICLE_CATEGORIES, MESSAGES } from "@/lib/i18n";
 
 export function ArticleDetailContent({
@@ -41,6 +42,20 @@ export function ArticleDetailContent({
     };
   }, [post]);
   const hasRail = sections.length >= 3;
+
+  // The server does not know the chosen language, so it always sends the English tab title,
+  // sometimes in the body and after this page has loaded. Only that title is replaced, never another page's.
+  useEffect(() => {
+    const served = `${basePost.title} | ${SITE_CONFIG.brandName}`;
+    const title = `${post.title} | ${SITE_CONFIG.brandName}`;
+    document.title = title;
+    if (title === served) return;
+    const observer = new MutationObserver(() => {
+      if (document.title === served) document.title = title;
+    });
+    observer.observe(document, { childList: true, subtree: true, characterData: true });
+    return () => observer.disconnect();
+  }, [basePost.title, post.title]);
 
   return (
     <main className="flex-1 bg-surface">
