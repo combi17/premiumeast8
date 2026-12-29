@@ -36,7 +36,7 @@ export function NotFoundContent() {
           </Link>
           <Link
             href="/properties"
-            className="rounded-[2px] border border-rule-strong bg-surface px-5 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:border-ink"
+            className="rounded-[2px] border border-rule-strong bg-control px-5 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:border-ink"
           >
             {t.browseProperties}
           </Link>

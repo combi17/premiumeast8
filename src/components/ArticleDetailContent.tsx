@@ -137,7 +137,7 @@ export function ArticleDetailContent({
                 {post.relatedCountry && (
                   <Link
                     href={`/destinations/${post.relatedCountry}`}
-                    className="inline-flex items-center gap-2 rounded-[2px] border border-rule-strong bg-surface px-4 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:border-ink"
+                    className="inline-flex items-center gap-2 rounded-[2px] border border-rule-strong bg-control px-4 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:border-ink"
                   >
                     {t.explorePortfolio(categoryLabels[post.category])}
                   </Link>
@@ -158,7 +158,7 @@ export function ArticleDetailContent({
               {relatedPosts.map((item) => (
                 <article
                   key={item.id}
-                  className="group flex flex-col gap-5 rounded-[2px] border border-rule bg-surface p-5 sm:flex-row sm:items-start"
+                  className="group flex flex-col gap-5 rounded-[2px] border border-rule bg-card p-5 sm:flex-row sm:items-start"
                 >
                   <Link
                     href={getArticleHref(item.slug)}

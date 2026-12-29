@@ -237,7 +237,7 @@ export function ContactFormClient({ advisor }: { advisor: AdvisorProfile }) {
                     reset();
                     setNotes("");
                   }}
-                  className="mt-8 rounded-[2px] border border-rule-strong bg-surface px-5 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:border-ink"
+                  className="mt-8 rounded-[2px] border border-rule-strong bg-control px-5 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors hover:border-ink"
                 >
                   {t.submitAnother}
                 </button>
@@ -278,8 +278,8 @@ export function ContactFormClient({ advisor }: { advisor: AdvisorProfile }) {
                         aria-pressed={profile === opt.id}
                         className={`rounded-[2px] border px-3.5 py-2.5 text-left text-xs font-medium transition-colors ${
                           profile === opt.id
-                            ? "border-accent bg-surface text-accent"
-                            : "border-rule-strong bg-surface text-ink-secondary hover:border-ink"
+                            ? "border-accent bg-control text-accent"
+                            : "border-rule-strong bg-control text-ink-secondary hover:border-ink"
                         }`}
                       >
                         {opt.label}
@@ -325,7 +325,7 @@ export function ContactFormClient({ advisor }: { advisor: AdvisorProfile }) {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder={t.namePlaceholder}
-                      className="mt-2 w-full rounded-[2px] border border-rule-strong bg-surface px-3.5 py-2.5 text-base text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
+                      className="mt-2 w-full rounded-[2px] border border-rule-strong bg-control px-3.5 py-2.5 text-base text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
                     />
                   </div>
 
@@ -344,7 +344,7 @@ export function ContactFormClient({ advisor }: { advisor: AdvisorProfile }) {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder={t.emailPlaceholder}
-                      className="mt-2 w-full rounded-[2px] border border-rule-strong bg-surface px-3.5 py-2.5 text-base text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
+                      className="mt-2 w-full rounded-[2px] border border-rule-strong bg-control px-3.5 py-2.5 text-base text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
                     />
                   </div>
                 </div>
@@ -363,7 +363,7 @@ export function ContactFormClient({ advisor }: { advisor: AdvisorProfile }) {
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder={t.notesPlaceholder(getAreaUnit(country))}
-                    className="mt-2 w-full rounded-[2px] border border-rule-strong bg-surface px-3.5 py-2.5 text-base text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
+                    className="mt-2 w-full rounded-[2px] border border-rule-strong bg-control px-3.5 py-2.5 text-base text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
                   />
                 </div>
 

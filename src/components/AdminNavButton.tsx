@@ -15,7 +15,7 @@ export function AdminNavButton({ variant }: { variant: "bar" | "drawer" }) {
         href="/admin"
         prefetch={false}
         aria-label={t.adminDashboard}
-        className="mb-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-[2px] border border-rule-strong bg-surface px-4 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors duration-200 hover:border-accent hover:text-accent sm:hidden"
+        className="mb-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-[2px] border border-rule-strong bg-control px-4 py-2.5 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors duration-200 hover:border-accent hover:text-accent sm:hidden"
       >
         <LayoutDashboard className="h-3.5 w-3.5 text-accent" strokeWidth={1.75} aria-hidden="true" />
         <span>{t.admin}</span>
@@ -29,7 +29,7 @@ export function AdminNavButton({ variant }: { variant: "bar" | "drawer" }) {
         href="/admin"
         prefetch={false}
         aria-label={t.adminDashboard}
-        className="inline-flex h-[34px] items-center gap-1.5 rounded-[2px] border border-rule-strong bg-surface px-3 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors duration-200 hover:border-accent hover:text-accent"
+        className="inline-flex h-[34px] items-center gap-1.5 rounded-[2px] border border-rule-strong bg-control px-3 text-xs font-semibold tracking-[0.1em] uppercase text-ink transition-colors duration-200 hover:border-accent hover:text-accent"
       >
         <LayoutDashboard className="h-3.5 w-3.5 text-accent" strokeWidth={1.75} aria-hidden="true" />
         <span>{t.admin}</span>

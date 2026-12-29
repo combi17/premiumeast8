@@ -161,10 +161,10 @@ export function SelectMenu({
     variant === "inline"
       ? `group flex items-center justify-between gap-2 rounded-[2px] border px-2.5 py-1.5 text-left text-base font-medium text-ink transition-colors duration-200 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-55 sm:text-sm ${
           open
-            ? "border-accent bg-surface"
-            : "border-transparent bg-transparent hover:border-accent hover:bg-surface"
+            ? "border-accent bg-control"
+            : "border-transparent bg-transparent hover:border-accent hover:bg-control"
         }`
-      : `group flex w-full items-center justify-between gap-2.5 rounded-[2px] border bg-surface px-3.5 text-left text-base font-normal text-ink transition-colors duration-200 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-55 sm:text-sm ${
+      : `group flex w-full items-center justify-between gap-2.5 rounded-[2px] border bg-control px-3.5 text-left text-base font-normal text-ink transition-colors duration-200 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-55 sm:text-sm ${
           open
             ? "border-accent"
             : "border-rule-strong hover:border-accent"
@@ -213,7 +213,7 @@ export function SelectMenu({
           id={listboxId}
           role="listbox"
           aria-label={ariaLabel}
-          className={`pe-select-menu animate-dropdown-in absolute top-[calc(100%+4px)] z-50 max-h-64 min-w-full w-max max-w-[min(320px,calc(100vw-2.5rem))] overflow-y-auto rounded-[2px] border border-rule-strong bg-surface p-1 ${
+          className={`pe-select-menu animate-dropdown-in absolute top-[calc(100%+4px)] z-50 max-h-64 min-w-full w-max max-w-[min(320px,calc(100vw-2.5rem))] overflow-y-auto rounded-[2px] border border-rule-strong bg-overlay p-1 ${
             align === "right" ? "right-0" : "left-0"
           } ${menuClassName}`}
         >
@@ -237,8 +237,8 @@ export function SelectMenu({
                   isSelected
                     ? "bg-accent-soft font-medium text-accent"
                     : isHighlighted
-                      ? "bg-surface-tint text-ink"
-                      : "text-ink-secondary hover:bg-surface-tint hover:text-ink"
+                      ? "bg-hover-strong text-ink"
+                      : "text-ink-secondary hover:bg-hover-strong hover:text-ink"
                 }`}
               >
                 <span className="min-w-0">{opt.label}</span>

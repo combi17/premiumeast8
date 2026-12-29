@@ -105,14 +105,14 @@ function DesktopNav({
           {destinationsOpen && (
             <div
               role="menu"
-              className="animate-dropdown-in absolute left-0 top-[calc(100%+1px)] w-[360px] rounded-[2px] border border-rule bg-surface p-2 shadow-[0_12px_32px_rgba(20,20,20,0.08)]"
+              className="animate-dropdown-in absolute left-0 top-[calc(100%+1px)] w-[360px] rounded-[2px] border border-rule bg-overlay p-2 shadow-[0_12px_32px_rgb(var(--shade)_/_calc(0.08*var(--shade-k)))]"
             >
               {countries.map((country) => (
                 <Link
                   key={country.code}
                   role="menuitem"
                   href={`/destinations/${country.slug}`}
-                  className="group flex items-start justify-between gap-4 rounded-[2px] px-4 py-3.5 transition-colors duration-150 hover:bg-canvas"
+                  className="group flex items-start justify-between gap-4 rounded-[2px] px-4 py-3.5 transition-colors duration-150 hover:bg-hover"
                 >
                   <div>
                     <p className="font-serif text-lg font-normal text-ink transition-colors group-hover:text-accent">
@@ -245,7 +245,7 @@ export function SiteHeader({
             <Link
               href="/properties?saved=1"
               aria-label={t.savedLabel(savedIds.length)}
-              className="inline-flex h-[34px] items-center gap-1.5 rounded-[2px] px-2.5 text-xs font-medium text-ink-secondary transition-colors duration-150 hover:bg-canvas hover:text-ink"
+              className="inline-flex h-[34px] items-center gap-1.5 rounded-[2px] px-2.5 text-xs font-medium text-ink-secondary transition-colors duration-150 hover:bg-hover hover:text-ink"
             >
               <Heart
                 className={`h-4 w-4 transition-colors duration-150 ${
@@ -260,8 +260,8 @@ export function SiteHeader({
               href="/contact"
               className={`inline-flex h-[34px] items-center justify-center rounded-[2px] border px-4 text-xs font-semibold tracking-[0.1em] uppercase transition-colors duration-200 ${
                 isContactActive
-                  ? "border-accent bg-surface text-accent"
-                  : "border-rule-strong bg-surface text-ink hover:border-ink"
+                  ? "border-accent bg-control text-accent"
+                  : "border-rule-strong bg-control text-ink hover:border-ink"
               }`}
             >
               {t.contact}
@@ -278,7 +278,7 @@ export function SiteHeader({
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav-panel"
               aria-label={mobileOpen ? t.closeMenu : t.openMenu}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-rule-strong bg-surface text-ink transition-colors duration-150 hover:border-ink"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-rule-strong bg-control text-ink transition-colors duration-150 hover:border-ink"
             >
               {mobileOpen ? (
                 <X className="h-5 w-5" strokeWidth={1.5} />

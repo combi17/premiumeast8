@@ -37,10 +37,10 @@ type Panel =
   | { kind: "delete"; type: "property" | "article"; id: string; title: string }
   | { kind: "advisor" };
 
-const outlineButton = "inline-flex min-h-10 items-center justify-center gap-2 rounded-[2px] border border-rule-strong bg-surface px-3.5 py-2 text-sm font-semibold text-ink transition-colors hover:border-ink";
+const outlineButton = "inline-flex min-h-10 items-center justify-center gap-2 rounded-[2px] border border-rule-strong bg-control px-3.5 py-2 text-sm font-semibold text-ink transition-colors hover:border-ink";
 const primaryButton = "inline-flex min-h-10 items-center justify-center gap-2 rounded-[2px] bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-hover";
-const iconButton = "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[2px] text-ink-secondary transition-colors hover:bg-surface-tint hover:text-ink sm:h-9 sm:w-9";
-const inputClass = "w-full rounded-[2px] border border-rule-strong bg-surface px-3 py-2.5 text-base text-ink placeholder:text-ink-muted focus:border-accent sm:text-sm";
+const iconButton = "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[2px] text-ink-secondary transition-colors hover:bg-hover-strong hover:text-ink sm:h-9 sm:w-9";
+const inputClass = "w-full rounded-[2px] border border-rule-strong bg-control px-3 py-2.5 text-base text-ink placeholder:text-ink-muted focus:border-accent sm:text-sm";
 
 function Modal({ title, children, onClose, wide, headingAs = "h2" }: {
   title: string;
@@ -65,9 +65,9 @@ function Modal({ title, children, onClose, wide, headingAs = "h2" }: {
         event.preventDefault();
         onClose?.();
       }}
-      className={"fixed inset-0 m-auto max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] overflow-auto rounded-[2px] border border-rule bg-surface text-ink shadow-[0_8px_24px_rgba(20,20,20,0.10)] backdrop:bg-ink/15 " + (wide ? "max-w-3xl" : "max-w-md")}
+      className={"fixed inset-0 m-auto max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] overflow-auto rounded-[2px] border border-rule bg-overlay text-ink shadow-[0_8px_24px_rgb(var(--shade)_/_calc(0.10*var(--shade-k)))] backdrop:bg-scrim-soft " + (wide ? "max-w-3xl" : "max-w-md")}
     >
-      <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-rule bg-surface px-6 py-4 sm:px-8 sm:py-5">
+      <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-rule bg-overlay px-6 py-4 sm:px-8 sm:py-5">
         <Heading id="admin-dialog-title" className="font-serif text-2xl leading-tight sm:text-3xl">{title}</Heading>
         {onClose && (
           <button type="button" className={iconButton} onClick={onClose} aria-label="Close dialog">
@@ -195,16 +195,16 @@ function Statistics({ properties, articles }: { properties: AdminProperty[]; art
         <p className="mt-2 text-sm text-ink-muted">Published content totals and search performance.</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-[2px] border border-rule bg-surface p-5">
+        <div className="rounded-[2px] border border-rule bg-card p-5">
           <p className="text-sm text-ink-muted">Properties</p>
           <p className="tabular-dossier mt-2 font-serif text-3xl text-ink">{properties.filter((item) => item.published).length}</p>
         </div>
-        <div className="rounded-[2px] border border-rule bg-surface p-5">
+        <div className="rounded-[2px] border border-rule bg-card p-5">
           <p className="text-sm text-ink-muted">Insight articles</p>
           <p className="tabular-dossier mt-2 font-serif text-3xl text-ink">{articles.filter((item) => item.published).length}</p>
         </div>
       </div>
-      <section className="rounded-[2px] border border-rule bg-surface p-5 sm:p-6">
+      <section className="rounded-[2px] border border-rule bg-card p-5 sm:p-6">
         <h3 className="font-serif text-2xl">Portfolio by market</h3>
         <p className="mt-1 text-sm text-ink-muted">Active listings per corridor in the current catalog.</p>
         <dl className="mt-5 grid gap-5 border-t border-rule pt-5 sm:grid-cols-3">
@@ -216,7 +216,7 @@ function Statistics({ properties, articles }: { properties: AdminProperty[]; art
           ))}
         </dl>
       </section>
-      <section className="rounded-[2px] border border-rule bg-surface p-5 sm:p-6">
+      <section className="rounded-[2px] border border-rule bg-card p-5 sm:p-6">
         <h3 className="font-serif text-2xl">Search performance</h3>
         <p className="mt-1 text-sm text-ink-muted">Metrics will appear when search analytics are connected.</p>
         <dl className="mt-5 grid gap-5 border-t border-rule pt-5 sm:grid-cols-3">
@@ -350,13 +350,13 @@ export function AdminDashboard({ properties, articles, inquiries, advisor }: {
         </div>
 
         <div key={activeTab} className="animate-content-swap mt-7">
-          {message && <p role="status" className="mb-4 border-l-2 border-accent bg-surface px-3 py-2 text-sm text-ink-secondary">{message}</p>}
+          {message && <p role="status" className="mb-4 border-l-2 border-accent bg-card px-3 py-2 text-sm text-ink-secondary">{message}</p>}
           {activeTab === "statistics" ? (
             <Statistics properties={properties} articles={articles} />
           ) : activeTab === "inquiries" ? (
             <InquiryList inquiries={inquiries} />
           ) : (
-            <section aria-labelledby="content-list-heading" className="overflow-hidden rounded-[2px] border border-rule bg-surface">
+            <section aria-labelledby="content-list-heading" className="overflow-hidden rounded-[2px] border border-rule bg-card">
               <div className="flex flex-wrap items-center justify-between gap-4 p-5">
                 <div>
                   <h2 id="content-list-heading" className="font-serif text-3xl">{isProperty ? "Properties" : "Insights articles"}</h2>
@@ -434,7 +434,7 @@ export function AdminDashboard({ properties, articles, inquiries, advisor }: {
 
 function InquiryList({ inquiries }: { inquiries: Inquiry[] }) {
   return (
-    <section className="rounded-[2px] border border-rule bg-surface" aria-labelledby="inquiries-heading">
+    <section className="rounded-[2px] border border-rule bg-card" aria-labelledby="inquiries-heading">
       <h2 id="inquiries-heading" className="p-5 font-serif text-3xl">Inquiries</h2>
       {inquiries.length ? (
         <ul className="divide-y divide-rule border-t border-rule">

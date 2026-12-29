@@ -309,7 +309,7 @@ export function LegalDocumentView({ slug }: { slug: LegalSlug }) {
                   </Link>
                   <a
                     href={`mailto:${LEGAL_OPERATOR.contactEmail}`}
-                    className="inline-flex items-center gap-2 rounded-[2px] border border-rule-strong bg-surface px-4 py-2.5 text-xs font-semibold tracking-[0.06em] text-ink transition-colors hover:border-accent hover:text-accent"
+                    className="inline-flex items-center gap-2 rounded-[2px] border border-rule-strong bg-control px-4 py-2.5 text-xs font-semibold tracking-[0.06em] text-ink transition-colors hover:border-accent hover:text-accent"
                   >
                     {LEGAL_OPERATOR.contactEmail}
                   </a>

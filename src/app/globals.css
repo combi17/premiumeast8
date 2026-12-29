@@ -8,6 +8,19 @@
   --surface-tint: #f4f4f2;
   --surface-subtle: #ecece9;
 
+  /* Raised roles: all white in Light, separate steps in Dark */
+  --card: #ffffff;
+  --control: #ffffff;
+  --overlay: #ffffff;
+  --hover: #f9f9f8;
+  --hover-strong: #f4f4f2;
+
+  /* Backdrops and shadows: --shade-k strengthens shadows on dark grounds */
+  --scrim: rgb(20 20 20 / 0.25);
+  --scrim-soft: rgb(20 20 20 / 0.15);
+  --shade: 20 20 20;
+  --shade-k: 1;
+
   /* Neutral Charcoal & Stone Ink */
   --ink: #141414;
   --ink-secondary: #3f3f3d;
@@ -29,23 +42,35 @@
   color-scheme: light;
 }
 
-/* Optional high-contrast architectural dark theme (accessibility toggle; light remains default) */
+/* Optional Charcoal dark theme (accessibility toggle; light remains default).
+   Same depth order as Light: bands and footer sit below the page; cards, controls and menus sit above it. */
 html[data-theme="dark"] {
-  --surface: #121312;
-  --canvas: #181a19;
-  --surface-tint: #1e2120;
-  --surface-subtle: #262928;
+  --surface: #202020;
+  --canvas: #181818;
+  --surface-tint: #1b1b1b;
+  --surface-subtle: #2d2d2d;
 
-  --ink: #f2f2ee;
-  --ink-secondary: #c9c9c3;
-  --ink-muted: #989891;
+  --card: #292929;
+  --control: rgb(255 255 255 / 0.04);
+  --overlay: #313131;
+  --hover: rgb(255 255 255 / 0.04);
+  --hover-strong: rgb(255 255 255 / 0.07);
 
-  --rule: #2a2d2c;
-  --rule-strong: #414644;
+  --scrim: rgb(0 0 0 / 0.6);
+  --scrim-soft: rgb(0 0 0 / 0.4);
+  --shade: 0 0 0;
+  --shade-k: 4;
 
-  --accent: #26b5a8;
-  --accent-hover: #2ec7b9;
-  --accent-soft: #132927;
+  --ink: #f0f0ee;
+  --ink-secondary: #cbcbc8;
+  --ink-muted: #a6a6a2;
+
+  --rule: rgb(255 255 255 / 0.09);
+  --rule-strong: rgb(255 255 255 / 0.19);
+
+  --accent: #35b8ac;
+  --accent-hover: #50c8bc;
+  --accent-soft: #1d3835;
 
   color-scheme: dark;
 }
@@ -57,7 +82,11 @@ html[data-theme="dark"] .bg-accent.text-white {
 }
 
 html[data-theme="dark"] .bg-accent.text-white:hover {
-  background-color: #12857c;
+  background-color: #107c73;
+}
+
+html[data-theme="dark"] ::placeholder {
+  color: var(--ink-muted);
 }
 
 html[data-theme="dark"] ::selection {
@@ -66,15 +95,20 @@ html[data-theme="dark"] ::selection {
 }
 
 html[data-theme="dark"] ::-webkit-scrollbar-thumb {
-  background: #3e4341;
+  background: #4c4c4c;
 }
 
 html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
-  background: #59605d;
+  background: #666666;
 }
 
-html[data-theme="dark"] .text-red-800 {
+html[data-theme="dark"] .text-red-800,
+html[data-theme="dark"] .hover\:text-red-800:hover {
   color: #fca5a5;
+}
+
+html[data-theme="dark"] .hover\:border-red-800:hover {
+  border-color: #fca5a5;
 }
 
 html[data-theme="dark"] .bg-red-50 {
@@ -103,6 +137,13 @@ html[data-theme="dark"] .brand-logo-full {
   --color-canvas: var(--canvas);
   --color-surface-tint: var(--surface-tint);
   --color-surface-subtle: var(--surface-subtle);
+  --color-card: var(--card);
+  --color-control: var(--control);
+  --color-overlay: var(--overlay);
+  --color-hover: var(--hover);
+  --color-hover-strong: var(--hover-strong);
+  --color-scrim: var(--scrim);
+  --color-scrim-soft: var(--scrim-soft);
   --color-ink: var(--ink);
   --color-ink-secondary: var(--ink-secondary);
   --color-ink-muted: var(--ink-muted);
@@ -305,7 +346,7 @@ a {
 .maplibregl-ctrl-attrib {
   font-family: var(--font-sans) !important;
   font-size: 10px !important;
-  background-color: color-mix(in srgb, var(--surface) 88%, transparent) !important;
+  background-color: color-mix(in srgb, var(--overlay) 88%, transparent) !important;
   color: var(--ink-muted) !important;
   border: 1px solid var(--rule);
   border-radius: 2px !important;
@@ -362,7 +403,7 @@ html[data-theme="dark"] .maplibregl-ctrl-attrib-button {
   padding: 0 9px 0 7px;
   border-radius: 2px;
   border: 1px solid var(--rule-strong);
-  background-color: var(--surface);
+  background-color: var(--overlay);
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 12px;
@@ -371,14 +412,10 @@ html[data-theme="dark"] .maplibregl-ctrl-attrib-button {
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums lining-nums;
   white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(20, 20, 20, 0.12);
+  box-shadow: 0 4px 12px rgb(var(--shade) / calc(0.12 * var(--shade-k)));
   transform-origin: bottom center;
   transition: transform 180ms var(--ease-editorial), background-color 160ms ease,
     border-color 160ms ease, color 160ms ease, box-shadow 180ms ease;
-}
-
-html[data-theme="dark"] .pe-map-pin {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
 }
 
 .pe-map-pin::after {
@@ -420,14 +457,7 @@ html[data-theme="dark"] .pe-map-pin {
   border-color: #0f766e;
   color: #f7fafa;
   transform: translateY(-2px) scale(1.07);
-  box-shadow: 0 4px 12px rgba(20, 20, 20, 0.16);
-}
-
-html[data-theme="dark"] .pe-map-pin-wrap:hover .pe-map-pin,
-html[data-theme="dark"] .pe-map-pin-wrap.is-hovered .pe-map-pin,
-html[data-theme="dark"] .pe-map-pin-wrap.is-selected .pe-map-pin,
-html[data-theme="dark"] .pe-map-pin:focus-visible {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 4px 12px rgb(var(--shade) / calc(0.16 * var(--shade-k)));
 }
 
 .pe-map-pin-wrap:hover .pe-map-pin::after,
@@ -453,7 +483,7 @@ html[data-theme="dark"] .pe-map-pin:focus-visible {
   border-radius: 9999px;
   background-color: var(--accent);
   border: 1.5px solid var(--surface);
-  box-shadow: 0 1px 4px rgba(20, 20, 20, 0.24);
+  box-shadow: 0 1px 4px rgb(var(--shade) / calc(0.24 * var(--shade-k)));
 }
 
 .pe-map-pin-ping {
@@ -494,17 +524,13 @@ html[data-theme="dark"] .pe-map-pin:focus-visible {
   border-radius: 2px;
   background-color: #0f766e;
   border: 2px solid #ffffff;
-  box-shadow: 0 2px 6px rgba(20, 20, 20, 0.24);
+  box-shadow: 0 2px 6px rgb(var(--shade) / calc(0.24 * var(--shade-k)));
   transform: rotate(45deg);
 }
 
 /* Custom architectural SelectMenu dropdown elevation */
 .pe-select-menu {
-  box-shadow: 0 12px 32px rgba(20, 20, 20, 0.10);
-}
-
-html[data-theme="dark"] .pe-select-menu {
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52);
+  box-shadow: 0 12px 32px rgb(var(--shade) / calc(0.10 * var(--shade-k)));
 }
 
 /* Property detail page location pin & optional approximate neighborhood halo */
@@ -536,5 +562,5 @@ html[data-theme="dark"] .pe-select-menu {
   background-color: #0f766e;
   border: 2px solid var(--surface);
   color: #f7fafa;
-  box-shadow: 0 2px 8px rgba(20, 20, 20, 0.22);
+  box-shadow: 0 2px 8px rgb(var(--shade) / calc(0.22 * var(--shade-k)));
 }

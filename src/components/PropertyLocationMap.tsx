@@ -57,7 +57,7 @@ export function PropertyLocationMap({ property }: { property: Property }) {
 
       const map = new lib.Map({
         container: containerRef.current,
-        style: MAP_STYLES[theme],
+        style: MAP_STYLES[prevThemeRef.current],
         center: [coords.lng, coords.lat],
         zoom: initialZoom,
         scrollZoom: false,
@@ -142,7 +142,7 @@ export function PropertyLocationMap({ property }: { property: Property }) {
           href={googleMapsHref}
           target="_blank"
           rel="noreferrer noopener"
-          className="inline-flex items-center gap-1.5 rounded-[2px] border border-rule-strong bg-surface px-3.5 py-2 text-xs font-medium text-ink transition-colors duration-200 hover:border-accent hover:text-accent"
+          className="inline-flex items-center gap-1.5 rounded-[2px] border border-rule-strong bg-control px-3.5 py-2 text-xs font-medium text-ink transition-colors duration-200 hover:border-accent hover:text-accent"
         >
           <span>{t.openInMaps}</span>
           <ArrowUpRight className="h-3.5 w-3.5 text-accent" strokeWidth={1.65} />
@@ -154,12 +154,12 @@ export function PropertyLocationMap({ property }: { property: Property }) {
 
         {/* Architectural map controls */}
         <div className="absolute right-3.5 top-3.5 z-10 flex flex-col gap-1.5">
-          <div className="flex flex-col overflow-hidden rounded-[2px] border border-rule-strong bg-surface/96 shadow-[0_6px_18px_rgba(20,20,20,0.08)] backdrop-blur-sm">
+          <div className="flex flex-col overflow-hidden rounded-[2px] border border-rule-strong bg-overlay/96 shadow-[0_6px_18px_rgb(var(--shade)_/_calc(0.08*var(--shade-k)))] backdrop-blur-sm">
             <button
               type="button"
               onClick={() => mapRef.current?.zoomIn({ duration: 240 })}
               aria-label={catalogT.zoomIn}
-              className="inline-flex h-9 w-9 items-center justify-center border-b border-rule text-ink transition-colors hover:bg-canvas hover:text-accent"
+              className="inline-flex h-9 w-9 items-center justify-center border-b border-rule text-ink transition-colors hover:bg-hover hover:text-accent"
             >
               <Plus className="h-4 w-4" strokeWidth={1.6} />
             </button>
@@ -167,7 +167,7 @@ export function PropertyLocationMap({ property }: { property: Property }) {
               type="button"
               onClick={() => mapRef.current?.zoomOut({ duration: 240 })}
               aria-label={catalogT.zoomOut}
-              className="inline-flex h-9 w-9 items-center justify-center text-ink transition-colors hover:bg-canvas hover:text-accent"
+              className="inline-flex h-9 w-9 items-center justify-center text-ink transition-colors hover:bg-hover hover:text-accent"
             >
               <Minus className="h-4 w-4" strokeWidth={1.6} />
             </button>
@@ -184,7 +184,7 @@ export function PropertyLocationMap({ property }: { property: Property }) {
             }
             aria-label={t.recenterMap}
             title={t.recenterMap}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-[2px] border border-rule-strong bg-surface/96 text-ink shadow-[0_6px_18px_rgba(20,20,20,0.08)] backdrop-blur-sm transition-colors hover:border-accent hover:text-accent"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-[2px] border border-rule-strong bg-overlay/96 text-ink shadow-[0_6px_18px_rgb(var(--shade)_/_calc(0.08*var(--shade-k)))] backdrop-blur-sm transition-colors hover:border-accent hover:text-accent"
           >
             <LocateFixed className="h-3.5 w-3.5" strokeWidth={1.6} />
           </button>
